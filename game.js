@@ -12,6 +12,7 @@
   const startButton = document.getElementById('start-button');
   const nextButton = document.getElementById('next-button');
   const soundButton = document.getElementById('sound-button');
+  const reduceShakeCheckbox = document.getElementById('reduce-shake');
   const scoreValue = document.getElementById('score-value');
   const comboValue = document.getElementById('combo-value');
   const bestValue = document.getElementById('best-value');
@@ -30,6 +31,13 @@
   const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 });
   const KEY_GLYPHS = Object.freeze(['←', '↓', '→']);
   const AUDIO_LOOKAHEAD_MS = 55;
+  const FEEL_INTENSITIES = Object.freeze({ low: 0.7, mid: 1, high: 1.3 });
+  const FEEL_QUERY = new URLSearchParams(window.location.search).get('juice');
+  const feelIntensity = Object.prototype.hasOwnProperty.call(FEEL_INTENSITIES, FEEL_QUERY) ? FEEL_QUERY : 'mid';
+  const feelScale = FEEL_INTENSITIES[feelIntensity];
+  const reducedMotionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
 
   let phase = 'ready';
   let gameEngine = null;
@@ -49,6 +57,65 @@
   let soundOn = true;
   let audioCursor = 0;
   let audioEvents = [];
+  let feelGrade = null;
+  let feelFreezeStart = null;
+  let feelFreezeEnd = 0;
+  let completedFreezeMs = 0;
+  let feelEffects = [];
+  let resolvedTargetIds = new Set();
+
+  if (reducedMotionQuery && reducedMotionQuery.matches) reduceShakeCheckbox.checked = true;
+
+  function reducedShakeEnabled() {
+    return Boolean(reduceShakeCheckbox.checked || (reducedMotionQuery && reducedMotionQuery.matches));
+  }
+
+  function probeFeel(payload) {
+    try {
+      if (typeof window.__feelProbe === 'function') window.__feelProbe(payload);
+    } catch (error) {
+      // Optional instrumentation must not affect gameplay.
+    }
+  }
+
+  function cosmeticElapsed(elapsed) {
+    let frozen = completedFreezeMs;
+    if (feelFreezeStart !== null) {
+      frozen += Math.min(Math.max(0, elapsed - feelFreezeStart), feelFreezeEnd - feelFreezeStart);
+    }
+    return elapsed - frozen;
+  }
+
+  function beginFeelFreeze(elapsed) {
+    if (feelFreezeStart !== null && elapsed >= feelFreezeEnd) {
+      completedFreezeMs += feelFreezeEnd - feelFreezeStart;
+      feelFreezeStart = null;
+    }
+    if (feelFreezeStart === null) feelFreezeStart = elapsed;
+    feelFreezeEnd = elapsed + 40;
+  }
+
+  function resetFeelState() {
+    feelGrade = null;
+    feelFreezeStart = null;
+    feelFreezeEnd = 0;
+    completedFreezeMs = 0;
+    feelEffects = [];
+    resolvedTargetIds = new Set();
+    if (canvas) canvas.classList.remove('feel-shake');
+  }
+
+  function setFeelResult(grade, id, lane, elapsed, comboTier, freeze) {
+    feelGrade = grade;
+    if (freeze) beginFeelFreeze(elapsed);
+    const fxId = id == null ? `input-${recording.length}` : id;
+    feelEffects.push({ id: fxId, grade, lane, comboTier, startedAt: cosmeticElapsed(elapsed) });
+    if (grade === 'perfect' && !reducedShakeEnabled()) {
+      canvas.classList.remove('feel-shake');
+      void canvas.offsetWidth;
+      canvas.classList.add('feel-shake');
+    }
+  }
 
   function canUseStorage() {
     try {
@@ -199,6 +266,41 @@
     }
   }
 
+  function playResultSound(grade, lane, comboTier, id, tInput) {
+    if (!soundOn || !audioContext || audioContext.state !== 'running') return false;
+    try {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const pan = typeof audioContext.createStereoPanner === 'function' ? audioContext.createStereoPanner() : null;
+      const start = audioContext.currentTime + 0.005;
+      const basePitch = grade === 'perfect' ? 784 : grade === 'hit' ? 554 : 247;
+      const tierPitch = comboTier === 5 ? 55 : comboTier === 10 ? 110 : comboTier === 20 ? 165 : 0;
+      const nearCue = audioEvents.some((event) => Math.abs(event.time - roundElapsed) <= 165);
+      const peak = (nearCue ? 0.0012 : 0.0042) * feelScale * (comboTier ? 1.15 : 1);
+      const duration = grade === 'perfect' ? 0.085 : 0.07;
+      oscillator.type = grade === 'perfect' ? 'sine' : grade === 'hit' ? 'triangle' : 'square';
+      oscillator.frequency.setValueAtTime(basePitch + tierPitch, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      if (pan && Number.isInteger(lane)) {
+        pan.pan.setValueAtTime(lane - 1, start);
+        gain.connect(pan);
+        pan.connect(audioContext.destination);
+      } else {
+        gain.connect(audioContext.destination);
+      }
+      oscillator.start(start);
+      if (Number.isFinite(tInput)) probeFeel({ kind: 'audio', id, tInput, tAudio: performance.now() });
+      oscillator.stop(start + duration + 0.01);
+      return true;
+    } catch (error) {
+      // Unsupported or suspended audio must never interrupt the visual game.
+      return false;
+    }
+  }
+
   function scheduleAudioCues(elapsed) {
     while (audioCursor < audioEvents.length) {
       const event = audioEvents[audioCursor];
@@ -239,6 +341,7 @@
     virtualClock = 0;
     audioCursor = 0;
     audioEvents = [];
+    resetFeelState();
     updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
     showPanel('ready');
     drawArena(0, null);
@@ -260,6 +363,7 @@
     saveNextPlayerNumber();
     gameEngine = engineApi.createEngine(roundSeed);
     recording = [];
+    resetFeelState();
     roundElapsed = 0;
     virtualClock = 0;
     audioCursor = 0;
@@ -301,6 +405,13 @@
     const nextTime = Math.max(roundElapsed, Math.max(0, Number.isFinite(time) ? time : 0));
     roundElapsed = nextTime;
     const state = gameEngine.advance(Math.min(DURATION_MS, roundElapsed));
+    for (const target of state.targets) {
+      const expired = state.time >= DURATION_MS || target.time + 180 < state.time;
+      if (target.decoy || !expired || resolvedTargetIds.has(target.id)) continue;
+      resolvedTargetIds.add(target.id);
+      setFeelResult('fail', target.id, target.lane, roundElapsed, null, false);
+      if (state.time - target.time - 180 <= 50) playResultSound('fail', target.lane, null, target.id, null);
+    }
     updateHud(state, roundElapsed);
     drawArena(roundElapsed, state);
     if (state.finished) enterResults(state);
@@ -333,15 +444,28 @@
     return Math.max(roundElapsed, performance.now() - realStartTime);
   }
 
-  function processLaneInput(lane) {
+  function processLaneInput(lane, event) {
     if (phase !== 'playing' || !gameEngine) return;
     const time = currentTime();
     updateAt(time);
     if (phase !== 'playing') return;
     recording.push({ lane, time });
     const state = gameEngine.input(lane, time);
+    const tJudge = performance.now();
+    const feedback = state.lastFeedback;
+    const grade = feedback && feedback.type === 'hit'
+      ? feedback.timingErrorMs <= 35 ? 'perfect' : 'hit'
+      : 'fail';
+    const comboTier = feedback && feedback.type === 'hit' && [5, 10, 20].includes(state.combo) ? state.combo : null;
+    const id = feedback && feedback.targetId != null ? feedback.targetId : null;
+    const tInput = event.timeStamp;
+    probeFeel({ kind: 'judge', id, tInput, tJudge, grade, comboTier });
+    if (id !== null) resolvedTargetIds.add(id);
+    setFeelResult(grade, id, lane, time, comboTier, grade === 'perfect');
     updateHud(state, time);
     drawArena(time, state);
+    probeFeel({ kind: 'visual', id, tInput, tVisual: performance.now() });
+    playResultSound(grade, lane, comboTier, id, tInput);
   }
 
   function isOrdinaryKey(event) {
@@ -350,7 +474,7 @@
   }
 
   function isInteractiveTarget(target) {
-    return target instanceof Element && Boolean(target.closest('button, a[href], input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"]'));
+    return target instanceof Element && Boolean(target.closest('button, a[href], input, select, textarea, label, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"]'));
   }
 
   function onKeyDown(event) {
@@ -370,7 +494,7 @@
     }
     if (lane !== undefined) {
       event.preventDefault();
-      processLaneInput(lane);
+      processLaneInput(lane, event);
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
     }
@@ -401,6 +525,62 @@
     ctx.closePath();
   }
 
+  function drawFeelEffects(ctx, pad, laneWidth, judgeY, elapsed) {
+    const fxElapsed = cosmeticElapsed(elapsed);
+    const duration = 420;
+    feelEffects = feelEffects.filter((effect) => fxElapsed - effect.startedAt < duration);
+    for (const effect of feelEffects) {
+      const age = Math.max(0, fxElapsed - effect.startedAt);
+      const progress = age / duration;
+      const alpha = (1 - progress) * 0.92;
+      const x = pad + laneWidth * ((Number.isInteger(effect.lane) ? effect.lane : 1) + 0.5);
+      const y = judgeY - 38;
+      const radius = (14 + progress * 7) * feelScale;
+      const color = effect.grade === 'perfect' ? '#4df4e1' : effect.grade === 'hit' ? '#a68aff' : '#ff7188';
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = (10 + (effect.comboTier || 0) * 0.7) * feelScale;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = effect.grade === 'perfect' ? 'rgba(77, 244, 225, .18)' : 'rgba(12, 20, 37, .88)';
+      ctx.lineWidth = (2 + (effect.comboTier ? 1 : 0)) * feelScale;
+      if (effect.grade === 'perfect') {
+        ctx.beginPath();
+        for (let point = 0; point < 10; point += 1) {
+          const angle = -Math.PI / 2 + point * Math.PI / 5;
+          const distance = radius * (point % 2 === 0 ? 1 : 0.48);
+          const px = x + Math.cos(angle) * distance;
+          const py = y + Math.sin(angle) * distance;
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (effect.grade === 'hit') {
+        ctx.beginPath(); ctx.arc(x, y, radius * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - radius * 0.35, y); ctx.lineTo(x + radius * 0.35, y); ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y); ctx.lineTo(x, y + radius); ctx.lineTo(x - radius, y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - radius * 0.34, y - radius * 0.34); ctx.lineTo(x + radius * 0.34, y + radius * 0.34);
+        ctx.moveTo(x + radius * 0.34, y - radius * 0.34); ctx.lineTo(x - radius * 0.34, y + radius * 0.34); ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#f3f6ff';
+      ctx.font = `800 ${Math.max(8, 9 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(effect.grade.toUpperCase(), x, y + radius + 12);
+      if (effect.comboTier) {
+        ctx.fillStyle = '#ffd879';
+        ctx.font = `800 ${Math.max(8, 8 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.fillText(`×${effect.comboTier}`, x, y - radius - 7);
+      }
+      ctx.restore();
+    }
+  }
+
   function drawArena(elapsed, state) {
     const size = makeCanvasReady();
     if (!size) return;
@@ -411,6 +591,7 @@
     const top = 27;
     const judgeY = height * 0.77;
     const bottom = height - 31;
+    const fxElapsed = cosmeticElapsed(elapsed);
 
     ctx.clearRect(0, 0, width, height);
     const background = ctx.createLinearGradient(0, 0, width, height);
@@ -458,8 +639,8 @@
     ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
     ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
 
-    const pulse = state && state.targets.some((target) => Math.abs(elapsed - target.time) < 150)
-      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(elapsed - target.time))) / 150)
+    const pulse = state && state.targets.some((target) => Math.abs(fxElapsed - target.time) < 150)
+      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(fxElapsed - target.time))) / 150)
       : 0;
     ctx.save();
     ctx.shadowColor = '#f1f7ff';
@@ -483,7 +664,7 @@
         const y = top + 36 + (judgeY - top - 48) * progress;
         const radius = Math.max(18, Math.min(25, laneWidth * .12));
         const isNearJudge = Math.abs(elapsed - target.time) <= 165;
-        const judgementPulse = Math.max(0, 1 - Math.abs(elapsed - target.time) / 140);
+        const judgementPulse = Math.max(0, 1 - Math.abs(fxElapsed - target.time) / 140);
         if (judgementPulse > 0) {
           ctx.save();
           ctx.globalAlpha = judgementPulse * .8;
@@ -539,6 +720,7 @@
         ctx.restore();
       }
     }
+    drawFeelEffects(ctx, pad, laneWidth, judgeY, elapsed);
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -563,6 +745,12 @@
       time: gameEngine ? state.time : 0,
       elapsedMs: roundElapsed,
       roundDurationMs: DURATION_MS,
+      feel: {
+        intensity: feelIntensity,
+        reducedShake: reducedShakeEnabled(),
+        grade: feelGrade,
+        freezeRemainingMs: feelFreezeStart === null ? 0 : Math.max(0, feelFreezeEnd - roundElapsed),
+      },
     };
   }
 
@@ -612,7 +800,7 @@
   startButton.addEventListener('click', startRound);
   nextButton.addEventListener('click', startRound);
   document.addEventListener('click', (event) => {
-    if (phase !== 'playing' && !event.target.closest('button, a')) startRound();
+    if (phase !== 'playing' && !isInteractiveTarget(event.target)) startRound();
   });
   soundButton.addEventListener('click', () => {
     soundOn = !soundOn;

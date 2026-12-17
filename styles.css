@@ -103,6 +103,11 @@ kbd { min-width: 25px; height: 25px; display: inline-grid; place-items: center; 
 .sound-button[aria-pressed="false"] #sound-state { color: #b2bdcf; }
 .sound-icon { margin-left: 8px; color: var(--cyan); letter-spacing: -.12em; }
 .sound-button[aria-pressed="false"] .sound-icon { color: #8995a8; }
+.feel-setting { display: inline-flex; align-items: center; gap: 5px; color: #a7b3c9; cursor: pointer; font-size: 9px; white-space: nowrap; }
+.feel-setting input { margin: 0; accent-color: var(--cyan); }
+.feel-setting:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes feel-shake { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-2px); } 65% { transform: translateX(2px); } }
+#arena.feel-shake { animation: feel-shake 120ms ease-out; }
 .footer-note { margin: 14px 0 25px; color: #74819a; font-size: 9px; letter-spacing: .1em; }
 .footer-note span:first-child { color: #9eacc2; }
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
@@ -142,6 +147,7 @@ kbd { min-width: 25px; height: 25px; display: inline-grid; place-items: center; 
   .lane-guide { gap: 6px; }
   .guide-item > span { display: none; }
   .game-controls { padding: 0 9px; }
+  .feel-setting { font-size: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,25 @@
+{
+  "attempt": "04",
+  "exitCode": 0,
+  "taskName": "Implement post-judgment juice effects with unchanged gameplay timing and scoring",
+  "prompt": "M2-01 only; modify game.js, engine.js, index.html, styles.css, README.md as necessary; no other files/net/commit. Implement post-judgment juice on actual keyboard path, no timing/scoring changes. Read tools/feel/feel.test.cjs which is already red. Classify hit as perfect if absolute timing error <=35ms; ordinary successful hit otherwise, fail for wrong/decoy/miss; add timingErrorMs to existing engine hit feedback if needed, preserve score formula and timings. Give each grade distinct visual shape/label and short quiet distinct WebAudio timbre AFTER result only; previews/target judgement cues unchanged. On perfect only, 40ms visual-only freeze of cosmetic layer (can freeze FX animation clock; don't freeze actionable targets, draw scheduling, engine time, input, elapsed, score); optional short small shake via accessible #reduce-shake checkbox, honor prefers-reduced-motion, leave hitstop and actual game clock independent, use matched keyboard control exemption. Accent combo tiers exactly 5/10/20 with increasing pitch/glow; cue signal must win: avoid overlapping preview/target cues by duck/suppress any result effect near cues, short low gain, never delay cues; preserve silent zero audio option. Read ?juice=low|mid|high default mid and vary cosmetics only. Preserve M1 APIs/tests. Extend getState() with feel:{intensity,reducedShake,grade,freezeRemainingMs}; reset visual state between players, use current elapsed time for freeze so virtual test clock observes 40→20 exactly. Grades exact strings 'perfect','hit','fail'. Add optional window.__feelProbe(payload) used only if a harness sets it; after actual keyboard input grading emit {kind:'judge',id,tInput,tJudge,grade,comboTier} where tInput is real event.timeStamp (monotonic perf timestamp, even in virtual test); stamp judge immediately after production engine.input, BEFORE HUD/audio/draw. Emit {kind:'visual',id,tInput,tVisual} immediately after that input's resulting actual Canvas draw and DOM writes; emit {kind:'audio',id,tInput,tAudio} at actual scheduling call of that result sound (after oscillator.start or corresponding call, not at hypothetical scheduled time), skip when audio suspended or deliberately duck-suppressed. Optional measurements must not alter production flow. Mark miss feedback once per miss without logging nonexistent input or delaying. Real-time audio must work on Chrome gesture, no external libs. Run node syntax+engine tests; do not modify tests. Do not adjust difficulty, hit window or intervals. Keep work small and finish with summary.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 60,
+      "cost": 0.0,
+      "inputTokens": 22446,
+      "outputTokens": 31419,
+      "cacheInputTokens": 1026119,
+      "cacheCreateTokens": 108216
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1188200,
+      "costCredits": 0.0
+    }
+  ]
+}

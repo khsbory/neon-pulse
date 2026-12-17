@@ -225,6 +225,7 @@
           targetId: candidate.id,
           lane,
           timestamp: time,
+          timingErrorMs: Math.abs(time - candidate.time),
           scoreDelta: score - before,
         };
       }
