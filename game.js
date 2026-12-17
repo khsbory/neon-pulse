@@ -1,0 +1,583 @@
+(function () {
+  'use strict';
+
+  const engineApi = window.GameEngine;
+  const canvas = document.getElementById('arena');
+  const context = canvas && canvas.getContext('2d');
+  const panel = document.getElementById('screen-panel');
+  const title = document.getElementById('panel-title');
+  const kicker = document.getElementById('panel-kicker');
+  const readyContent = document.getElementById('ready-content');
+  const resultsContent = document.getElementById('results-content');
+  const startButton = document.getElementById('start-button');
+  const nextButton = document.getElementById('next-button');
+  const soundButton = document.getElementById('sound-button');
+  const scoreValue = document.getElementById('score-value');
+  const comboValue = document.getElementById('combo-value');
+  const bestValue = document.getElementById('best-value');
+  const clockValue = document.getElementById('clock-value');
+  const finalScore = document.getElementById('final-score');
+  const finalCombo = document.getElementById('final-combo');
+  const leaderboardElement = document.getElementById('leaderboard');
+  const restartCountdown = document.getElementById('restart-countdown');
+  const announcer = document.getElementById('game-announcer');
+
+  const DURATION_MS = 90000;
+  const RESULT_IDLE_MS = 10000;
+  const STORAGE_KEY = 'neon-pulse-leaderboard-v1';
+  const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 });
+  const KEY_GLYPHS = Object.freeze(['←', '↓', '→']);
+  const AUDIO_LOOKAHEAD_MS = 55;
+  const AUDIO_LATE_LIMIT_MS = 80;
+
+  let phase = 'ready';
+  let gameEngine = null;
+  let roundSeed = null;
+  let nextSeed = null;
+  let roundElapsed = 0;
+  let realStartTime = 0;
+  let virtualClock = 0;
+  let hookClockMode = false;
+  let animationFrame = 0;
+  let recording = [];
+  let leaderboard = readLeaderboard();
+  let storageAvailable = canUseStorage();
+  let audioContext = null;
+  let soundOn = true;
+  let audioCursor = 0;
+
+  function canUseStorage() {
+    try {
+      const storage = window.localStorage;
+      const probe = '__neon_pulse_storage_probe__';
+      storage.setItem(probe, '1');
+      storage.removeItem(probe);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function readLeaderboard() {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((row) => row && Number.isFinite(row.score) && Number.isFinite(row.bestCombo))
+        .map((row) => ({ score: Math.max(0, Math.floor(row.score)), bestCombo: Math.max(0, Math.floor(row.bestCombo)), playedAt: String(row.playedAt || '') }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveLeaderboard() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
+      storageAvailable = true;
+    } catch (error) {
+      storageAvailable = false;
+    }
+  }
+
+  function setAnnouncer(message) {
+    announcer.textContent = message;
+  }
+
+  function formatScore(score) {
+    return String(Math.max(0, Math.floor(score))).padStart(6, '0');
+  }
+
+  function updateHud(state, elapsed) {
+    scoreValue.textContent = formatScore(state.score);
+    comboValue.textContent = String(state.combo);
+    bestValue.textContent = String(state.bestCombo);
+    const seconds = Math.max(0, Math.ceil((DURATION_MS - Math.min(DURATION_MS, elapsed)) / 1000));
+    clockValue.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  function updateLeaderboardView() {
+    leaderboardElement.replaceChildren();
+    leaderboard.forEach((entry, index) => {
+      const item = document.createElement('li');
+      const rank = document.createElement('span');
+      rank.className = 'rank';
+      rank.textContent = `#${index + 1}`;
+      const score = document.createElement('span');
+      score.textContent = `${entry.score.toLocaleString()} points`;
+      const combo = document.createElement('span');
+      combo.className = 'entry-combo';
+      combo.textContent = `BEST ×${entry.bestCombo}`;
+      item.append(rank, score, combo);
+      leaderboardElement.append(item);
+    });
+    if (!leaderboard.length) {
+      const item = document.createElement('li');
+      item.textContent = 'No runs yet — set the first score.';
+      leaderboardElement.append(item);
+    }
+    document.getElementById('storage-note').textContent = storageAvailable
+      ? 'Scores are saved on this device when browser storage is available.'
+      : 'Browser storage is unavailable. Standings last for this session only.';
+  }
+
+  function randomSeed() {
+    try {
+      const value = new Uint32Array(1);
+      window.crypto.getRandomValues(value);
+      return value[0];
+    } catch (error) {
+      return Math.floor(Math.random() * 0x100000000);
+    }
+  }
+
+  function initAudioFromGesture() {
+    if (!soundOn || audioContext) return;
+    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextType) return;
+    try {
+      audioContext = new AudioContextType();
+      if (audioContext.state === 'suspended' && typeof audioContext.resume === 'function') {
+        Promise.resolve(audioContext.resume()).catch(() => {});
+      }
+    } catch (error) {
+      audioContext = null;
+    }
+  }
+
+  function playCue(target, atTime) {
+    if (!soundOn || !audioContext || audioContext.state !== 'running') return;
+    try {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const pan = typeof audioContext.createStereoPanner === 'function' ? audioContext.createStereoPanner() : null;
+      const frequency = [330, 440, 554][target.lane];
+      const start = Math.max(audioContext.currentTime + 0.005, atTime);
+      oscillator.type = target.decoy ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.018, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+      oscillator.connect(gain);
+      if (pan) {
+        pan.pan.setValueAtTime(target.lane - 1, start);
+        gain.connect(pan);
+        pan.connect(audioContext.destination);
+      } else {
+        gain.connect(audioContext.destination);
+      }
+      oscillator.start(start);
+      oscillator.stop(start + 0.14);
+    } catch (error) {
+      // Unsupported or suspended audio must never interrupt the visual game.
+    }
+  }
+
+  function scheduleAudioCues(elapsed) {
+    if (!gameEngine) return;
+    const state = gameEngine.state();
+    while (audioCursor < state.targets.length) {
+      const target = state.targets[audioCursor];
+      const cueTime = target.time - state.leadTimeMs;
+      if (cueTime > elapsed + AUDIO_LOOKAHEAD_MS) break;
+      if (elapsed - cueTime <= AUDIO_LATE_LIMIT_MS && audioContext && soundOn) {
+        const scheduledAt = audioContext.currentTime + Math.max(0, cueTime - elapsed) / 1000;
+        playCue(target, scheduledAt);
+      }
+      audioCursor += 1;
+    }
+  }
+
+  function showPanel(mode) {
+    panel.hidden = mode === 'playing';
+    readyContent.hidden = mode !== 'ready';
+    resultsContent.hidden = mode !== 'results';
+    if (mode === 'ready') {
+      kicker.innerHTML = 'SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01';
+      title.textContent = 'Lock in your focus.';
+      startButton.focus({ preventScroll: true });
+    } else if (mode === 'playing') {
+      document.getElementById('arena-wrap').focus({ preventScroll: true });
+    } else if (mode === 'results') {
+      kicker.innerHTML = 'RUN COMPLETE <span aria-hidden="true">//</span> STANDINGS UPDATED';
+      title.textContent = 'Signal secured.';
+      nextButton.focus({ preventScroll: true });
+    }
+  }
+
+  function resetToReady(announce) {
+    if (animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    }
+    phase = 'ready';
+    gameEngine = null;
+    roundElapsed = 0;
+    virtualClock = 0;
+    audioCursor = 0;
+    updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
+    showPanel('ready');
+    drawArena(0, null);
+    if (announce) setAnnouncer('Ready. Press start or any key to begin.');
+  }
+
+  function startRound() {
+    if (phase === 'playing') return;
+    if (animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    }
+    initAudioFromGesture();
+    phase = 'playing';
+    roundSeed = nextSeed === null ? randomSeed() : nextSeed;
+    nextSeed = null;
+    gameEngine = engineApi.createEngine(roundSeed);
+    recording = [];
+    roundElapsed = 0;
+    virtualClock = 0;
+    audioCursor = 0;
+    realStartTime = performance.now();
+    showPanel('playing');
+    const initial = gameEngine.state();
+    updateHud(initial, 0);
+    drawArena(0, initial);
+    setAnnouncer('Run started. Score 0. Match solid arrows at the line and ignore crossed diamond decoys.');
+    if (!hookClockMode) animationFrame = window.requestAnimationFrame(frame);
+  }
+
+  function addRunToLeaderboard(state) {
+    leaderboard.push({ score: state.score, bestCombo: state.bestCombo, playedAt: new Date().toISOString() });
+    leaderboard.sort((a, b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0, 10);
+    saveLeaderboard();
+  }
+
+  function enterResults(state) {
+    if (phase !== 'playing') return;
+    phase = 'results';
+    roundElapsed = Math.max(DURATION_MS, roundElapsed);
+    addRunToLeaderboard(state);
+    finalScore.textContent = state.score.toLocaleString();
+    finalCombo.textContent = String(state.bestCombo);
+    updateLeaderboardView();
+    updateHud(state, DURATION_MS);
+    showPanel('results');
+    setAnnouncer(`Results. Score ${state.score.toLocaleString()}. Best combo ${state.bestCombo}. Next player can start with any key or click.`);
+  }
+
+  function updateAt(time) {
+    if (phase !== 'playing' || !gameEngine) return;
+    const nextTime = Math.max(roundElapsed, Math.max(0, Number.isFinite(time) ? time : 0));
+    roundElapsed = nextTime;
+    const state = gameEngine.advance(Math.min(DURATION_MS, roundElapsed));
+    updateHud(state, roundElapsed);
+    drawArena(roundElapsed, state);
+    if (state.finished) enterResults(state);
+  }
+
+  function updateIdle(elapsed) {
+    if (phase !== 'results') return;
+    const remaining = Math.max(0, RESULT_IDLE_MS - Math.max(0, elapsed - DURATION_MS));
+    const seconds = Math.ceil(remaining / 1000);
+    restartCountdown.textContent = `Next player in ${seconds} second${seconds === 1 ? '' : 's'}`;
+    if (remaining <= 0) resetToReady(true);
+  }
+
+  function frame(timestamp) {
+    animationFrame = 0;
+    if (phase === 'playing') {
+      const elapsed = Math.max(roundElapsed, timestamp - realStartTime);
+      scheduleAudioCues(elapsed);
+      updateAt(elapsed);
+    } else if (phase === 'results') {
+      updateIdle(Math.max(roundElapsed, timestamp - realStartTime));
+    }
+    if (!hookClockMode && (phase === 'playing' || phase === 'results')) {
+      animationFrame = window.requestAnimationFrame(frame);
+    }
+  }
+
+  function currentTime() {
+    if (hookClockMode) return roundElapsed;
+    return Math.max(roundElapsed, performance.now() - realStartTime);
+  }
+
+  function processLaneInput(lane) {
+    if (phase !== 'playing' || !gameEngine) return;
+    const time = currentTime();
+    updateAt(time);
+    if (phase !== 'playing') return;
+    recording.push({ lane, time });
+    const state = gameEngine.input(lane, time);
+    updateHud(state, time);
+    drawArena(time, state);
+  }
+
+  function isOrdinaryKey(event) {
+    const regularKey = event.key.length === 1 || event.key === 'Enter' || Object.prototype.hasOwnProperty.call(LANE_KEYS, event.key);
+    return regularKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+  }
+
+  function onKeyDown(event) {
+    const lane = LANE_KEYS[event.key];
+    if (event.key === ' ' || event.key === 'Enter' || lane !== undefined) event.preventDefault();
+    if (event.repeat) return;
+
+    if (phase === 'ready' || phase === 'results') {
+      if (isOrdinaryKey(event)) {
+        event.preventDefault();
+        startRound();
+      }
+      return;
+    }
+    if (lane !== undefined) processLaneInput(lane);
+  }
+
+  function makeCanvasReady() {
+    if (!canvas || !context) return null;
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { width: rect.width, height: rect.height };
+  }
+
+  function roundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function drawArena(elapsed, state) {
+    const size = makeCanvasReady();
+    if (!size) return;
+    const { width, height } = size;
+    const ctx = context;
+    const pad = Math.max(22, width * 0.055);
+    const laneWidth = (width - pad * 2) / 3;
+    const top = 27;
+    const judgeY = height * 0.77;
+    const bottom = height - 31;
+
+    ctx.clearRect(0, 0, width, height);
+    const background = ctx.createLinearGradient(0, 0, width, height);
+    background.addColorStop(0, '#0b1528');
+    background.addColorStop(.55, '#09111f');
+    background.addColorStop(1, '#101327');
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(89, 127, 174, .075)';
+    ctx.lineWidth = 1;
+    const gridStep = Math.max(24, width / 36);
+    for (let x = pad; x <= width - pad; x += gridStep) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+    }
+    for (let y = top; y <= bottom; y += gridStep) {
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.font = '700 9px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#7f91ac';
+    ctx.fillText('TARGET STREAM', pad, 16);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#a6b6cf';
+    ctx.fillText('90 SEC // LIVE', width - pad, 16);
+
+    for (let lane = 0; lane < 3; lane += 1) {
+      const x = pad + lane * laneWidth;
+      ctx.fillStyle = lane % 2 === 0 ? 'rgba(55, 96, 142, .065)' : 'rgba(36, 57, 91, .095)';
+      ctx.fillRect(x, top, laneWidth, bottom - top);
+      ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#dce6f6';
+      ctx.font = '700 20px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText(KEY_GLYPHS[lane], x + laneWidth / 2, height - 11);
+      ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = '#8d9cb5';
+      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], x + laneWidth / 2, height - 27);
+    }
+    ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
+    ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
+
+    const pulse = state && state.targets.some((target) => Math.abs(elapsed - target.time) < 150)
+      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(elapsed - target.time))) / 150)
+      : 0;
+    ctx.save();
+    ctx.shadowColor = '#f1f7ff';
+    ctx.shadowBlur = 7 + pulse * 17;
+    ctx.strokeStyle = '#f2f7ff';
+    ctx.lineWidth = 2 + pulse * 2;
+    ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(width - pad + 5, judgeY); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = '#f4f7ff';
+    ctx.fillText('JUDGEMENT LINE', pad, judgeY - 9);
+
+    if (state) {
+      const lead = state.leadTimeMs;
+      for (const target of state.targets) {
+        const cueTime = target.time - lead;
+        if (elapsed < cueTime || elapsed > target.time + 180) continue;
+        const x = pad + laneWidth * (target.lane + .5);
+        const progress = Math.max(0, Math.min(1, (elapsed - cueTime) / lead));
+        const y = top + 36 + (judgeY - top - 48) * progress;
+        const radius = Math.max(18, Math.min(25, laneWidth * .12));
+        const isNearJudge = Math.abs(elapsed - target.time) <= 165;
+        ctx.save();
+        ctx.translate(x, y);
+        if (target.decoy) {
+          ctx.save();
+          ctx.rotate(Math.PI / 4);
+          ctx.setLineDash([5, 3]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#fff0c1';
+          ctx.fillStyle = 'rgba(73, 54, 25, .88)';
+          ctx.shadowColor = 'rgba(255, 216, 121, .38)';
+          ctx.shadowBlur = 11;
+          roundedRect(ctx, -radius * .72, -radius * .72, radius * 1.44, radius * 1.44, 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fff7df';
+          ctx.font = `900 ${Math.max(16, radius * .9)}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('×', 0, -2);
+          ctx.font = `800 ${Math.max(7, radius * .36)}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.fillText('DECOY', 0, radius + 10);
+          ctx.strokeStyle = '#fff0c1';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(-radius * .5, radius + 14); ctx.lineTo(radius * .5, radius + 14); ctx.stroke();
+        } else {
+          ctx.shadowColor = 'rgba(77, 244, 225, .63)';
+          ctx.shadowBlur = isNearJudge ? 19 : 12;
+          ctx.fillStyle = '#0b2830';
+          ctx.strokeStyle = '#e9fffd';
+          ctx.lineWidth = 2.5;
+          roundedRect(ctx, -radius, -radius, radius * 2, radius * 2, 8);
+          ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#f4ffff';
+          ctx.font = `800 ${Math.max(20, radius * 1.25)}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(KEY_GLYPHS[target.lane], 0, -2);
+          ctx.font = `800 ${Math.max(7, radius * .34)}px ui-sans-serif, system-ui, sans-serif`;
+          ctx.fillStyle = '#b3fff6';
+          ctx.fillText('PRESS', 0, radius + 10);
+        }
+        ctx.restore();
+      }
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function cloneLeaderboard() {
+    return leaderboard.map((row, index) => ({
+      rank: index + 1,
+      score: row.score,
+      bestCombo: row.bestCombo,
+      playedAt: row.playedAt,
+    }));
+  }
+
+  function getState() {
+    const state = gameEngine ? gameEngine.state() : { targets: [], score: 0, combo: 0, bestCombo: 0 };
+    return {
+      phase,
+      targets: state.targets.map((target) => ({ ...target })),
+      score: state.score,
+      combo: state.combo,
+      bestCombo: state.bestCombo,
+      leaderboard: cloneLeaderboard(),
+      time: gameEngine ? state.time : 0,
+      elapsedMs: roundElapsed,
+      roundDurationMs: DURATION_MS,
+    };
+  }
+
+  function setSeed(seed) {
+    nextSeed = seed;
+    if (phase !== 'playing') hookClockMode = true;
+  }
+
+  function advanceTo(milliseconds) {
+    hookClockMode = true;
+    if (typeof milliseconds !== 'number' || !Number.isFinite(milliseconds)) return getState();
+    const time = Math.max(virtualClock, Math.max(0, milliseconds));
+    virtualClock = time;
+    if (phase === 'playing') updateAt(time);
+    if (phase === 'results') updateIdle(time);
+    if (phase === 'playing' || phase === 'results') drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
+    return getState();
+  }
+
+  function getRecording() {
+    return recording.map((item) => ({ lane: item.lane, time: item.time }));
+  }
+
+  function replay(log) {
+    const replayEngine = engineApi.createEngine(roundSeed === null ? nextSeed : roundSeed);
+    if (Array.isArray(log)) {
+      for (const item of log) {
+        if (item && Number.isInteger(item.lane) && typeof item.time === 'number' && Number.isFinite(item.time)) {
+          replayEngine.input(item.lane, item.time);
+        }
+      }
+    }
+    replayEngine.advance(DURATION_MS);
+    const result = replayEngine.state();
+    return {
+      score: result.score,
+      combo: result.combo,
+      bestCombo: result.bestCombo,
+      hits: result.hits,
+      misses: result.misses,
+      wrongLanes: result.wrongLanes,
+      decoys: result.decoys,
+    };
+  }
+
+  document.addEventListener('keydown', onKeyDown, true);
+  startButton.addEventListener('click', startRound);
+  nextButton.addEventListener('click', startRound);
+  document.addEventListener('click', (event) => {
+    if (phase !== 'playing' && !event.target.closest('button, a')) startRound();
+  });
+  soundButton.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundButton.setAttribute('aria-pressed', String(soundOn));
+    soundButton.setAttribute('aria-label', `Sound ${soundOn ? 'on' : 'off'}`);
+    document.getElementById('sound-state').textContent = soundOn ? 'ON' : 'OFF';
+    if (soundOn && phase !== 'playing') initAudioFromGesture();
+  });
+  window.addEventListener('resize', () => drawArena(roundElapsed, gameEngine ? gameEngine.state() : null));
+
+  window.__game = {
+    getState,
+    setSeed,
+    advanceTo,
+    getRecording,
+    replay,
+  };
+
+  updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
+  drawArena(0, null);
+})();

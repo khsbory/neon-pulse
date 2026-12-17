@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b17">
+    <meta name="description" content="A three-lane neon arena reaction game.">
+    <title>Neon Pulse — Reaction Arena</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="engine.js" defer></script>
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#main" aria-label="Neon Pulse home">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span>NEON<span class="brand-divider">/</span>PULSE</span>
+        </a>
+        <div class="topbar-meta"><span class="live-dot" aria-hidden="true"></span> TRAINING ARENA <span class="meta-separator">·</span> SOLO RUN</div>
+      </header>
+
+      <main id="main">
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">REACTION PROTOCOL <span>01</span></p>
+            <h1 id="page-title">Own the <span>moment.</span></h1>
+          </div>
+          <p class="intro-note">Three lanes. One judgement line.<br>Stay sharp when the signal turns.</p>
+        </section>
+
+        <section class="game-frame" aria-label="Neon Pulse game">
+          <div class="scorebar" aria-label="Live score">
+            <div class="score-cell score-primary"><span class="stat-label">SCORE</span><strong id="score-value">000000</strong></div>
+            <div class="score-cell"><span class="stat-label">COMBO</span><strong><span id="combo-value">0</span><small>×</small></strong></div>
+            <div class="score-cell"><span class="stat-label">BEST COMBO</span><strong id="best-value">0</strong></div>
+            <div class="round-clock" aria-label="Round duration"><span class="clock-indicator" aria-hidden="true"></span><span id="clock-value">01:30</span></div>
+          </div>
+
+          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys to play.">
+            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. Left, down, and right arrow keys match the three lanes."></canvas>
+            <section class="screen-panel" id="screen-panel" aria-labelledby="panel-title">
+              <div class="panel-kicker" id="panel-kicker">SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01</div>
+              <h2 id="panel-title">Lock in your focus.</h2>
+              <div id="ready-content">
+                <p class="panel-rule">Press <b>←</b>, <b>↓</b>, or <b>→</b> when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold—do not press.</strong></p>
+                <p class="panel-help">Lane sounds match the on-screen cues. Use headphones for stereo direction, or play by sight. Press Space, Enter, any letter key, or click to start.</p>
+                <button class="start-button" id="start-button" type="button">START RUN <span aria-hidden="true">↗</span></button>
+                <p class="run-length">90 SECOND RUN <span aria-hidden="true">·</span> NO TUTORIAL NEEDED</p>
+              </div>
+              <div id="results-content" hidden>
+                <div class="results-numbers">
+                  <div><span class="stat-label">FINAL SCORE</span><strong id="final-score">0</strong></div>
+                  <div><span class="stat-label">BEST COMBO</span><strong id="final-combo">0</strong></div>
+                </div>
+                <div class="leaderboard-heading"><h3>LOCAL LEADERBOARD</h3><span>TOP 10</span></div>
+                <ol class="leaderboard" id="leaderboard"></ol>
+                <p class="storage-note" id="storage-note">Scores are saved on this device when browser storage is available.</p>
+                <p class="restart-countdown" id="restart-countdown">Next player in 10 seconds</p>
+                <button class="start-button" id="next-button" type="button">NEXT PLAYER <span aria-hidden="true">↗</span></button>
+              </div>
+            </section>
+          </div>
+
+          <div class="game-controls">
+            <div class="lane-guide" aria-label="Lane keys">
+              <span class="guide-item"><kbd>←</kbd><span>LEFT</span></span>
+              <span class="guide-item"><kbd>↓</kbd><span>CENTER</span></span>
+              <span class="guide-item"><kbd>→</kbd><span>RIGHT</span></span>
+            </div>
+            <button type="button" class="sound-button" id="sound-button" aria-pressed="true" aria-label="Sound on">SOUND <span id="sound-state">ON</span><span class="sound-icon" aria-hidden="true">◖))</span></button>
+          </div>
+        </section>
+
+        <p class="footer-note"><span>TRAINING MODE</span> <span>·</span> Your local standings stay on this device when storage is available.</p>
+      </main>
+    </div>
+
+    <div class="sr-only" id="game-announcer" role="status" aria-live="polite" aria-atomic="true">Ready. Press start or any key to begin.</div>
+  </body>
+</html>
