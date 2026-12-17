@@ -37,14 +37,14 @@
             <div class="round-clock" aria-label="Round duration"><span class="clock-indicator" aria-hidden="true"></span><span id="clock-value">01:30</span></div>
           </div>
 
-          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys to play.">
-            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. Left, down, and right arrow keys match the three lanes."></canvas>
+          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys to play. A preview cue begins target motion; the judgement cue sounds at the line.">
+            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. The preview cue begins target motion and a matching lane cue sounds at the judgement line. Left, down, and right arrow keys match the three lanes."></canvas>
             <section class="screen-panel" id="screen-panel" aria-labelledby="panel-title">
               <div class="panel-kicker" id="panel-kicker">SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01</div>
               <h2 id="panel-title">Lock in your focus.</h2>
               <div id="ready-content">
                 <p class="panel-rule">Press <b>←</b>, <b>↓</b>, or <b>→</b> when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold—do not press.</strong></p>
-                <p class="panel-help">Lane sounds match the on-screen cues. Use headphones for stereo direction, or play by sight. Press Space, Enter, any letter key, or click to start.</p>
+                <p class="panel-help">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start.</p>
                 <button class="start-button" id="start-button" type="button">START RUN <span aria-hidden="true">↗</span></button>
                 <p class="run-length">90 SECOND RUN <span aria-hidden="true">·</span> NO TUTORIAL NEEDED</p>
               </div>

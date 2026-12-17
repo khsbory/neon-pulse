@@ -33,6 +33,8 @@ const {chromium,webkit}=require('playwright');
    const types=[...new Set(sounds.map(x=>x.type))];const pitches=[...new Set(sounds.map(x=>x.pitch))];
    assert.ok(sounds.length>=defaultTargets.length*1.8,'both preview and judgment audio cues must be scheduled');
    assert.ok(types.length>=2&&pitches.length>=3,'decoy waveform and distinct lane frequencies must be present');
+   await page.locator('#next-button').focus();await page.keyboard.press('Enter');
+   assert.equal(await page.evaluate(()=>window.__game.getState().phase),'playing','trusted keyboard activation on focused Next player must restart');
    console.log(JSON.stringify({realtimeWallMs:ms,oscillatorStarts:sounds.length,types,pitches}));
   }
   await page.reload();await page.keyboard.press('Space');

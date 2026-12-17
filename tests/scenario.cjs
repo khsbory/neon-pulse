@@ -25,13 +25,14 @@ async function milestoneScenario() {
  ok(done.score>0&&done.bestCombo>1,'normal inputs did not score');
  ok(live().replace(/[,\u00a0\u202f]/g,'').includes(String(done.score))&&/score/i.test(live()),'result score not announced');
  ok(done.leaderboard.some(row=>row.score===done.score),'score missing from local standings');
+ ok(/player\s*#?\s*\d+/i.test(document.getElementById('leaderboard').textContent),'local standings need an identifiable automatic player number');
  const saved=done.leaderboard.length;
  const replay=game.replay(log);
  ok(replay.score===done.score,'replay diverged from keyboard score');
  const spam=game.replay(Array.from({length:1800},(_,i)=>({lane:i%3,time:50*i})));
  ok(spam.score<done.score,'blind spam ties or beats normal play');
  ok(state().leaderboard.length===saved,'replay polluted local standings');
- key('Enter');
+ key('Enter',document.body); // Synthetic generic key; a real focused button uses browser activation.
  ok(state().phase==='playing'&&state().score===0&&state().combo===0&&state().bestCombo===0,'previous player state survived key reset');
  ok(state().leaderboard.length===saved,'reset lost local standings');
  game.advanceTo(90000); game.advanceTo(100000);
