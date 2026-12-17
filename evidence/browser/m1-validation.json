@@ -1,0 +1,95 @@
+{
+  "engine": {
+    "exitCode": 0,
+    "results": [],
+    "testSummary": [
+      "ℹ tests 3",
+      "ℹ suites 0",
+      "ℹ pass 3",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 58.231875"
+    ]
+  },
+  "chrome": {
+    "exitCode": 0,
+    "results": [
+      {
+        "realtimeWallMs": 90118,
+        "oscillatorStarts": 140,
+        "types": [
+          "sine",
+          "triangle"
+        ],
+        "pitches": [
+          440,
+          554,
+          330
+        ]
+      },
+      {
+        "browser": "159.0.8154.60",
+        "durationMs": 90000,
+        "scheduled": 67,
+        "inputs": 56,
+        "score": 12950,
+        "replay": 12950,
+        "spam": 0,
+        "checks": 19
+      }
+    ],
+    "testSummary": []
+  },
+  "safari": {
+    "exitCode": 0,
+    "results": [
+      {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+        "realtimeWallMs": 90087,
+        "durationMs": 90000,
+        "scheduled": 67,
+        "inputs": 56,
+        "score": 12950,
+        "replay": 12950,
+        "spam": 0,
+        "checks": 19,
+        "persistence": true
+      }
+    ],
+    "testSummary": []
+  },
+  "webkit": {
+    "exitCode": 0,
+    "results": [
+      {
+        "browser": "27.2",
+        "durationMs": 90000,
+        "scheduled": 67,
+        "inputs": 56,
+        "score": 12950,
+        "replay": 12950,
+        "spam": 0,
+        "checks": 19
+      }
+    ],
+    "testSummary": []
+  },
+  "chrome-offline-file": {
+    "exitCode": 0,
+    "results": [
+      {
+        "browser": "159.0.8154.60",
+        "durationMs": 90000,
+        "scheduled": 67,
+        "inputs": 56,
+        "score": 12950,
+        "replay": 12950,
+        "spam": 0,
+        "checks": 19
+      }
+    ],
+    "testSummary": []
+  }
+}
