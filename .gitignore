@@ -1,0 +1,10 @@
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources.local.xml
+.DS_Store
+.env
+.env.*
+*.log
