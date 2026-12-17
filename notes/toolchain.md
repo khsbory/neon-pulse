@@ -27,3 +27,16 @@
 - 새 로컬 Codex 세션에서 `AI Provider: ChatGPT Prolite`와 지정 계정을 확인했다. `Sign In to JetBrains Account`나 API 키 경로는 선택하지 않았다.
 - Air 채팅에서 기존 README에 `Air Codex smoke test passed.` 한 줄만 추가하도록 요청했다. 실제 파일이 기존 제목과 그 한 줄만 포함하는지 독립적으로 검사했다. JetBrains AI 과금 경로, 원격 실행, 게임 코드 수정은 사용하지 않았다. 로그는 위 WebStorm `idea.log`에 있다.
 - [Air IDE 안내](https://www.jetbrains.com/air/ides/)의 로컬 방식과 달리 [Air CLI 안내](https://www.jetbrains.com/help/air/cli-about.html)의 CLI는 요청을 JetBrains AI 구독에 청구하는 프록시다. 요청의 무료 범위를 보장하지 못해 그 경로는 설치·연결하지 않았다. IDE 내 기존 ChatGPT 구독을 그대로 쓰는 Air 세션을 공식 CLI로 호출하는 방법은 확인하지 못했다. 별도 `codex exec`는 Air가 아니며 이번에는 실행하지 않았다.
+
+## 5. 후속 점검 — Junie Lite 무인 실행 통과
+
+- 감독 확인 후 지정 Google 계정으로 JetBrains 등록을 완료했다. 필수 등록 정보만 사용했고 선택형 마케팅·데이터 제공은 동의하지 않았다. Aside에서 `Congrats, you are in!` 확인. 개인정보 값과 인증 정보는 기록하지 않았다.
+- `junie list-models`에서 무료 모델 ID `junie-lite`를 확인했다. 프로젝트 루트에서 `junie --skip-update-check --model=junie-lite --config-default-locations=false --mcp-default-locations=false --output-format=json --log-prompt-usage --max-steps=12 --task='<README에 한 줄 추가>' </dev/null`을 실행했다. API 키나 서비스 계정 없이 기존의 대화형 로그인을 재사용했으며, 과제 중 클릭이나 프롬프트 응답은 없었다.
+- 종료 코드 `0`. 독립적인 `git diff`에서 README에 `Junie Lite headless smoke test passed.` 한 줄만 추가됐음을 확인했다. 응답 JSON의 모델 `junie-lite/gpt-6-luna`, 호출 17회, 과제 비용 필드 `0.0`; 잔여량 필드는 없었다. [Junie Lite 공식 문서](https://junie.jetbrains.com/docs/junie-lite.html)의 2026-12-15판은 무료 계정에도 포함되는 상시 무료 등급이며 만료·카운트다운이 없고 정량 한도를 공개하지 않는다고 명시한다. 따라서 2026-12-31 종료 안내를 현재 Lite에 적용할 근거가 없다. 무제한 사용을 보장한다는 뜻은 아니다. 이 시험은 같은 Mac의 로그인 상태를 재사용한 것이며, 새 머신·CI의 초기 인증까지 무인으로 된다는 뜻은 아니다.
+- 증거: `~/.hermes/cache/scratch/g004-followup.lGrP0h/junie-headless.json`, `~/.junie/logs/log-2026-12-18_070851-pid-27309.log`, `~/.junie/logs/log-prompt-2026-12-18_070851-pid-27309.log`. 원본 로그는 커밋하지 않았다.
+
+## 6. WebStorm 명령줄 — 실행 중인 IDE와 충돌
+
+- g004 루트에 임시 JS 한 개를 생성했다. `/Applications/WebStorm.app/Contents/bin/inspect.sh "$PWD" "$profile" "$out" -format xml -v2`와 `/Applications/WebStorm.app/Contents/bin/format.sh -allowDefaults "$fixture"`를 각각 사람 클릭 없이 실행했다.
+- 이미 WebStorm이 실행 중이었고, 둘 다 종료 코드 `1`, 출력 `Only one instance of WebStorm can be run at a time.`. XML은 생성되지 않았고 포맷 전후 임시 파일은 동일했다. 요청대로 IDE를 종료하지 않았으므로, IDE가 닫힌 환경에서의 실행 성공 여부는 미검증이다. 임시 JS는 삭제했고 커밋에 넣지 않았다.
+- 증거: `~/.hermes/cache/scratch/g004-followup.lGrP0h/inspect.log`, `format.log`. [검사 CLI 문서](https://www.jetbrains.com/help/webstorm/command-line-code-inspector.html) · [포맷 CLI 문서](https://www.jetbrains.com/help/webstorm/command-line-formatter.html).
