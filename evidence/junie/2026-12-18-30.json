@@ -1,0 +1,25 @@
+{
+  "attempt": "30",
+  "exitCode": 0,
+  "taskName": "Fix Active Leaderboard Sidebar Layout and Verdict Visibility",
+  "prompt": "M4b finishing CSS visual fixes only leaderboard.css. At 1280×720 active right standings column last score characters/Best combo column can overflow; keep mirror >=65% viewport and arena >=50vh. Make active sidebar fit within available width: use fixed table layout, reasonable widths, hide Best Combo column in active compact sidebar (not idle/operator; current live combo already prominent), prevent score clipping and player-name wrapping with appropriate 3-column widths/type. Recent 5 verdict labels are only 16px and flash fades near invisibility; make labels visibly larger >=22px desktop, fit five across or wrap, keep 4.5 contrast, keep stable high-contrast verdict text after the transient flash; animate line glow or non-fading manner, honors reduced-motion. Plain Screen-off run no badge; no leaked preview. No JS/tests/git changes, internal only. Ensure the prior m4b-view gate still passes at both sizes. Scope and deadlines same.",
+  "result": "Completed the M4b leaderboard visual fixes in `leaderboard.css` only; no JS, tests, or Git files were changed.\n\n### Changes\n- Preserved mirror and arena sizing while allocating enough desktop width for the 65% mirror requirement.\n- Compacted only the active public standings table with fixed 3-column widths, non-wrapping names/scores, and hidden Best Combo; idle and operator views retain their columns.\n- Increased recent verdict labels to 22–28px and changed the flash to non-fading scale motion while preserving reduced-motion support and plain Screen-off labeling.\n\n### Verification\n- `node tools/feel/m4b-view.cjs` passed at 1280×720 and 1920×1080, including mirror/arena dimensions, contrast, and screen-off checks.\n- Focused browser checks confirmed public/operator column behavior, score fit, verdict sizing, and borderless Screen-off text.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 31,
+      "cost": 0.0,
+      "inputTokens": 11703,
+      "outputTokens": 12985,
+      "cacheInputTokens": 263241,
+      "cacheCreateTokens": 56228
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 344157,
+      "costCredits": 0.0
+    }
+  ]
+}

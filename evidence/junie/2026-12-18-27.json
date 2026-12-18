@@ -1,0 +1,25 @@
+{
+  "attempt": "27",
+  "exitCode": 0,
+  "taskName": "Fix M4b Lane Visibility, Zero Scores, History Rendering",
+  "prompt": "M4b follow-up: fix proved issues only, game.js/leaderboard.js/leaderboard.css. No git or test edits. 1) tools/feel/m4b-view.cjs red prints lane line contrast 2.521 vs required >=3; use #7897b8 or similar solid line and make last lane boundary equally visible. Normal targets currently end at 60% height (0.12+0.48) while judgment line is 74%; calculate y from start toward actual judgeY so at progress 1 center is on line, not above. 2) Don't conflate zero-score filtering with removing the comparison: restore scoreDelta for any score including zero when valid previous best, show best delta and sentence even for 0. Keep positive-only previousBest selection and standings. In result for 0 announce 'Rank unranked.' (don't falsely present 0 as first), retain Score 0 and other 4 separate labels; rank positives among positive runs only. 3) History renderer currently replaceChildren on every motion packet even normal hidden mode. Update history DOM only when count/run changes or H enters, not every frame. Keep flash once per real result and current H screens without target/lane data, safe `previousState` null. Test m4b-view via NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules. Supervisor separately adjusts old fixtures that explicitly expected zeros to rank. Production files only. No extra goal or external calls; restore all M4 behavior not specifically modified by M4b.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 70,
+      "cost": 0.0,
+      "inputTokens": 30479,
+      "outputTokens": 21859,
+      "cacheInputTokens": 1116135,
+      "cacheCreateTokens": 129975
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1298448,
+      "costCredits": 0.0
+    }
+  ]
+}

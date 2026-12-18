@@ -1,0 +1,25 @@
+{
+  "attempt": "23",
+  "exitCode": 0,
+  "taskName": "Improve Public Leaderboard and Screen-Off Mirror Presentation",
+  "prompt": "M4b production only game.js/leaderboard.js/leaderboard.html/leaderboard.css (if needed styles.css/index.html). No engine or tests/git changes. Red tools/feel/m4b-view.cjs specifies measured desktop acceptance (run via NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules). Public active/complete mirror occupies >=65% viewport width at 1280x720 and 1920x1080; arena visible height >=50vh entirely in viewport; active board on right, text readable, score >=84px and combo >=64px (2x prior); CSS fit and increase actual arena content rather than letterbox. Idle leaderboard is main; top-three rows score typography distinctly larger than fourth and all top rows reachable. Public remove three requested copies: Back to game, technical footer, Public spectator view ... (operator-only okay). Filter score 0 from both displayed game and spectator leaderboards including historic zero runs, retain zero records for audit/current result and existing result summary fields/rank semantics (other unrelated functionality). Positive scores appropriate visible rankings and previous-best comparison; no previous-best zero. Screen-off mode fully suppress normal arena and all lane/target data, but add #mirror-off-stage with abstract judgment line, recently judged flash (honor reduced motion) and #mirror-recent list of most recent up to 5 actual verdicts PERFECT/GOOD/MISS, no target/seed/timing/lane data. Maintain history based on actual gameplay judgment occurrences including misses; cap at 5 and reset every run, include in resync, avoid sending same grade repeatedly for same event (unique monotonic count); if switching H deliver recent history safely and immediately replace normal arena. History #mirror-recent li text exactly the label, no extra numeric content. Plain Screen-off run status, no badge. Preserve score/combos/rank/persistence/replay/H outcome and timing; CSS palette >=4.5 text /3 lines. No external operations, no captures, supervisor independently measures. Playwright red already observed. Implement in compact scoped changes; final report body optional, artifacts essential.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 72,
+      "cost": 0.0,
+      "inputTokens": 27912,
+      "outputTokens": 56403,
+      "cacheInputTokens": 1628012,
+      "cacheCreateTokens": 155019
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1867346,
+      "costCredits": 0.0
+    }
+  ]
+}

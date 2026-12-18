@@ -89,6 +89,8 @@
   let completedFreezeMs = 0;
   let feelEffects = [];
   let resolvedTargetIds = new Set();
+  let judgmentHistory = [];
+  let judgmentCount = 0;
   let accurateTimingErrors = [];
   let visualScreenOn = true;
   let instructionSpeaking = false;
@@ -159,7 +161,15 @@
     completedFreezeMs = 0;
     feelEffects = [];
     resolvedTargetIds = new Set();
+    judgmentHistory = [];
+    judgmentCount = 0;
     if (canvas) canvas.classList.remove('feel-shake');
+  }
+
+  function recordMirrorJudgment(label) {
+    judgmentCount += 1;
+    judgmentHistory.push({ count: judgmentCount, label });
+    if (judgmentHistory.length > 5) judgmentHistory.shift();
   }
 
   function setFeelResult(grade, id, lane, elapsed, comboTier, freeze) {
@@ -201,7 +211,7 @@
   }
 
   function topLeaderboard(runs) {
-    return sortRuns(runs).slice(0, 10);
+    return sortRuns(runs.filter((run) => run.score > 0)).slice(0, 10);
   }
 
   function readScoreTimeline(value) {
@@ -294,6 +304,7 @@
       grade: feelGrade,
       delta: scoreDelta(score, elapsed, phase === 'results'),
       mode: screenOff ? 'screen-off' : 'normal',
+      judgments: judgmentHistory.map((judgment) => ({ ...judgment })),
     };
     if (replyTo) packet.replyTo = replyTo;
     if (screenOff) {
@@ -323,7 +334,7 @@
     const score = state && Number.isFinite(state.score) ? state.score : 0;
     const combo = state && Number.isFinite(state.combo) ? state.combo : 0;
     const delta = scoreDelta(score, elapsed, phase === 'results');
-    const signature = `${phase}|${currentRunId}|${visualScreenOn}|${score}|${combo}|${feelGrade || ''}|${delta === null ? '' : delta}`;
+    const signature = `${phase}|${currentRunId}|${visualScreenOn}|${score}|${combo}|${feelGrade || ''}|${delta === null ? '' : delta}|${judgmentCount}`;
     const changed = signature !== mirrorLastSignature;
     const motionDue = phase === 'playing' && visualScreenOn && now - mirrorLastSentAt >= MIRROR_FRAME_INTERVAL_MS;
     if (!force && !changed && !motionDue) return;
@@ -791,7 +802,7 @@
     }
     initAudioFromGesture();
     if (storageAvailable) storedRuns = readStoredRuns();
-    previousBestRun = sortRuns(storedRuns)[0] || null;
+    previousBestRun = sortRuns(storedRuns.filter((run) => run.score > 0))[0] || null;
     if (previousBestRun) {
       previousBestRun = {
         ...previousBestRun,
@@ -859,11 +870,12 @@
     updateHud(state, DURATION_MS);
     updateBestDelta(state.score, DURATION_MS, true);
     mirrorGameState = state;
-    const sortedRuns = sortRuns(storedRuns);
-    const rank = sortedRuns.findIndex((run) => run.runId === runId) + 1;
+    const sortedRuns = sortRuns(storedRuns.filter((run) => run.score > 0));
+    const rank = state.score > 0 ? sortedRuns.findIndex((run) => run.runId === runId) + 1 : 0;
+    const rankSentence = rank > 0 ? `Rank ${rank} of ${sortedRuns.length}.` : 'Rank unranked.';
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
     const deltaSentence = previousBestRun ? ` ${describeScoreDelta(scoreDelta(state.score, DURATION_MS, true))}` : '';
-    resultSummary.textContent = `Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
+    resultSummary.textContent = `Score ${state.score}. ${rankSentence} Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
     setAnnouncer('');
     showPanel('results');
     publishMirrorState(state, DURATION_MS, true);
@@ -880,6 +892,7 @@
       if (target.decoy || !expired || resolvedTargetIds.has(target.id)) continue;
       resolvedTargetIds.add(target.id);
       setFeelResult('fail', target.id, target.lane, roundElapsed, null, false);
+      recordMirrorJudgment('MISS');
       if (state.time - target.time - 180 <= 50) playResultSound('fail', target.lane, null, target.id, null);
     }
     mirrorGameState = state;
@@ -936,6 +949,8 @@
     const grade = feedback && feedback.type === 'hit'
       ? feedback.timingErrorMs <= 35 ? 'perfect' : 'hit'
       : 'fail';
+    if (feedback && feedback.type === 'hit') recordMirrorJudgment(grade === 'perfect' ? 'PERFECT' : 'GOOD');
+    else if (feedback && ['miss', 'wrong-lane', 'decoy'].includes(feedback.type)) recordMirrorJudgment('MISS');
     const comboTier = feedback && feedback.type === 'hit' && [5, 10, 20].includes(state.combo) ? state.combo : null;
     const id = feedback && feedback.targetId != null ? feedback.targetId : null;
     const tInput = event.timeStamp;
@@ -1155,7 +1170,7 @@
       const x = pad + lane * laneWidth;
       ctx.fillStyle = lane % 2 === 0 ? 'rgba(55, 96, 142, .065)' : 'rgba(36, 57, 91, .095)';
       ctx.fillRect(x, top, laneWidth, bottom - top);
-      ctx.strokeStyle = 'rgba(158, 194, 235, .62)';
+      ctx.strokeStyle = '#7897b8';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       ctx.textAlign = 'center';
@@ -1178,7 +1193,7 @@
       ctx.fillText(KEY_GLYPHS[lane], x + laneWidth / 2, keyY + keyHeight / 2 + 1);
       ctx.textBaseline = 'alphabetic';
     }
-    ctx.strokeStyle = 'rgba(158, 194, 235, .62)';
+    ctx.strokeStyle = '#7897b8';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
 
@@ -1207,7 +1222,8 @@
         if (elapsed < cueTime || elapsed > target.time + 180) continue;
         const x = pad + laneWidth * (target.lane + .5);
         const progress = Math.max(0, Math.min(1, (elapsed - cueTime) / lead));
-        const y = top + 36 + (judgeY - top - 48) * progress;
+        const startY = top + 36;
+        const y = startY + (judgeY - startY) * progress;
         const radius = Math.max(18, Math.min(25, laneWidth * .12));
         const isNearJudge = Math.abs(elapsed - target.time) <= 165;
         const judgementPulse = Math.max(0, 1 - Math.abs(elapsed - target.time) / 140);
