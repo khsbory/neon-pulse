@@ -1,0 +1,25 @@
+{
+  "attempt": "85",
+  "exitCode": 0,
+  "taskName": "Integrate Opt-In Audio Diagnostics Without Focus Changes",
+  "prompt": "M6-J unified audio diagnostic integration (task 85, NOT a second focus implementation attempt). Work only in the same isolated g004-cloud9-booth candidate as task 84. Preserve its early focus Arena application and main ancestor in all query modes, no second production focus change. Verified source for opted-in measurement only: $HOME/.hermes/cache/scratch/neon-pulse-round6 commit 6c94650 (d84ca35 based), game.js diff d84ca35..6c94650. Port only instrumentation onto a6af67d + task84, not the old branch's focus logic or source wholesale. Preserve existing getFirstPreviewTiming() contract, its real oscillator.start timestamp, production schedules, preloaded buffers, live NO requests, result messages and deterministic input. Preserve round7 payload semantics markerWhen/firstPreviewWhen/audioContextInterrupted, 1200Hz 50ms once through same master, one same-origin only request /__audiosync?d=... in explicit modes; no normal-mode emission. Restrict transmission to loopback hosts (same-origin, omit credentials, no retries), validate no network leak/no normal request, diagnostic numbers only. ?audioSync=quiet opts into marker + transport and silences countdown words and music, plus all non-preview game sounds within the quiet test, so only marker/previews remain; it must NOT shorten/bypass countdown, change target timing or change trusted input, keep screen/app semantics and play transition identical. Do not use voice=off as an implementation shortcut if it skips the countdown interval. audioSync=1 and normal audible content unchanged. Keep ability to measure first-preview preparation path AND frame fallback with real start; avoid duplicate preview, audio clock/rAF changes and audio gain retune. Use truthful JSDoc incl state, DOM typings as needed; follow Scope A style, no suppressions or settings. If changing cue signature/fixture source anchors, minimally adapt all actual tests/tools without weakening any condition (prefer free-standing instrumentation when practical). Tests before edits: independent baseline recorder exists $HOME/.hermes/cache/scratch/neon-pulse-round6/tests/record-audio-sync.cjs; round7 normal test already proves 220Hz preview and tick 600ms apart, not a 600ms scheduling bug. It must be rerun against unified build in Chrome/WebKit both opt-ins plus general no-request control; no host volume/settings changes; always keep test tap isolated from physical speakers. Record raw trace/internal recording and use $HOME/.hermes/cache/scratch/g004-m1.dNR7PC/m6-j-analyze-audio.py; controller runs archive/readback and full gates. No commit, transmission of artifacts, VO or supervisor/home calls, no native UI, no changes beyond explicitly scoped files. If user gate conflict, leave it and report actual cause. Keep this one coding workstream separate from Scope B.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 91,
+      "cost": 0.0,
+      "inputTokens": 47919,
+      "outputTokens": 38407,
+      "cacheInputTokens": 1195995,
+      "cacheCreateTokens": 140161
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1422482,
+      "costCredits": 0.0
+    }
+  ]
+}

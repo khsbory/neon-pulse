@@ -74,7 +74,7 @@ function injectBridge(source) {
   const marker = '\n})();';
   const closing = source.lastIndexOf(marker);
   assert(closing >= 0 && source.indexOf(marker) === closing, 'expected a single terminal game IIFE');
-  assert.match(source, /^ {2}function playCue\(target, atTime, judgement\) \{/m, 'production playCue was not found');
+  assert.match(source, /^ {2}function playCue\(target, atTime, judgement(?:, firstPreview = false)?\) \{/m, 'production playCue was not found');
   assert.match(source, /^ {2}function playResultSound\(grade, lane, comboTier, id, tInput\) \{/m, 'production playResultSound was not found');
   const bridge = `
   window.__soundPreview = {

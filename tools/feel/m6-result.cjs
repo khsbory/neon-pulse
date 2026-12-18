@@ -13,7 +13,7 @@ const runId = 'm6-comparison-best';
 
 async function focusedArenaAccess(page, browserName) {
   const snapshot = await page.locator('body').ariaSnapshot();
-  assert.match(snapshot, /application "Neon Pulse arena"/);
+  assert.match(snapshot, /application "Arena"/);
   if (browserName === 'chrome') {
     const client = await page.context().newCDPSession(page);
     try {
@@ -24,7 +24,7 @@ async function focusedArenaAccess(page, browserName) {
       const byId = new Map(nodes.map((item) => [item.nodeId, item]));
       const application = nodes.find((item) => item.backendDOMNodeId === node.backendNodeId);
       assert.equal(application?.role?.value, 'application');
-      assert.equal(application?.name?.value, 'Neon Pulse arena');
+      assert.equal(application?.name?.value, 'Arena');
       const namedLandmarkAncestors = [];
       let parent = application;
       while (parent?.parentId) {
@@ -40,7 +40,7 @@ async function focusedArenaAccess(page, browserName) {
   }
 
   const lines = snapshot.split('\n');
-  const applicationLine = lines.findIndex((line) => /^\s*- application "Neon Pulse arena"/.test(line));
+  const applicationLine = lines.findIndex((line) => /^\s*- application "Arena"/.test(line));
   assert.notEqual(applicationLine, -1, snapshot);
   const ancestors = [];
   for (const line of lines.slice(0, applicationLine + 1)) {
@@ -170,7 +170,7 @@ function expectedNumericDelta(delta) {
             phase: window.__game.getState().phase,
           }));
           assert.equal(playingEvidence.role, 'application');
-          assert.equal(playingEvidence.name, 'Neon Pulse arena');
+          assert.equal(playingEvidence.name, 'Arena');
           assert.equal(playingEvidence.describedBy, null);
           assert.equal(playingEvidence.focused, true);
           assert.equal(playingEvidence.canvasLabel, null);

@@ -1,0 +1,25 @@
+{
+  "attempt": "84",
+  "exitCode": 0,
+  "taskName": "Synchronously Focus Arena on Trusted Start",
+  "prompt": "M6-J only, one Junie attempt, base a6af67d. Trusted Start click must synchronously focus #arena-wrap as role=application aria-label Arena before countdown audio, <=100ms. Current startButton click calls startRound; with voice on it defers startRoundImmediately by 3000 ms; showPanel('playing') adds role/name and focuses then. WebKit may implicitly focus arena via pointer earlier with wrong role/name; explicitly focus correct semantic element as requested and avoid second programmatic focus when round begins. Keep <main> landmark and Ready screen, including heading and keyboard navigation (do NOT role=presentation main or move arena outside it; keep 'main' role speech if needed). Keep application role for keys, no timing changes, no pre-round scoring, preserve start modes, result focus and single live summary, no other audio/engine/product changes. Avoid extra focus announcements; apply short role/name before calling focus and avoid unnecessary attribute rewrites on start. Existing result/booth check labels must expect Arena, only adjust necessary assertions without weakening; no inspection profile or acceptance threshold changes. Do not test actual VO or change any host audio; Chrome --mute-audio, WebKit test-only silent destination with controller script. Controller RED/GREEN script outside tree: ../ parent scratch g004-m1.dNR7PC/m6-j-start-focus.cjs (absolute $HOME/.hermes/cache/scratch/g004-m1.dNR7PC/m6-j-start-focus.cjs), run from repo. Exact current source focus timing and baseline logs in parent. Only one implementation attempt. No commits or main writes, no long self-test/IDE; run syntax, focused test and result test if feasible. Controller handles scope A / replay / result / 10 fixture gates and promotion, supervisor handles acoustic proof. No new network tools/permissions. Do not touch scope B work or release timing.",
+  "result": "Trusted Start now synchronously applies the Arena application semantics and focuses the wrapper before countdown audio, without refocusing when the round begins.\n\n### Changes\n- Moved application role/name setup and focus to the start request; retained the main landmark, Ready screen, and existing round timing.\n- Updated result and booth-check expectations to require the exact accessible name “Arena.”\n\n### Verification\n- Focus controller passed in Chromium and WebKit; semantics and focus were set within 1 ms, with one focus event and no second focus at round start.\n- Syntax checks, `git diff --check`, and m6-result tests passed, including all 10 scoring fixtures.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 46,
+      "cost": 0.0,
+      "inputTokens": 22194,
+      "outputTokens": 17755,
+      "cacheInputTokens": 426894,
+      "cacheCreateTokens": 83084
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 549927,
+      "costCredits": 0.0
+    }
+  ]
+}

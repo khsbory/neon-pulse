@@ -66,6 +66,9 @@
   const feelScale = FEEL_INTENSITIES[feelIntensity];
   const voiceEnabled = new URLSearchParams(window.location.search).get('voice') !== 'off';
   const boothMusicEnabled = new URLSearchParams(window.location.search).get('music') !== 'off';
+  const audioSyncMode = new URLSearchParams(window.location.search).get('audioSync');
+  const audioSyncEnabled = audioSyncMode === '1' || audioSyncMode === 'quiet';
+  const audioSyncQuiet = audioSyncMode === 'quiet';
   const reducedMotionQuery = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
@@ -95,6 +98,8 @@
   let firstPreviewEvent = null;
   let firstPreviewTiming = null;
   let audioTransportStartTime = null;
+  /** @type {{ context: AudioContext | null, wasRunning: boolean, interrupted: boolean, reported: boolean, markerWhen: number | null, firstPreviewWhen: number | null, firstPreview: ReturnType<typeof buildAudioEvents>[number] | null } | null} */
+  let audioSync = null;
   let activeBeatSources = new Set();
   /** @type {Map<string, AudioBuffer>} */
   let boothVoiceBuffers = new Map();
@@ -615,6 +620,10 @@
     const token = ++boothVoiceToken;
     boothVoiceSource = null;
     boothVoiceFinish = onComplete;
+    if (audioSyncQuiet) {
+      boothVoiceTimer = window.setTimeout(() => finishBoothVoice(token), durationSeconds * 1000);
+      return;
+    }
     boothVoiceTimer = window.setTimeout(
       () => finishBoothVoice(token, timeoutIsSuccess),
       Number.isFinite(timeoutMs) ? timeoutMs : Math.max(2200, durationSeconds * 1000 + 2200),
@@ -739,28 +748,34 @@
     const clips = ['three', 'two', 'one', 'go'];
     const scheduledSources = [];
     try {
-      clips.forEach((clip, index) => {
-        const source = context.createBufferSource();
-        source.buffer = buffers[clips[index]];
-        source.connect(master);
-        source.onended = () => {
-          countdownVoiceSources.delete(source);
-          if (index === clips.length - 1) finishCountdown(token);
-        };
-        source.start(voiceStarts[index]);
-        countdownVoiceSources.add(source);
-        scheduledSources.push(source);
-        if (boothMusicEnabled) {
-          playBoothBeat({ id: `countdown-${index}`, lane: 1, decoy: false }, voiceStarts[index], 'countdown', true, index);
-        }
-      });
-      const previewSource = playCue(firstPreview.target, previewAt, firstPreview.judgement);
+      if (!audioSyncQuiet) {
+        clips.forEach((clip, index) => {
+          const source = context.createBufferSource();
+          source.buffer = buffers[clips[index]];
+          source.connect(master);
+          source.onended = () => {
+            countdownVoiceSources.delete(source);
+            if (index === clips.length - 1) finishCountdown(token);
+          };
+          source.start(voiceStarts[index]);
+          countdownVoiceSources.add(source);
+          scheduledSources.push(source);
+          if (boothMusicEnabled) {
+            playBoothBeat({ id: `countdown-${index}`, lane: 1, decoy: false }, voiceStarts[index], 'countdown', true, index);
+          }
+        });
+      }
+      const previewSource = playCue(firstPreview.target, previewAt, firstPreview.judgement, true);
       if (previewSource) {
         countdownPreviewSource = previewSource;
         countdownPreviewEvent = firstPreview;
         previewSource.onended = () => {
           if (countdownPreviewSource === previewSource) countdownPreviewSource = null;
         };
+      }
+      if (audioSyncQuiet) {
+        const countdownAudioEnd = voiceStarts[3] + goBuffer.duration;
+        window.setTimeout(() => finishCountdown(token), Math.max(0, (countdownAudioEnd - context.currentTime) * 1000));
       }
       plan.voiceScheduled = true;
     } catch (error) {
@@ -996,6 +1011,8 @@
     if (!AudioContextType) return null;
     try {
       audioContext = new AudioContextType();
+      audioContext.addEventListener('statechange', updateAudioSyncContext);
+      updateAudioSyncContext();
       return audioContext;
     } catch (error) {
       audioContext = null;
@@ -1095,7 +1112,80 @@
     return filter;
   }
 
-  function playCue(target, atTime, judgement) {
+  function isLoopbackHostname() {
+    const hostname = window.location.hostname.toLowerCase();
+    if (hostname === 'localhost' || hostname === '::1' || hostname === '[::1]') return true;
+    const octets = hostname.split('.');
+    return octets.length === 4 && octets[0] === '127'
+      && octets.every((octet) => /^\d{1,3}$/.test(octet) && Number(octet) <= 255);
+  }
+
+  function updateAudioSyncContext() {
+    if (!audioSync || !audioContext) return;
+    const state = /** @type {AudioContextState | 'interrupted'} */ (audioContext.state);
+    const running = state === 'running';
+    audioSync.interrupted ||= Boolean(audioSync.context && audioSync.context !== audioContext)
+      || state === 'closed' || state === 'interrupted'
+      || (audioSync.wasRunning && !running);
+    audioSync.context = audioContext;
+    audioSync.wasRunning ||= running;
+  }
+
+  function getAudioSync() {
+    updateAudioSyncContext();
+    return {
+      markerWhen: audioSync?.markerWhen ?? null,
+      firstPreviewWhen: audioSync?.firstPreviewWhen ?? null,
+      audioContextInterrupted: audioSync?.interrupted ?? false,
+    };
+  }
+
+  function reportAudioSync() {
+    if (!audioSyncEnabled || phase !== 'playing' || !audioSync || audioSync.reported
+      || audioSync.markerWhen === null || audioSync.firstPreviewWhen === null
+      || !/^https?:$/.test(window.location.protocol) || !isLoopbackHostname()) return;
+    audioSync.reported = true;
+    const data = encodeURIComponent(JSON.stringify(getAudioSync()));
+    try {
+      window.fetch(`/__audiosync?d=${data}`, {
+        method: 'GET', mode: 'same-origin', credentials: 'omit', cache: 'no-store', redirect: 'error',
+      }).catch(() => {});
+    } catch (error) {
+      // A diagnostic request must never affect gameplay or be retried.
+    }
+  }
+
+  function scheduleAudioSyncMarker(firstPreview, elapsed) {
+    if (!audioSyncEnabled || !audioSync || audioSync.markerWhen !== null || !firstPreview
+      || !soundOn || !audioContext || audioContext.state !== 'running'
+      || !Number.isFinite(audioContext.currentTime)) return;
+    try {
+      const master = ensureAudioMaster();
+      if (!master) return;
+      const start = audioContext.currentTime + 0.01;
+      const end = start + 0.05;
+      const previewAt = audioSync.firstPreviewWhen ?? (Number.isFinite(audioTransportStartTime)
+        ? audioTransportStartTime + firstPreview.time / 1000
+        : audioContext.currentTime + (firstPreview.time - elapsed) / 1000);
+      if (end >= previewAt) return;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(1200, start);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.12, start + 0.003);
+      gain.gain.setValueAtTime(0.12, end - 0.005);
+      gain.gain.linearRampToValueAtTime(0, end);
+      connectAudioVoice(oscillator, gain, 1, null, master);
+      oscillator.start(start);
+      audioSync.markerWhen = start;
+      oscillator.stop(end);
+    } catch (error) {
+      // A diagnostic tone must never interrupt the game.
+    }
+  }
+
+  function playCue(target, atTime, judgement, firstPreview = false) {
     if (!soundOn || !audioContext || audioContext.state !== 'running') return null;
     try {
       const master = ensureAudioMaster();
@@ -1122,6 +1212,9 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       connectAudioVoice(oscillator, gain, target.lane, filter, master);
       oscillator.start(start);
+      if (firstPreview && audioSync && audioSync.firstPreviewWhen === null) {
+        audioSync.firstPreviewWhen = start;
+      }
       const isFirstPreview = judgement === false && (phase === 'playing'
         ? firstPreviewEvent?.target === target
         : countdownPlan?.firstPreview?.target === target);
@@ -1139,6 +1232,7 @@
         else countdownPlan.firstPreviewTiming = timing;
       }
       oscillator.stop(start + duration + 0.005);
+      if (firstPreview) reportAudioSync();
       return oscillator;
     } catch (error) {
       // Unsupported or suspended audio must never interrupt the visual game.
@@ -1147,7 +1241,7 @@
   }
 
   function playBoothBeat(target, atTime, judgement, optionalCountdown, beatIndex) {
-    if (!boothMusicEnabled || !soundOn || !audioContext || audioContext.state !== 'running') return null;
+    if (audioSyncQuiet || !boothMusicEnabled || !soundOn || !audioContext || audioContext.state !== 'running') return null;
     try {
       const master = ensureAudioMaster();
       if (!master || !Number.isFinite(atTime)) return null;
@@ -1313,7 +1407,7 @@
   }
 
   function playResultSound(grade, lane, comboTier, id, tInput) {
-    if (!soundOn || !audioContext || audioContext.state !== 'running') return false;
+    if (audioSyncQuiet || !soundOn || !audioContext || audioContext.state !== 'running') return false;
     try {
       const master = ensureAudioMaster();
       if (!master) return false;
@@ -1370,6 +1464,9 @@
   }
 
   function scheduleAudioCues(elapsed) {
+    if (audioSyncEnabled && audioSync?.markerWhen === null) {
+      scheduleAudioSyncMarker(audioSync.firstPreview, elapsed);
+    }
     while (audioCursor < audioEvents.length) {
       const event = audioEvents[audioCursor];
       if (event.time > elapsed + AUDIO_LOOKAHEAD_MS) break;
@@ -1381,7 +1478,10 @@
           if (boothVoiceSource) stopBoothVoice();
         }
         const previewAlreadyScheduled = event === countdownPreviewEvent && countdownPreviewSource;
-        if (!previewAlreadyScheduled) playCue(event.target, scheduledAt, event.judgement);
+        const quietPreview = !audioSyncQuiet || event.judgement === false;
+        if (!previewAlreadyScheduled && quietPreview) {
+          playCue(event.target, scheduledAt, event.judgement, event === audioSync?.firstPreview);
+        }
         if (boothMusicEnabled) playBoothBeat(event.target, scheduledAt, event.judgement, false, audioCursor);
         if (event === countdownPreviewEvent) countdownPreviewEvent = null;
       }
@@ -1390,12 +1490,7 @@
   }
 
   function showPanel(mode) {
-    if (mode === 'playing') {
-      arenaWrap.setAttribute('role', 'application');
-      arenaWrap.setAttribute('aria-label', 'Neon Pulse arena');
-      arenaWrap.removeAttribute('aria-describedby');
-      canvas.removeAttribute('aria-label');
-    } else {
+    if (mode !== 'playing') {
       arenaWrap.removeAttribute('role');
       arenaWrap.setAttribute('aria-label', arenaLabel);
       canvas.setAttribute('aria-label', canvasLabel);
@@ -1410,8 +1505,6 @@
       kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
       title.textContent = 'Lock in your focus.';
       startButton.focus({ preventScroll: true });
-    } else if (mode === 'playing') {
-      document.getElementById('arena-wrap').focus({ preventScroll: true });
     } else if (mode === 'results') {
       kicker.innerHTML = 'RUN COMPLETE <span aria-hidden="true">//</span> STANDINGS UPDATED';
       title.textContent = 'Run results';
@@ -1453,11 +1546,31 @@
     if (announce) setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
   }
 
+  function focusArenaForPlay() {
+    if (document.activeElement === arenaWrap) arenaWrap.blur();
+    if (arenaWrap.getAttribute('role') !== 'application') arenaWrap.setAttribute('role', 'application');
+    if (arenaWrap.getAttribute('aria-label') !== 'Arena') arenaWrap.setAttribute('aria-label', 'Arena');
+    if (arenaWrap.hasAttribute('aria-describedby')) arenaWrap.removeAttribute('aria-describedby');
+    if (canvas.hasAttribute('aria-label')) canvas.removeAttribute('aria-label');
+    arenaWrap.focus({ preventScroll: true });
+  }
+
   function startRound(event) {
     if (phase === 'playing' || instructionSpeaking || countdownPending || countdownRoundTimer !== null || resultVoicePending) return;
     clearResultSummary();
+    focusArenaForPlay();
+    audioSync = audioSyncEnabled ? {
+      context: audioContext,
+      wasRunning: false,
+      interrupted: false,
+      reported: false,
+      markerWhen: null,
+      firstPreviewWhen: null,
+      firstPreview: null,
+    } : null;
+    updateAudioSyncContext();
     initAudioFromGesture(event);
-    if (voiceEnabled && soundOn && !hookClockMode) {
+    if (audioSyncQuiet || (voiceEnabled && soundOn && !hookClockMode)) {
       countdownPending = true;
       const token = ++countdownToken;
       const startRequestedAt = performance.now();
@@ -1553,6 +1666,11 @@
     audioEvents = plan ? plan.audioEvents : buildAudioEvents(initial);
     firstPreviewEvent = audioEvents.find((event) => event.judgement === false) || null;
     firstPreviewTiming = plan && plan.firstPreviewTiming ? plan.firstPreviewTiming : null;
+    if (audioSyncEnabled && audioSync) {
+      audioSync.firstPreview = plan ? plan.firstPreview : firstPreviewEvent;
+      scheduleAudioSyncMarker(audioSync.firstPreview, 0);
+      reportAudioSync();
+    }
     if (!plan || !plan.voiceScheduled) finishCountdown(countdownToken);
     updateHud(initial, 0);
     drawArena(0, initial);
@@ -2525,6 +2643,7 @@
 
   window.__game = {
     getState,
+    getAudioSync,
     /** Audio context times are seconds; performance times are milliseconds. This mapped schedule is not an audibility or hardware-latency measurement. */
     getFirstPreviewTiming: () => firstPreviewTiming ? { ...firstPreviewTiming } : null,
     setSeed,

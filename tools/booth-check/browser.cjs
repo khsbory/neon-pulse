@@ -970,14 +970,14 @@ async function runBrowser({ browser, url, config = {} }) {
       focused: document.activeElement === element,
     }));
     const namedApplicationCount = await page.getByRole('application', { name: application.name, exact: true }).count();
-    if (application.role !== 'application' || !application.name || !application.focused || namedApplicationCount !== 1) {
+    if (application.role !== 'application' || application.name !== 'Arena' || !application.focused || namedApplicationCount !== 1) {
       throw new Error(`Playing focus did not move to a uniquely named application region: ${JSON.stringify({ application, namedApplicationCount })}.`);
     }
     await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     const nextFocused = await page.locator(next).evaluate((element) => document.activeElement === element && element.tagName === 'BUTTON');
     const namedNextCount = await page.getByRole('button', { name: /next player/i }).count();
     if (!nextFocused || namedNextCount !== 1) throw new Error(`Results focus did not move to the named Next player button (focused=${nextFocused}, roleCount=${namedNextCount}).`);
-    return { detail: 'The named arena enters application role and receives focus; results move focus to the Next player button.', metrics: { readyName: ready.name, applicationName: application.name, nextButtonFocused: nextFocused } };
+    return { detail: 'The Arena application receives focus; results move focus to the Next player button.', metrics: { readyName: ready.name, applicationName: application.name, nextButtonFocused: nextFocused } };
   });
 
   await execute('contrast', async (session) => {

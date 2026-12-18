@@ -21,7 +21,7 @@ const ANNOUNCER_FILES = new Set(['three', 'two', 'one', 'go', 'time', 'record']
 const HUMAN_CHECKS = [
   ['human play', 'humanPlay', 'Play one complete 90-second round with a first-time tester; record input recognition and restart.'],
   ['headphone physical delay', 'headphonePhysicalDelay', 'Use wired headphones; measure key press to actual acoustic output with a recording rig, or record unavailable; listening is not a latency measurement.'],
-  ['real VoiceOver', 'realVoiceOver', 'In macOS VoiceOver/Safari, check lane keys and the five-item result announcement.'],
+  ['real VoiceOver', 'realVoiceOver', 'In macOS VoiceOver/Safari, confirm the default VoiceOver speaking rate, then check lane keys and the five-item result announcement.'],
   ['NVDA', 'nvda', 'In Windows NVDA/Chrome, check focus mode, arrows/J/K/L, and results.'],
   ['readability at 3m', 'readabilityAt3m', 'Stand 3 meters away and read score, combo, verdict, and top ranks.'],
 ];
