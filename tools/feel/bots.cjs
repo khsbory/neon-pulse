@@ -7,7 +7,7 @@ const {execFileSync} = require('node:child_process');
 const {isDeepStrictEqual} = require('node:util');
 const {createEngine} = require('../../engine.js');
 const root = path.resolve(__dirname, '../..');
-const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const sha = file => createHash('sha256').update(Uint8Array.from(fs.readFileSync(file))).digest('hex');
 const models = {
   novice: [225,95,65,.06,.07,.23], intermediate: [205,65,45,.03,.04,.11], expert: [190,46,30,.015,.018,.045],
 };

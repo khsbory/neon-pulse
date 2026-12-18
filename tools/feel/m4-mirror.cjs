@@ -1,4 +1,6 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+/** @type {new (message: string, options: {cause: unknown}) => Error} */
+const DiagnosticError = Error;
 const root=path.resolve(__dirname,'../..'),origin='http://127.0.0.1:49247',cap=process.argv.includes('--capture'),screen=path.join(root,'evidence/screens/m4');
 const p95=x=>x.slice().sort((a,b)=>a-b)[Math.ceil(.95*x.length)-1];
 const clockResolutionMs=0.1;
@@ -10,7 +12,7 @@ const rawClockDeltas=[];
  const screenshot=async(q,name)=>{if(cap){fs.mkdirSync(screen,{recursive:true});await q.screenshot({path:path.join(screen,name+'.png')});}};
  const snap=(page)=>page.locator('#spectator-mirror').evaluate(e=>({run:e.dataset.run,phase:e.dataset.phase,score:+e.dataset.score,combo:+e.dataset.combo,grade:e.dataset.grade,mode:e.dataset.mode,delta:e.dataset.delta}));
  const linePixels=page=>page.locator('#mirror-canvas').evaluate(cv=>{const ctx=cv.getContext('2d'),y=Math.round(cv.height*.74);return [0,1,2].map(lane=>[...ctx.getImageData(Math.floor(54+(cv.width-108)/3*(lane+.5)),y,1,1).data]);});
- const wait=async(q,w)=>{try{await q.waitForFunction(w=>{const e=document.querySelector('#spectator-mirror');return e&&Object.entries(w).every(([k,v])=>e.dataset[k]===String(v));},w,{timeout:2000});}catch(error){throw new Error(JSON.stringify({expected:w,actual:await snap(q),packets:await q.evaluate(()=>window.mirrorPackets.slice(-2)),failures}),{cause:error});}return snap(q);};
+ const wait=async(q,w)=>{try{await q.waitForFunction(w=>{const e=document.querySelector('#spectator-mirror');return e&&Object.entries(w).every(([k,v])=>e.dataset[k]===String(v));},w,{timeout:2000});}catch(error){throw new DiagnosticError(JSON.stringify({expected:w,actual:await snap(q),packets:await q.evaluate(()=>window.mirrorPackets.slice(-2)),failures}),{cause:error});}return snap(q);};
  for(let i=0;i<100;i++){
   const off=i%2===1;const plan=await p.evaluate(({i,off})=>{const g=window.__game,ar=document.getElementById('arena-wrap');if(document.body.classList.contains('screen-blackout')!==off)ar.dispatchEvent(new KeyboardEvent('keydown',{key:'h',bubbles:true}));g.setSeed(24681357+i);document.querySelector(g.getState().phase==='results'?'#next-button':'#start-button').click();const t=g.getState().targets.find(t=>!t.decoy);g.advanceTo(t.time-100);return t;},{i,off});
   let s=await wait(board,{phase:'playing',mode:off?'screen-off':'normal',score:0});

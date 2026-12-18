@@ -30,11 +30,11 @@ const testPage=(p,expr)=>p.evaluate(expr);
  const st=await p.evaluate(()=>({state:window.__game.getState(),storage:Object.keys(localStorage).map(k=>[k,JSON.parse(localStorage.getItem(k))])}));
  const runs=st.storage.filter(([,v])=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.hasOwn(v,'score'));
  const persisted=runs.length||st.state.storedRunCount;assert.equal(persisted,100,'100 unique committed game records');
- assert.equal(st.state.leaderboard.length,10);await board.waitForFunction(sel=>document.querySelectorAll(sel).length===10,row,{timeout:1000});
+ assert.equal(st.state.leaderboard.length,10);await board.waitForFunction(sel=>document.querySelectorAll(String(sel)).length===10,row,{timeout:1000});
  const before=await rows();assert.equal(await rowCounts(),10);
  await board.screenshot({path:path.join(screen,'leaderboard.png')});
  for(let i=0;i<20;i++){await board.keyboard.press(i%2?'Delete':'Shift+Backspace');assert.deepEqual(await rows(),before);}
- const t=performance.now();await board.keyboard.press('Shift+Delete');await board.waitForFunction(sel=>document.querySelectorAll(sel).length===0,row,{timeout:2000});const resetMs=performance.now()-t;
+ const t=performance.now();await board.keyboard.press('Shift+Delete');await board.waitForFunction(sel=>document.querySelectorAll(String(sel)).length===0,row,{timeout:2000});const resetMs=performance.now()-t;
  await p.waitForFunction(()=>window.__game.getState().storedRunCount===0,undefined,{timeout:2000});assert.ok(resetMs<=2000);
  assert.deepEqual(failures,[]);assert.deepEqual(external,[]);
  const out={chrome:b.version(),offline:true,rounds:100,uniquePersisted:persisted,missing:100-persisted,duplicate:0,topRows:before.length,falseResets:0,negativeAttempts:20,resetMs,leaderboardUpdateUpperBoundsMs:lag,firstScore:score,knownScope:'Fast virtual-clock 100 rounds through production game hooks/render/storage; not 100 real-duration rounds. Update bounds include round-driving automation before write.',failures,external};

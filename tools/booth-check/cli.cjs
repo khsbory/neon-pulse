@@ -434,7 +434,7 @@ function runNoise(report, config) {
     const manifestFile = path.join(outputDirectory, 'manifest.json');
     if (!fs.existsSync(manifestFile)) throw new Error('sound-preview renderer did not write manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-    const actualSourceSha = createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'game.js'))).digest('hex');
+    const actualSourceSha = createHash('sha256').update(Uint8Array.from(fs.readFileSync(path.join(ROOT, 'game.js')))).digest('hex');
     const currentSource = manifest.sources?.current;
     const evidence = currentSource?.noise;
     if (manifest.versions?.currentSource !== 'game.js'

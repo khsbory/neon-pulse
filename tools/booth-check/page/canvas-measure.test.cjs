@@ -36,7 +36,7 @@ function makeRect(left, top, width, height) {
   return { left, top, right: left + width, bottom: top + height, width, height };
 }
 
-function makeCanvas(id, parentElement, readPixel, style = {}) {
+function makeCanvas(id, parentElement, readPixel = undefined, style = {}) {
   const canvas = {
     id,
     width: 400,

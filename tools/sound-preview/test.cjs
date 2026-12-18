@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+/** @type {import('../types').GameEngineApi} */
 const engine = require('../../engine.js');
 const noise = require('./noise.cjs');
 const { makeFixtures, injectBridge, makeWav, parseArgs } = require('./render.cjs');

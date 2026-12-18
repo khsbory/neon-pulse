@@ -78,6 +78,10 @@ function createTemplateClassifier(rendered) {
   };
 }
 
+/**
+ * @param {Array<ArrayLike<number>>} channels
+ * @returns {Float32Array[]}
+ */
 function asPlanarFloat32(channels) {
   return channels.map(channel => Float32Array.from(channel));
 }
@@ -101,12 +105,12 @@ function runNoise(rendered, sourceSha256, chromeVersion, cleanReference = render
       if (cleanReference === rendered) throw new Error(`Clean cue classification failed for ${labels[id]} ${judgement ? 'judgement' : 'preview'}`);
       cleanMismatches.push({ label: labels[id], stage: judgement ? 'judgement' : 'preview' });
     }
-    cleanHashes.push(hash(Buffer.concat(clip.map(channel => Buffer.from(channel.buffer, channel.byteOffset, channel.byteLength)))));
+    cleanHashes.push(hash(Buffer.concat(clip.map(channel => new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength)))));
     for (let replicate = 0; replicate < reps; replicate += 1) {
       const noise = scenes[replicate];
       for (const row of results) {
         const scale = Math.sqrt(signalEnergy / energy(noise, start, end)) * 10 ** (-row.snrDb / 20);
-        const mixed = clip.map((channel, channelIndex) => Float32Array.from(channel, (value, sample) => value + scale * noise[channelIndex][sample]));
+        const mixed = clip.map((channel, channelIndex) => channel.map((value, sample) => value + scale * noise[channelIndex][sample]));
         const residual = mixed.map((channel, channelIndex) => channel.map((value, sample) => value - clip[channelIndex][sample]));
         const measured = 10 * Math.log10(signalEnergy / energy(residual, start, end));
         row.maxSnrErrorDb = Math.max(row.maxSnrErrorDb, Math.abs(measured - row.snrDb));

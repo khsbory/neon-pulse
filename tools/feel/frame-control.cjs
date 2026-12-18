@@ -13,7 +13,9 @@ const q=(s,p)=>s[Math.ceil(s.length*p)-1];
  const args=['--mute-audio',...(headed?['--window-size=1280,720','--window-position=120,85']:[])];
  const browser=await chromium.launch({channel:'chrome',headless:!headed,args,ignoreDefaultArgs:headed?noThrottleOverrides:undefined});
  try {
-  const page=await browser.newPage(headed?{viewport:null}:{viewport:{width:1280,height:720},deviceScaleFactor:1});
+  /** @type {import('playwright').BrowserContextOptions} */
+  const options=headed?{viewport:null}:{viewport:{width:1280,height:720},deviceScaleFactor:1};
+  const page=await browser.newPage(options);
   const fg=headed?await foregroundChrome(browser,page,await page.context().newCDPSession(page)):null;
   const results=[];
   // Repeat blank control after the game to bound time-dependent host scheduling.

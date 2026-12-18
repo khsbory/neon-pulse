@@ -1,5 +1,7 @@
 'use strict';
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),{createServer}=require('./render.cjs');
+/** @type {new (message: string, options: {cause: unknown}) => Error} */
+const DiagnosticError = Error;
 const m4h=process.argv.includes('--m4h'),m4g=m4h||process.argv.includes('--m4g');
 (async()=>{
  const rng=path.resolve(__dirname,'../..'),sourceArg=process.argv.find(x=>x.startsWith('--source=')),server=await createServer(fs.readFileSync(sourceArg?sourceArg.slice(9):path.join(rng,'game.js'),'utf8'));
@@ -57,7 +59,7 @@ const m4h=process.argv.includes('--m4h'),m4g=m4h||process.argv.includes('--m4g')
     if(g.getState().phase==='playing')window.m4fStep(90500);
    },recordRun);
    try { await p.waitForFunction(()=>window.m4fTrace.some(x=>x.kind==='results-focus')&&window.m4fTrace.some(x=>x.kind==='results-live'),null,{timeout:11000,polling:25}); }
-   catch(error) { throw new Error(JSON.stringify(await p.evaluate(()=>({trace:window.m4fTrace,phase:window.__game.getState().phase,time:window.__game.getState().time,elapsed:window.__game.getState().elapsedMs}))),{cause:error}); }
+   catch(error) { throw new DiagnosticError(JSON.stringify(await p.evaluate(()=>({trace:window.m4fTrace,phase:window.__game.getState().phase,time:window.__game.getState().time,elapsed:window.__game.getState().elapsedMs}))),{cause:error}); }
    const {trace,score}=await p.evaluate(()=>({trace:window.m4fTrace,score:window.__game.getState().score}));
    a.deepEqual(errors,[]);a.ok(!trace.some(x=>x.kind==='instruction-speech'));const starts=trace.filter(x=>x.kind==='voice-start'),ends=trace.filter(x=>x.kind==='voice-end');
    if(isVoice){

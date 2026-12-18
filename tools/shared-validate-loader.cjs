@@ -6,6 +6,6 @@ const vm = require('node:vm');
 
 const sourcePath = path.join(__dirname, '..', 'shared-validate.js');
 const context = vm.createContext({ window: {} });
-vm.runInContext(fs.readFileSync(sourcePath, 'utf8'), context, { filename: sourcePath });
+vm.runInContext(fs.readFileSync(sourcePath, 'utf8'), context, sourcePath);
 
 module.exports = context.window.BoothValidation;

@@ -17,12 +17,16 @@ function measure(engineFile, suite) {
   const engineHash = hash(fs.readFileSync(enginePath));
   const engineApi = require(enginePath);
   const modelPath = path.join(__dirname,'bots.cjs');
-  const source = fs.readFileSync(modelPath);
+  // Measure the original M2 model, not the evolving tools checkout.
+  const source = require('node:child_process').execFileSync('git',
+    ['show', 'cc915e6470bb37d69ce98a93f8049b4f668759e0:tools/feel/bots.cjs'], {cwd: __dirname});
   assert.equal(hash(source),modelHash,'M2 model changed');
   // Evaluate the unmodified CommonJS model in this realm, redirecting its
   // engine import so even loading the current worktree engine is unnecessary.
   const box = {exports:{}};
-  vm.compileFunction(source.toString(), ['require','module','__dirname','__filename'],{filename:modelPath})(
+  /** @type {import('node:vm').CompileFunctionOptions} */
+  const options = {filename:modelPath};
+  vm.compileFunction(source.toString(), ['require','module','__dirname','__filename'],options)(
     key => key === '../../engine.js' ? engineApi : require(key),box,__dirname,modelPath);
   const {inputs,play,median} = box.exports;
   const seedBase = {human:100001,spam:200001,modality:300001};

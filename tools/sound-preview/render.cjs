@@ -275,7 +275,7 @@ async function createServer(source) {
   );
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(0, '127.0.0.1', () => resolve());
   });
   return { server, url: `http://127.0.0.1:${server.address().port}/` };
 }
