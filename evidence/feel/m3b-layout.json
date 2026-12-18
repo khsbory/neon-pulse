@@ -1,0 +1,271 @@
+{
+  "chrome": "159.0.8154.112",
+  "cases": [
+    {
+      "width": 1280,
+      "height": 720,
+      "ready": {
+        "scrollHeight": 720,
+        "phrase": "Press matching arrows at the line; ignore crossed decoys.",
+        "lineCount": 1
+      },
+      "live": {
+        "headerHidden": true,
+        "bounds": {
+          "top": 111,
+          "bottom": 644.40625,
+          "left": 81,
+          "right": 1199
+        },
+        "grade": {
+          "text": "PERFECT",
+          "x": 640,
+          "y": 527.2302957702708,
+          "color": "#ffffff",
+          "alpha": 0.9304761904761905
+        },
+        "line": {
+          "text": "JUDGEMENT LINE",
+          "x": 142.49,
+          "y": 513.0290036680641,
+          "color": "#ffffff",
+          "alpha": 1
+        },
+        "arrows": [
+          {
+            "text": "←",
+            "x": 308.3266666666667,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 640,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "→",
+            "x": 971.6733333333334,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 640,
+            "y": 508.02518902755367,
+            "color": "#f4ffff",
+            "alpha": 1
+          },
+          {
+            "text": "←",
+            "x": 308.3266666666667,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 640,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "→",
+            "x": 971.6733333333334,
+            "y": 622.7960413490854,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 640,
+            "y": 508.02518902755367,
+            "color": "#f4ffff",
+            "alpha": 1
+          }
+        ],
+        "target": {
+          "text": "PRESS",
+          "x": 640,
+          "y": 545.0533902470659,
+          "color": "#b3fff6",
+          "alpha": 1
+        },
+        "combo": 20,
+        "opportunity": 36683,
+        "scrollHeight": 720,
+        "hudBottom": 100,
+        "contrast": {
+          "line": 13.884020384840568,
+          "laneText": 14.878275151885104,
+          "separator": 4.500933361162926
+        },
+        "extraFeedback": {
+          "HIT": {
+            "text": "HIT",
+            "x": 640,
+            "y": 528.0642642662058,
+            "color": "#ffffff",
+            "alpha": 0.8538095238095239
+          },
+          "FAIL": {
+            "text": "FAIL",
+            "x": 308.3266666666667,
+            "y": 528.0642642662058,
+            "color": "#ffffff",
+            "alpha": 0.8538095238095239
+          }
+        },
+        "publicScore": {
+          "fontSize": 28,
+          "text": "3,228",
+          "rows": 10,
+          "publicResetBlocked": true,
+          "operatorEditAndReset": true
+        }
+      },
+      "result": {
+        "top": 512.078125,
+        "bottom": 546.078125,
+        "panelBottom": 559.078125,
+        "scrollHeight": 720,
+        "label": "AVG TIMING OFFSET · MS4 ms",
+        "tenRecordButtonBottom": 618.078125
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "ready": {
+        "scrollHeight": 1080,
+        "phrase": "Press matching arrows at the line; ignore crossed decoys.",
+        "lineCount": 1
+      },
+      "live": {
+        "headerHidden": true,
+        "bounds": {
+          "top": 111,
+          "bottom": 1004.40625,
+          "left": 401,
+          "right": 1519
+        },
+        "grade": {
+          "text": "PERFECT",
+          "x": 960,
+          "y": 804.4286047862549,
+          "color": "#ffffff",
+          "alpha": 0.9304761904761905
+        },
+        "line": {
+          "text": "JUDGEMENT LINE",
+          "x": 462.49,
+          "y": 790.2316729620135,
+          "color": "#ffffff",
+          "alpha": 1
+        },
+        "arrows": [
+          {
+            "text": "←",
+            "x": 628.3266666666667,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 960,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "→",
+            "x": 1291.6733333333334,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 960,
+            "y": 785.2293763433031,
+            "color": "#f4ffff",
+            "alpha": 1
+          },
+          {
+            "text": "←",
+            "x": 628.3266666666667,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 960,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "→",
+            "x": 1291.6733333333334,
+            "y": 982.8026764155235,
+            "color": "#ffffff",
+            "alpha": 1
+          },
+          {
+            "text": "↓",
+            "x": 960,
+            "y": 785.2293763433031,
+            "color": "#f4ffff",
+            "alpha": 1
+          }
+        ],
+        "target": {
+          "text": "PRESS",
+          "x": 960,
+          "y": 822.246208650134,
+          "color": "#b3fff6",
+          "alpha": 1
+        },
+        "combo": 20,
+        "opportunity": 36683,
+        "scrollHeight": 1080,
+        "hudBottom": 100,
+        "contrast": {
+          "line": 14.28033867960432,
+          "laneText": 14.93925087255107,
+          "separator": 4.465743678785971
+        },
+        "extraFeedback": {
+          "HIT": {
+            "text": "HIT",
+            "x": 960,
+            "y": 805.262317225598,
+            "color": "#ffffff",
+            "alpha": 0.8538095238095239
+          },
+          "FAIL": {
+            "text": "FAIL",
+            "x": 628.3266666666667,
+            "y": 805.262317225598,
+            "color": "#ffffff",
+            "alpha": 0.8538095238095239
+          }
+        }
+      },
+      "result": {
+        "top": 699.109375,
+        "bottom": 733.109375,
+        "panelBottom": 746.109375,
+        "scrollHeight": 1080,
+        "label": "AVG TIMING OFFSET · MS4 ms"
+      }
+    }
+  ]
+}

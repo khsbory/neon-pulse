@@ -10,9 +10,9 @@ const {isDeepStrictEqual} = require('node:util');
 const {createHash} = require('node:crypto');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const modelHash = 'badfc29b0cbfb16db5203c35c6560c80ba356851fa4165994dbcf70f31e69d43';
-const namespace = 'cloud9/M3/heldout/v1';
 function measure(engineFile, suite) {
-  assert.ok(['existing', 'heldout'].includes(suite));
+  assert.ok(['existing', 'heldout','m3b-heldout'].includes(suite));
+  const namespace = suite==='m3b-heldout'?'cloud9/M3b/heldout/v1':'cloud9/M3/heldout/v1';
   const enginePath = require.resolve(path.resolve(engineFile));
   const engineHash = hash(fs.readFileSync(enginePath));
   const engineApi = require(enginePath);
@@ -66,6 +66,7 @@ function measure(engineFile, suite) {
   gate('roundDurationMs','[89000,91000]',[minMs,maxMs],minMs>=89000 && maxMs<=91000,{rounds:count});
   const replay={attempted:count,exact:count-failures.length,failures,pass:count===13000 && !failures.length};
   assert.equal(hash(fs.readFileSync(enginePath)),engineHash);
-  return {suite,seedNamespace:suite==='heldout'?namespace:'M2 numeric',seedManifestSha256:manifest.digest('hex'),modelVersion:'M2v1',node:process.version,engineSha256:engineHash,botSha256:modelHash,harnessSha256:hash(fs.readFileSync(__filename)),humanRounds:10000,cohorts,gates,replay,trialSha256:trial.digest('hex'),exitCode:Object.values(gates).every(g=>g.pass)&&replay.pass?0:1};
+  return {suite,seedNamespace:suite==='existing'?'M2 numeric':namespace,seedManifestSha256:manifest.digest('hex'),modelVersion:'M2v1',node:process.version,engineSha256:engineHash,botSha256:modelHash,harnessSha256:hash(fs.readFileSync(__filename)),humanRounds:10000,cohorts,gates,replay,trialSha256:trial.digest('hex'),exitCode:Object.values(gates).every(g=>g.pass)&&replay.pass?0:1};
 }
-if(require.main===module){try{assert.equal(process.argv.length,4,'expected ENGINE_FILE existing|heldout');const r=measure(...process.argv.slice(2));console.log(JSON.stringify(r,null,2));process.exitCode=r.exitCode;}catch(e){console.error(e);process.exitCode=2;}}
+module.exports={measure};
+if(require.main===module){try{assert.equal(process.argv.length,4,'expected ENGINE_FILE existing|heldout|m3b-heldout');const r=measure(...process.argv.slice(2));console.log(JSON.stringify(r,null,2));process.exitCode=r.exitCode;}catch(e){console.error(e);process.exitCode=2;}}

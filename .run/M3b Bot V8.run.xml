@@ -1,0 +1,6 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="M3b Bot V8" type="NodeJSConfigurationType" path-to-js-file="tools/feel/m3b-profile.cjs" working-dir="$PROJECT_DIR$" node-parameters="--cpu-prof --cpu-prof-dir=evidence/webstorm --cpu-prof-name=m3b-bots.cpuprofile">
+    <profiling do-profile="true" one-log-file="true" log-folder="$PROJECT_DIR$/evidence/webstorm" />
+    <method v="2" />
+  </configuration>
+</component>

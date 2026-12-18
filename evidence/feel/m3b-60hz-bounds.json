@@ -1,0 +1,50 @@
+{
+  "source": "m3-60hz-final.json",
+  "sha256": "1b56577f82b7aa36f703fb4366d9f9433cab0cea9b0e36376824d06874eeb294",
+  "rawIntervalsPreserved": false,
+  "method": "Nearest-rank p99, per tools/feel/chrome.cjs. Since p99 <=25 ms, at most n - ceil(0.99n) intervals are strictly >25 ms. Since max >25 ms, at least one was. Bounds only; exact counts are unrecoverable. No new measurement.",
+  "dropDefinition": "frame interval strictly >25 ms",
+  "originalP95LimitMs": 16.7,
+  "additionalLimitPercentExclusive": 1,
+  "rounds": [
+    {
+      "round": 1,
+      "n": 5391,
+      "p95": 18.10000000000582,
+      "p99": 20.400000000001455,
+      "max": 39.80000000000291,
+      "lowerCount": 1,
+      "upperCount": 53,
+      "lowerPercent": 0.01854943424225561,
+      "upperPercent": 0.9831200148395474,
+      "originalGatePass": false,
+      "missRateGateProven": true
+    },
+    {
+      "round": 2,
+      "n": 5390,
+      "p95": 18.60000000000582,
+      "p99": 20.80000000000291,
+      "max": 46.10000000000582,
+      "lowerCount": 1,
+      "upperCount": 53,
+      "lowerPercent": 0.01855287569573284,
+      "upperPercent": 0.9833024118738405,
+      "originalGatePass": false,
+      "missRateGateProven": true
+    },
+    {
+      "round": 3,
+      "n": 5391,
+      "p95": 18.79999999998836,
+      "p99": 20.60000000000582,
+      "max": 65.10000000000582,
+      "lowerCount": 1,
+      "upperCount": 53,
+      "lowerPercent": 0.01854943424225561,
+      "upperPercent": 0.9831200148395474,
+      "originalGatePass": false,
+      "missRateGateProven": true
+    }
+  ]
+}
