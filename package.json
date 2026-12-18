@@ -1,0 +1,15 @@
+{
+  "name": "cloud9-booth-check",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "booth-check": "node tools/booth-check/cli.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "playwright": "1.66.0"
+  }
+}
