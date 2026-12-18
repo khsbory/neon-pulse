@@ -52,6 +52,11 @@
       }
       nextTarget = targets[5];
     },
+    selectNextDecoy() {
+      const { targets, time } = window.__game.getState();
+      nextTarget = targets.find(t => t.decoy && t.time - 220 > time);
+      if (!nextTarget) throw new Error('seed has no upcoming decoy preview');
+    },
     previewNext() { window.__game.advanceTo(nextTarget.time - 220); },
     hasScore() { return visibleTargets?.length > 0 && Number(mirror().dataset.score) > 0; },
     hasPaint() {
@@ -91,7 +96,7 @@
     },
     previewState() {
       const { phase, time, score } = window.__game.getState();
-      return { seed, phase, time, score, targetTime: nextTarget.time, targetLane: nextTarget.lane };
+      return { seed, phase, time, score, targetTime: nextTarget.time, targetLane: nextTarget.lane, decoy: nextTarget.decoy };
     },
     toggleScreen() { press('h'); },
     playScreenOffHistory() {

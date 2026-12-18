@@ -1,5 +1,5 @@
 {
-  "method": "Installed Chrome; full #mirror-canvas RGB readback of true (#0b2b31) and decoy (#392f17) interiors before and immediately after H, before advancing history. Exact counts vary with spectator animation. Normal must reject the same zero-count assertion that H must pass.",
+  "method": "Installed Chrome; full #mirror-canvas RGB readback of true (#0b2b31) and decoy (#392f17) interiors before and immediately after H, before advancing history. Exact counts vary with spectator animation. Normal must reject the same zero-count assertion that H must pass. Each viewport uses a fresh browser context for a second frozen checkpoint selected from the seeded game’s real decoys; its normal frame must contain decoy pixels.",
   "runs": {
     "tools/feel/m4b-view.cjs": [
       {
@@ -12,7 +12,8 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "after": {
             "seed": 24681357,
@@ -20,11 +21,40 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "normal": {
             "trueTarget": 1941,
             "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        },
+        "decoyProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "normal": {
+            "trueTarget": 0,
+            "decoy": 1410
           },
           "screenOff": {
             "trueTarget": 0,
@@ -42,7 +72,8 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "after": {
             "seed": 24681357,
@@ -50,11 +81,40 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "normal": {
             "trueTarget": 1941,
             "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        },
+        "decoyProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "normal": {
+            "trueTarget": 0,
+            "decoy": 1410
           },
           "screenOff": {
             "trueTarget": 0,
@@ -74,7 +134,8 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "after": {
             "seed": 24681357,
@@ -82,11 +143,40 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "normal": {
             "trueTarget": 1941,
             "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        },
+        "decoyProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "normal": {
+            "trueTarget": 0,
+            "decoy": 1410
           },
           "screenOff": {
             "trueTarget": 0,
@@ -104,7 +194,8 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "after": {
             "seed": 24681357,
@@ -112,11 +203,40 @@
             "time": 9846,
             "score": 800,
             "targetTime": 10066,
-            "targetLane": 2
+            "targetLane": 2,
+            "decoy": false
           },
           "normal": {
-            "trueTarget": 1901,
+            "trueTarget": 1941,
             "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        },
+        "decoyProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 18980,
+            "score": 650,
+            "targetTime": 19200,
+            "targetLane": 0,
+            "decoy": true
+          },
+          "normal": {
+            "trueTarget": 0,
+            "decoy": 1410
           },
           "screenOff": {
             "trueTarget": 0,

@@ -106,13 +106,15 @@ async function checkMetricFit(board, width) {
   return metrics;
 }
 
-async function checkScreenOffHistory(game, board) {
+async function checkFrozenTarget(game, board, kind) {
   const before = await game.evaluate(() => window.m4Mirror.previewState());
   assert.equal(before.phase, 'playing');
   assert.equal(before.time, before.targetTime - 220);
-  await board.waitForFunction(() => document.querySelector('#spectator-mirror').getAttribute('data-mode') === 'normal'
-    && window.m4Mirror.targetPixels().trueTarget > 0);
+  assert.equal(before.decoy, kind === 'decoy');
+  await board.waitForFunction(key => document.querySelector('#spectator-mirror').getAttribute('data-mode') === 'normal'
+    && window.m4Mirror.targetPixels()[key] > 0, kind);
   const normal = await board.evaluate(() => window.m4Mirror.targetPixels());
+  assert.ok(normal[kind] > 0, `normal render must paint ${kind}`);
   // Negative control: the exact screen-off assertion must fail on a real normal render.
   assert.throws(() => assertNoTargetPixels(normal), { code: 'ERR_ASSERTION', message: /spectator target pixels/ });
 
@@ -124,7 +126,29 @@ async function checkScreenOffHistory(game, board) {
   assert.deepEqual(after, before, 'H toggle must not advance or change the playing checkpoint');
   assertNoTargetPixels(screenOff);
   assert.deepEqual(await board.evaluate(() => window.m4Mirror.canvasLabels()), ['LEFT', 'CENTER', 'RIGHT']);
-  const targetProof = { before, after, normal, screenOff };
+  return { before, after, normal, screenOff };
+}
+
+async function checkDecoyCheckpoint(game, board) {
+  await game.evaluate(() => {
+    window.m4Mirror.playOpening();
+    window.m4Mirror.selectNextDecoy();
+  });
+  await game.waitForTimeout(60); // Allow the next normal-mode mirror motion packet.
+  await game.evaluate(() => window.m4Mirror.previewNext());
+  return checkFrozenTarget(game, board, 'decoy');
+}
+
+async function checkIsolatedDecoy(options) {
+  const { context, gamePage } = await createM4GamePage(options);
+  try {
+    const board = await createMirrorPage(context, options.origin);
+    return await checkDecoyCheckpoint(gamePage, board);
+  } finally { await context.close(); }
+}
+
+async function checkScreenOffHistory(game, board) {
+  const targetProof = await checkFrozenTarget(game, board, 'trueTarget');
 
   await game.evaluate(() => window.m4Mirror.playScreenOffHistory());
   await board.waitForFunction(() => window.m4Mirror.hasHistory());
@@ -141,4 +165,4 @@ function assertNoTargetPixels(pixels) {
   assert.equal(pixels.trueTarget + pixels.decoy, 0, `spectator target pixels: ${JSON.stringify(pixels)}`);
 }
 
-module.exports = { contrast, createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkMetricFit, checkScreenOffHistory };
+module.exports = { contrast, createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkMetricFit, checkScreenOffHistory, checkIsolatedDecoy, checkDecoyCheckpoint };

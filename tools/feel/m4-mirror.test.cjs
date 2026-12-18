@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { test } = require('node:test');
 const { chromium } = require('playwright');
-const { createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkScreenOffHistory } = require('./m4-view-helpers.cjs');
+const { createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkScreenOffHistory, checkDecoyCheckpoint } = require('./m4-view-helpers.cjs');
 
 test('mirror measures metrics without changing text and suppresses target pixels only in H mode', async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });
@@ -48,7 +48,29 @@ test('H gate rejects an unlabeled decoy-color leak before history advances', asy
     const board = await createMirrorPage(context, origin);
     await checkPlayingView(gamePage, board, width, height);
     await assert.rejects(checkScreenOffHistory(gamePage, board), {
-      code: 'ERR_ASSERTION', message: /spectator target pixels: \{"trueTarget":0,"decoy":2304\}/,
+      code: 'ERR_ASSERTION', message: /^spectator target pixels: .*"trueTarget":0,"decoy":2304\b/,
+    });
+  } finally { await browser.close(); }
+});
+
+test('H gate rejects the real decoy retained from the last visible packet', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
+  try {
+    const origin = 'http://127.0.0.1:49261', width = 1280, height = 720;
+    const root = path.resolve(__dirname, '../..');
+    const { context, gamePage } = await createM4GamePage({ browser, origin, width, height, root });
+    let body = require('node:fs').readFileSync(path.join(root, 'leaderboard.js'), 'utf8');
+    for (const [anchor, replacement] of [
+      ['      targets,', '      targets: screenOff ? previousState?.targets.filter(t => t.decoy) || [] : targets,'],
+      ['if (!mirrorState.screenOff) {', 'if (mirrorState.targets.length) {'],
+    ]) {
+      assert.equal(body.split(anchor).length, 2, `fixture requires one match for ${anchor}`);
+      body = body.replace(anchor, replacement);
+    }
+    await context.route('**/leaderboard.js', route => route.fulfill({ contentType: 'application/javascript', body }));
+    const board = await createMirrorPage(context, origin);
+    await assert.rejects(checkDecoyCheckpoint(gamePage, board), {
+      code: 'ERR_ASSERTION', message: /^spectator target pixels: .*"trueTarget":0,"decoy":[1-9][0-9]*/,
     });
   } finally { await browser.close(); }
 });
