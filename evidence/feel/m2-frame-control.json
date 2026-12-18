@@ -1,0 +1,34 @@
+{
+  "diagnosticOnly": true,
+  "chrome": "159.0.8154.112",
+  "durationPerCaseMs": 8000,
+  "results": [
+    {
+      "phase": "blank-before",
+      "n": 187,
+      "p50": 16.800000000000182,
+      "p95": 116.69999999999982,
+      "p99": 133.30000000000018,
+      "visibility": "visible",
+      "focused": true
+    },
+    {
+      "phase": "playing",
+      "n": 132,
+      "p50": 50,
+      "p95": 116.60000000000014,
+      "p99": 150,
+      "visibility": "visible",
+      "focused": true
+    },
+    {
+      "phase": "blank-after",
+      "n": 101,
+      "p50": 83.30000000000018,
+      "p95": 116.70000000000027,
+      "p99": 149.9000000000001,
+      "visibility": "visible",
+      "focused": true
+    }
+  ]
+}
