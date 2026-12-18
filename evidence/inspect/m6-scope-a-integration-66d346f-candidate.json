@@ -1,0 +1,33 @@
+{
+  "scope": "G004 A Deployment",
+  "mode": "candidate",
+  "baseRevision": "66d346f78fafbdb677343e11ce99f13870b0272e",
+  "freshSystemPathVerified": true,
+  "scannedFiles": [
+    "engine.js",
+    "game.js",
+    "index.html",
+    "leaderboard.css",
+    "leaderboard.html",
+    "leaderboard.js",
+    "shared-validate.js",
+    "styles.css"
+  ],
+  "fileSHA256": {
+    "engine.js": "d9ec3c0638f93f463732ecabbc4922f57b170a8ea431026077fb69863189fa53",
+    "game.js": "ec511ac505a43a27cf59ee15716dc9df47dd8756108ecc8c32eddd5b5ec43734",
+    "index.html": "f8fb8b18c9b86a75d714dd89323b8c8f862137b9e909c49c053e02393b318142",
+    "leaderboard.css": "9ebdbc055ba115d61dedafe5013bea75e31e073e4e88c020aeb24f196a9f18db",
+    "leaderboard.html": "3d3ade8eb4c49998f6ccea27a614c2d65ac8671f7f3eb4f9cd4c5d1d425884a2",
+    "leaderboard.js": "b13ac24c37b9fe6133058a1a546fd7454a0bcda0f69bfb9ecb7a37d530c21b69",
+    "shared-validate.js": "9a31fe45c3e8ec5633f5afe5d5372eccd377861872fb98b21a4bf30f80bfd302",
+    "styles.css": "e988dab3a5476f24ab419545020fc8c98e50ccedf19c8bf8e224ce998c12c24b"
+  },
+  "dictionarySHA256": {},
+  "profileSHA256": "f961a336d4e95e93f8e9593ca0a2279fdb46b34846ebee61f8694c2a498045bb",
+  "scopeSHA256": "c6f4fa1b756e2b421fe45b5486c61a71bc65fb65c72b71eb4eb03fb6a489bae5",
+  "fileFindings": 0,
+  "aggregateGroups": 0,
+  "counts": {},
+  "reports": {}
+}

@@ -1,0 +1,25 @@
+{
+  "attempt": "65",
+  "exitCode": 0,
+  "taskName": "Fix Booth Canvas Text and Contrast Measurements",
+  "prompt": "M6 scope B, targeted tool correctness issue (not a repeat of Junie 62/63). Work on isolated copy of the Junie 64 tools candidate. Baseline and candidate browser-only compare both fail layout/contrast on deployed A4: installBrowserInstrumentation only records #arena, but static JUDGEMENT LINE and lane labels now draw in #arena-background. measureArenaInPage currently samples only #arena's transparent upper pixels. Fix the booth-check measurement to capture actual text position from both specific co-located canvases and read actual visible composited stripe/label pixels, respecting CSS rect, DPR, alpha, size, and single-canvas legacy path. Preserve pass rules layout visibility, actual contrast ≥3 for stripe and ≥4.5 label as configured, not fabricated or relaxed measurements. Add bounded test or documented diagnostic for lower-canvas-only marker and transparent/opaque compositing; production app ABI unchanged. Do not modify game/engine/index/leaderboard, rules, selector thresholds, external access, GUI/browser, install, commit, or evidence originals. Do not loosen browser.stale-state, result-announcement or mirror summary requirements: those still detect current main's duplicated old description and are out of this task. Output notes/m6-scope-b-canvas-check.md and syntax checks. Controller runs targeted browser verification. No 0-claim.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 61,
+      "cost": 0.0,
+      "inputTokens": 25653,
+      "outputTokens": 29831,
+      "cacheInputTokens": 1102288,
+      "cacheCreateTokens": 124985
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1282757,
+      "costCredits": 0.0
+    }
+  ]
+}

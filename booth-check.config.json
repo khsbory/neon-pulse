@@ -1,0 +1,37 @@
+{
+  "selectors": {
+    "arena": "#arena",
+    "arenaWrap": "#arena-wrap",
+    "start": "#start-button",
+    "next": "#next-button",
+    "announcer": "#game-announcer",
+    "leaderboardRows": "#leaderboard-rows tr"
+  },
+  "keys": {
+    "arrows": ["ArrowLeft", "ArrowDown", "ArrowRight"],
+    "alternate": ["j", "k", "l"]
+  },
+  "hook": "__game",
+  "scoreboard": "leaderboard.html",
+  "gates": {
+    "judgeP95": 10,
+    "audioP95": 10,
+    "frameP95": 16.7,
+    "frameP99": 33,
+    "heapGrowthPct": 10,
+    "noise": {
+      "snrDb": 6,
+      "minJointAccuracy": 0.95
+    },
+    "bots": {
+      "noviceFirstTen": [0.70, 0.90],
+      "noviceZeroMaxExclusive": 0.01,
+      "expertNearMaxMaxExclusive": 0.05,
+      "expertNoviceMedianRatioMin": 2,
+      "modalityMedianDifferenceMax": 0.10,
+      "roundDurationMs": [89000, 91000],
+      "humanRounds": 10000,
+      "replays": 13000
+    }
+  }
+}

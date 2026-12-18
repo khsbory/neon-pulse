@@ -1,0 +1,12 @@
+[
+  {"id":"clipped-line","expect":"layout","file":"index.html","find":"</head>","replace":"<style>#arena { transform: translateY(720px) !important; }</style></head>"},
+  {"id":"arrows-dropped","expect":"arrow-input","file":"game.js","find":"ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2, ","replace":""},
+  {"id":"jkl-dropped","expect":"alternate-input","file":"game.js","find":", j: 0, k: 1, l: 2","replace":""},
+  {"id":"standings-lost","expect":"leaderboard","file":"game.js","find":"window.localStorage.setItem(`${RUN_KEY_PREFIX}${run.runId}`, JSON.stringify(run));","replace":"window.localStorage.removeItem(`${RUN_KEY_PREFIX}${run.runId}`);"},
+  {"id":"idle-reset-missed","expect":"reset","file":"game.js","find":"const RESULT_IDLE_MS = 20000;","replace":"const RESULT_IDLE_MS = 120000;"},
+  {"id":"stale-score","expect":"stale-state","file":"game.js","find":"updateHud(initial, 0);","replace":"const staleFixtureTarget = initial.targets.find((target) => !target.decoy);\n    updateHud(currentPlayerNumber > 1 ? gameEngine.input(staleFixtureTarget.lane, staleFixtureTarget.time) : initial, 0);"},
+  {"id":"cue-missing","expect":"sound-cues","file":"game.js","find":"playCue(event.target, scheduledAt, event.judgement);","replace":"void scheduledAt;"},
+  {"id":"result-field-missing","expect":"result-announcement","file":"game.js","find":"Avg timing offset ${timingOffset}. ","replace":""},
+  {"id":"decoy-awards-score","expect":"decoy-scoring","file":"engine.js","find":"score = Math.max(0, score - 75);","replace":"score += 500;"},
+  {"id":"late-frame-collapse","expect":"frames","file":"game.js","find":"function frame(timestamp) {","replace":"function frame(timestamp) {\n    if (phase === 'playing' && roundElapsed >= 30000) {\n      const fixtureEnd = performance.now() + 55;\n      while (performance.now() < fixtureEnd) {}\n    }"}
+]
