@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="G004 B Tools" pattern="file:tools//*&amp;&amp;!file:*/node_modules//*&amp;&amp;!file:*/evidence//*&amp;&amp;!file:*/reports//*&amp;&amp;!file:*/scratch//*&amp;&amp;!file:*/.scratch//*" />
+</component>

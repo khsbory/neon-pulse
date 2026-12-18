@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="G004 A Deployment" pattern="file:index.html||file:game.js||file:engine.js||file:leaderboard.html||file:leaderboard.js||file:leaderboard.css||file:styles.css" />
+</component>
