@@ -297,13 +297,16 @@ async function renderSource(browser, source, label, outDir, fixtures, withNoise)
 function parseArgs(args) {
   let out = null;
   let withNoise = true;
+  let currentLabel = 'm4c';
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--out' && args[index + 1]) out = args[++index];
+    else if (args[index] === '--current-label' && args[index + 1]) currentLabel = args[++index];
     else if (args[index] === '--skip-noise') withNoise = false;
     else throw new Error(`Unknown or incomplete argument: ${args[index]}`);
   }
-  if (!out) throw new Error('Usage: node tools/sound-preview/render.cjs --out <directory> [--skip-noise]');
-  return { out: path.resolve(process.cwd(), out), withNoise };
+  if (!out) throw new Error('Usage: node tools/sound-preview/render.cjs --out <directory> [--current-label m4d] [--skip-noise]');
+  if (!/^m\d+[a-z]+$/.test(currentLabel)) throw new Error('Current label must be a milestone label such as m4d');
+  return { out: path.resolve(process.cwd(), out), withNoise, currentLabel };
 }
 
 async function main(args = process.argv.slice(2)) {
@@ -318,7 +321,7 @@ async function main(args = process.argv.slice(2)) {
     const versions = { chrome: browser.version(), baselineRef: BASELINE_REF, currentSource: 'game.js', sampleRate: RATE, channels: 2, pcm: 'signed 16-bit little-endian' };
     const sources = {};
     sources.baseline = await renderSource(browser, baselineSource, 'm3', options.out, fixtures, options.withNoise);
-    sources.current = await renderSource(browser, currentSource, 'm4c', options.out, fixtures, options.withNoise);
+    sources.current = await renderSource(browser, currentSource, options.currentLabel, options.out, fixtures, options.withNoise);
     const manifest = {
       tool: 'tools/sound-preview',
       generatedAt: new Date().toISOString(),

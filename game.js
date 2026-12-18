@@ -747,7 +747,7 @@
       const isTick = judgement === 'tick';
       const duration = isJudgement ? 0.12 : isTick ? 0.03 : target.decoy ? 0.09 : 0.05;
       const attack = isJudgement ? 0.003 : isTick ? 0.003 : 0.005;
-      const peak = isJudgement ? 0.35 : isTick ? 0.1 : 0.18;
+      const peak = isJudgement ? 0.35 : isTick ? 0.15 : 0.18;
       const decoy = Boolean(target.decoy);
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
@@ -780,14 +780,17 @@
       const peak = (nearCue ? 0.22 : 0.28) * feelScale * (comboTier ? 1.25 : 1);
       const voices = grade === 'perfect'
         ? comboTier === 20 ? [1319] : [comboPitch || 880, 1319]
-        : [grade === 'hit' ? 784 : 196];
-      const duration = grade === 'perfect' ? 0.095 : grade === 'hit' ? 0.075 : 0.11;
+        : [grade === 'hit' ? 880 : 196];
+      const duration = grade === 'perfect' ? 0.095 : grade === 'hit' ? 0.07 : 0.11;
       const attack = grade === 'perfect' ? 0.003 : grade === 'hit' ? 0.004 : 0.003;
       for (const frequency of voices) {
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();
-        oscillator.type = grade === 'fail' ? 'square' : 'sine';
+        oscillator.type = grade === 'fail' ? 'square' : grade === 'hit' ? 'triangle' : 'sine';
         oscillator.frequency.setValueAtTime(frequency, start);
+        if (grade === 'fail') {
+          oscillator.frequency.linearRampToValueAtTime(130, start + duration);
+        }
         gain.gain.setValueAtTime(0.0001, start);
         gain.gain.linearRampToValueAtTime(peak / voices.length, start + attack);
         if (grade === 'fail') {
@@ -796,7 +799,7 @@
         } else {
           gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
         }
-        const filter = grade === 'fail' ? createLowpassFilter(start, 1200) : null;
+        const filter = grade === 'fail' ? createLowpassFilter(start, 900) : null;
         connectAudioVoice(oscillator, gain, lane, filter, master);
         oscillator.start(start);
         oscillator.stop(start + duration + 0.005);

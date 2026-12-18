@@ -1,0 +1,25 @@
+{
+  "attempt": "34",
+  "exitCode": 0,
+  "taskName": "Update game.js audio envelope settings for the M4d supervisor task",
+  "prompt": "M4d supervisor task. Edit ONLY production game.js, small changes only. Read notes/sound-review-neon-2.md lines 73–80. (1) Audio middle tick peak isTick from 0.10 to 0.15; retain 30ms and -600ms. (2) Failure remains square and 110ms with 10ms release, begins at 196Hz and oscillator.frequency.linearRampToValueAtTime(130, start + duration), lowpass 900Hz instead of 1200. (3) GOOD (grade==='hit') becomes triangle at 880Hz and 70ms, retain attack & gain. Leave PERFECT, combo behavior, cue/mix, engine, H unchanged. No other files, no Git writes/commit, no actual playback/volume changes, no tooling edits. Run node --check game.js and node --test tests/engine.test.cjs. A strict pre-change static check fails all new values. Make the small edit immediately rather than planning for extended time. The supervisor's agent handles offline renders, tests and git.",
+  "result": "Updated the requested game audio parameters in `game.js` only.\n\n### Changes\n- Raised middle tick peak to 0.15; retained its 30 ms duration and timing.\n- Added the failure pitch ramp to 130 Hz and changed its low-pass cutoff to 900 Hz; retained its existing square waveform, duration, and release.\n- Changed GOOD to triangle at 880 Hz for 70 ms; left attack and gain unchanged.\n\n### Verification\n- `node --check game.js` passed.\n- `node --test tests/engine.test.cjs` passed (3 tests).\n\n### Notes\n- Other pre-existing worktree changes and untracked files were observed and left untouched.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 17,
+      "cost": 0.0,
+      "inputTokens": 6399,
+      "outputTokens": 2390,
+      "cacheInputTokens": 62268,
+      "cacheCreateTokens": 24751
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 95808,
+      "costCredits": 0.0
+    }
+  ]
+}

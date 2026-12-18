@@ -39,7 +39,10 @@ assert.equal(wav.readUInt32LE(40), 8);
 assert.deepEqual(parseArgs(['--out', 'tools/sound-preview/test-output', '--skip-noise']), {
   out: path.resolve('tools/sound-preview/test-output'),
   withNoise: false,
+  currentLabel: 'm4c',
 });
+assert.equal(parseArgs(['--out', 'example', '--current-label', 'm4d']).currentLabel, 'm4d');
+assert.throws(() => parseArgs(['--out', 'example', '--current-label', '../m4d']), /milestone label/);
 
 const cleanTemplates = [];
 for (let lane = 0; lane < 3; lane += 1) {

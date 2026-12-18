@@ -1,0 +1,59 @@
+{
+  "scope": "39 s muted foreground Chrome; scheduling only, not acoustic latency",
+  "browser": "159.0.8154.112",
+  "foreground": true,
+  "muted": true,
+  "playMs": 39003.981208000005,
+  "checks": [
+    {
+      "id": "audio-schedule",
+      "status": "PASS",
+      "detail": "p95 3.3999996185302734 ms (limit 10 ms); samples 18/15 minimum; missing 0; invalid 0; audio means scheduling only, not physical sound.",
+      "metrics": {
+        "n": 18,
+        "p50": 1,
+        "p95": 3.3999996185302734,
+        "p99": 3.3999996185302734,
+        "max": 3.3999996185302734,
+        "minimum": 15,
+        "expected": 18,
+        "missing": 0,
+        "invalid": 0
+      }
+    },
+    {
+      "id": "frames",
+      "status": "PASS",
+      "detail": "Raw foreground rAF intervals: p95 10.200000000000728 ms / p99 10.799999999999272 ms; before 30s p95/p99 10.200000000000728/10.700000000000728 ms; after 30s 10.299999999995634/10.899999999997817 ms.",
+      "metrics": {
+        "all": {
+          "n": 4670,
+          "p50": 8.300000000001091,
+          "p95": 10.200000000000728,
+          "p99": 10.799999999999272,
+          "max": 64.19999999999709
+        },
+        "before30s": {
+          "n": 3597,
+          "p50": 8.300000000000182,
+          "p95": 10.200000000000728,
+          "p99": 10.700000000000728,
+          "max": 20.600000000000364
+        },
+        "after30s": {
+          "n": 1073,
+          "p50": 8.30000000000291,
+          "p95": 10.299999999995634,
+          "p99": 10.899999999997817,
+          "max": 64.19999999999709
+        },
+        "focusFailures": 0,
+        "foregroundSamples": 3,
+        "limits": {
+          "p95": 16.7,
+          "p99": 33
+        }
+      }
+    }
+  ]
+}
