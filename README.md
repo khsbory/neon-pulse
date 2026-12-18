@@ -1,20 +1,26 @@
-# Cloud9 Booth — Toolchain Check
-Air Codex smoke test passed.
-Junie Lite headless smoke test passed.
+# Neon Pulse
 
-## Run Neon Pulse
+A 90-second, three-lane booth game you can play by sight or by sound under the same rules and on the same local leaderboard.
 
-Open `index.html` directly in a modern browser; no server or service is needed for `file://`. To serve this folder locally:
+## Quick start for judges
+
+From the repository root, start the local static server. Python 3 and a browser are sufficient; the game needs no npm install, account, build step or internet access.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then visit <http://127.0.0.1:8000/>. The game has no build step, external scripts, or external assets; both `file://` and local HTTP are supported.
+1. Open the [player page](http://127.0.0.1:8000/) in foreground Chrome and select **Start Run**. Press **←**, **↓**, **→** or **J**, **K**, **L** when a solid arrow reaches the judgment line. With audio, the first cue identifies the lane and the second marks when to press. Ignore crossed decoys.
+2. Open the [spectator page](http://127.0.0.1:8000/leaderboard.html) in a separate window using the same address and port. Press **H** in the player window to black out the player display. The spectator still shows score, combo and verdict, but no upcoming target motion in this mode.
+3. At the end of the round, check the result and local leaderboard, then choose **Next Player**. Use **foreground Chrome on a 120 Hz display** for booth play; see the [operator checklist](notes/booth-operations.md).
 
-For booth play, use foreground Chrome with a 120 Hz display. See the [booth operator checklist](notes/booth-operations.md). Headless Chrome frame pacing is an environment comparison, not a foreground frame verdict. Physical headphone output latency requires a **MANUAL CHECK**.
+The standalone player page can also be opened directly from disk, but use the local HTTP server for the two-window demo. Its mirror uses a local BroadcastChannel, not a network service. The spectator view shows the top ten local scores and, during play, score, combo, verdict and best-score comparison.
 
-For a booth, run the loopback server above and open `index.html` in foreground Chrome as the player display. Open `leaderboard.html` in a second window from the same origin for the public spectator view: it shows the top ten local scores and, while a run is active, a live mirror with score, combo, verdict, best-score comparison, and illustrative target motion. Keep the two windows on the same origin; the mirror uses a local BroadcastChannel and sends no network traffic. Press **H** on the game page to turn the player display black; the spectator continues to show score, combo, verdict, and comparison but receives no target data or target motion. Returning to the spectator page after browser Back/Forward requests the current state again.
+## Submission materials
+
+Local review drafts: [Devpost description](notes/m7/devpost-draft.md) · [Demo video script](notes/m7/demo-video-script-draft.md) · [AI showcase](AI_SHOWCASE.md) · [Methodology](METHODOLOGY.md). Audio sources and attribution: [CREDITS](CREDITS.md).
+
+Original project material is covered by the [MIT license](LICENSE); see [CREDITS](CREDITS.md) for third-party attribution and the announcer audio release note. The public repository and hosted demo are not yet published.
 
 ## Display performance
 
@@ -47,6 +53,6 @@ The public leaderboard has no editing or reset controls. For booth operations, o
 
 With focus outside a control, press **Space**, **Enter**, any ordinary key, or click the arena to start. Match the **←**, **↓**, and **→** lanes (or **J**, **K**, and **L**) when solid arrow targets reach the bright judgement line. Each target has a preview cue as it starts moving and a precise cue at the line; time solid-arrow presses with the second cue. Crossed diamond **DECOY** targets have a distinct sound and shape—do not press. Both cues use pitch and stereo direction to identify their lane; headphones help, and the same visual cues and keyboard controls work without audio. VoiceOver users can turn Quick Nav off (Left+Right arrows together) or play with J, K, L. Use the Sound button to mute or enable cues. Each run lasts 90 seconds; your score, best combo, and local leaderboard appear at the end. The next-player screen restarts after 20 seconds of inactivity, with one “Resetting in 5 seconds” announcement at 15 seconds, or immediately on a key press or click.
 
-**M4h sound: partial pass.** The +2 dB beat, fourth-beat snare, 8 dB ducking, 0 percentage-point classification difference, and unchanged replay/bot outcomes passed. **Countdown gap: FAIL, improved from 1.95 s to 0.81 s in headed Chrome.** The unchanged target is 0.5–0.8 s; observed gaps were 809 ms headed and 855 ms headless. Sound changes are frozen pending Hyungseop’s listening feedback. See [M4h verification](notes/m4h-verification.md).
+**Historical audio check:** M4h's countdown gap missed its target (809 ms headed, 855 ms headless). The offline listening approval in [M4h verification](notes/m4h-verification.md) concerns that sample only, not the current announcer, headphone latency or live play.
 
 Successful presses within 35ms of the judgement line earn a **PERFECT** grade; other successful presses are **HIT**, while wrong presses and misses are **FAIL**. Result accents are cosmetic only. Add `?juice=low`, `?juice=mid`, or `?juice=high` to the URL to choose their visual intensity; use **Reduce shake** or your system's reduced-motion preference to disable the optional shake.
