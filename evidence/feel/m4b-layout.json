@@ -1,0 +1,64 @@
+[
+  {
+    "width": 1280,
+    "height": 720,
+    "mirrorWidth": 884.859375,
+    "canvasHeight": 403.1875,
+    "fonts": [
+      84,
+      64
+    ],
+    "contrast": {
+      "judgment": 15.890639489038872,
+      "lane": 5.404026084816771,
+      "digits": [
+        11.000703315999903,
+        13.936144692027803
+      ]
+    },
+    "idle": [
+      34,
+      34,
+      34,
+      20
+    ],
+    "history": [
+      "PERFECT",
+      "GOOD",
+      "MISS",
+      "PERFECT",
+      "GOOD"
+    ]
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "mirrorWidth": 1277.484375,
+    "canvasHeight": 604.796875,
+    "fonts": [
+      84,
+      64
+    ],
+    "contrast": {
+      "judgment": 15.890639489038872,
+      "lane": 5.404026084816771,
+      "digits": [
+        11.000703315999903,
+        13.936144692027803
+      ]
+    },
+    "idle": [
+      34,
+      34,
+      34,
+      20
+    ],
+    "history": [
+      "PERFECT",
+      "GOOD",
+      "MISS",
+      "PERFECT",
+      "GOOD"
+    ]
+  }
+]

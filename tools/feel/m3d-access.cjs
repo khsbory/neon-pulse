@@ -5,7 +5,7 @@ const a=require('node:assert/strict');const {pathToFileURL}=require('node:url');
  const button=p.locator('#next-button'), live=p.locator('#game-announcer');
  await button.evaluate(el=>el.addEventListener('focus',()=>{const id=el.getAttribute('aria-describedby');window.resultNode=document.getElementById(id);window.resultText=window.resultNode?.firstChild;window.resultAtFocus=window.resultNode?.textContent;},{once:true}));
  async function finish(){await p.evaluate(()=>{const g=window.__game;g.setSeed(24681357);document.querySelector('#start-button').click();g.advanceTo(90000);});}
- await finish();const re=/^Score 0\. Rank 1 of 1\. Avg timing offset unavailable\. Decoys ignored 11 of 11\. Best combo 0\. Press any key for next player\.$/;
+ await finish();const re=/^Score 0\. Rank unranked\. Avg timing offset unavailable\. Decoys ignored 11 of 11\. Best combo 0\. Press any key for next player\.$/;
  a.equal(await p.evaluate(()=>document.activeElement.id),'next-button');const description=await button.evaluate(el=>{const ids=(el.getAttribute('aria-describedby')||'').split(/\s+/);return ids.map(id=>document.getElementById(id)?.textContent||'').join(' ').trim();});a.match(description,re,'Next player needs the five values as computed description');a.equal(await p.getByRole('region',{name:'Run results',exact:true}).count(),1);
  // Native Chrome accessibility tree, rather than only inspecting the reference text.
  if(!wk){const c=await p.context().newCDPSession(p);const {nodes}=await c.send('Accessibility.getFullAXTree');const n=nodes.find(n=>n.role?.value==='button'&&/^next player/i.test(n.name?.value||''));a.equal(n?.description?.value,description);}
