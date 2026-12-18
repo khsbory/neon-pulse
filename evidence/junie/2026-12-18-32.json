@@ -1,0 +1,25 @@
+{
+  "attempt": "32",
+  "exitCode": 0,
+  "taskName": "Improve game.js audio cues, mixing, and safety limiting",
+  "prompt": "M4c priority Junie production: edit game.js only, no engine/design/UI/gameplay/other edits, no git commits, no audible playback. Preview helpers independently in progress; preserve function signatures playCue(target, atTime, judgement), playResultSound(grade,lane,comboTier,id,tInput) and use lazy master setup per injected audioContext (Offline Audio facade supporting native bound methods and virtual running); test instrumentation will inject closure only in served copy. Audio only: true sine, base lane frequencies 262/440/659, pans -.75/0/.75; preview 0.5 lane freq 50ms attack 5ms peak .18, decoy preview instead lasts 90ms to implement its specified .8 downward sweep, sawtooth lowpass 1500Hz for decoy preview/judgement, judgment 120ms attack 3ms peak .35; middle tick -600ms, 0.5 pitch, peak .10, 30ms, same stereo lane; retain unmistakable decoy timbre on mid tick too (filtered sawtooth) so no misleading solid cue. Nominal master DynamicsCompressor plus bounded output with ceiling 10^(-1/20); if compressor by itself insufficient, compressor plus explicit transparent-in-range safety limiter, no sacrificial dynamic changes. Do not change gameplay clock or scoring. Result at ±165ms of cues .22 otherwise .28 before existing juice and 1.25 tier multipliers. PERFECT sine 880+1319 Hz, split gain for nominal total, 95ms, 3ms attack, exponential decay; GOOD sine 784 75ms; fail square 196 lowpass 1200, 110ms including 10ms release; combo 5/10/20 base pitch 988/1109/1319, avoid doubling same frequency at 20 (optionally use one voice there). Preserve existing ?juice low/mid/high, H screen-off and sound toggle/probes; build 3 scheduled cue events without touching visual cue logic. Keep existing game.js scheduler anchor `playCue(event.target, scheduledAt, event.judgement);` in fallthrough if possible (M5 pending fault fixture relies on it). Add no diagnostic globals to production. Read notes/sound-review-neon-1.md. Verify syntax and unit tests; skip realtime audio playback, execute any browser tests muted. Do not work on M5/other files. Static RED confirmed old source lacks master compressor and sawtooth.",
+  "result": "Updated only `game.js` with the requested audio distinctions and protected master output while preserving gameplay and scheduler interfaces.\n\n### Changes\n- Added lazy per-context compressor and a transparent-in-range output ceiling.\n- Updated lane pitches/pans, cue envelopes, filtered decoy timbre, judgment/result sounds, combo tones, and audio-only middle ticks.\n- Preserved `playCue`/`playResultSound` signatures and the existing scheduler call.\n\n### Verification\n- `node --check game.js` and `node --test tests/engine.test.cjs` passed (3 tests).\n- Muted Playwright smoke passed; realtime audio playback was not run.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 48,
+      "cost": 0.0,
+      "inputTokens": 20485,
+      "outputTokens": 21855,
+      "cacheInputTokens": 462969,
+      "cacheCreateTokens": 68037
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 573346,
+      "costCredits": 0.0
+    }
+  ]
+}

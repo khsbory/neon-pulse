@@ -80,6 +80,8 @@
   let currentPlayerNumber = 1;
   let storageAvailable = canUseStorage();
   let audioContext = null;
+  let masterAudioContext = null;
+  let masterAudioInput = null;
   let soundOn = true;
   let audioCursor = 0;
   let audioEvents = [];
@@ -665,31 +667,103 @@
     }
   }
 
+  function setAudioParam(param, value, atTime) {
+    if (typeof param.setValueAtTime === 'function') param.setValueAtTime(value, atTime);
+    else param.value = value;
+  }
+
+  function ensureAudioMaster() {
+    if (!audioContext) return null;
+    if (masterAudioContext === audioContext && masterAudioInput) return masterAudioInput;
+    try {
+      const context = audioContext;
+      const compressor = context.createDynamicsCompressor();
+      const now = Number.isFinite(context.currentTime) ? context.currentTime : 0;
+      setAudioParam(compressor.threshold, -1, now);
+      setAudioParam(compressor.knee, 0, now);
+      setAudioParam(compressor.ratio, 20, now);
+      setAudioParam(compressor.attack, 0.003, now);
+      setAudioParam(compressor.release, 0.05, now);
+
+      let output = compressor;
+      if (typeof context.createWaveShaper === 'function') {
+        const limiter = context.createWaveShaper();
+        const ceiling = Math.pow(10, -1 / 20);
+        const curve = new Float32Array(4096);
+        for (let index = 0; index < curve.length; index += 1) {
+          const input = (index * 2) / (curve.length - 1) - 1;
+          curve[index] = Math.sign(input) * Math.min(Math.abs(input), ceiling);
+        }
+        limiter.curve = curve;
+        limiter.oversample = '4x';
+        compressor.connect(limiter);
+        output = limiter;
+      }
+      output.connect(context.destination);
+      masterAudioContext = context;
+      masterAudioInput = compressor;
+      return masterAudioInput;
+    } catch (error) {
+      masterAudioContext = null;
+      masterAudioInput = null;
+      return null;
+    }
+  }
+
+  function connectAudioVoice(oscillator, gain, lane, filter, master) {
+    let output = oscillator;
+    if (filter) {
+      oscillator.connect(filter);
+      output = filter;
+    }
+    output.connect(gain);
+    const hasLane = Number.isInteger(lane) && lane >= 0 && lane < 3;
+    const pan = hasLane && typeof audioContext.createStereoPanner === 'function' ? audioContext.createStereoPanner() : null;
+    if (pan) {
+      pan.pan.setValueAtTime([-0.75, 0, 0.75][lane], audioContext.currentTime);
+      gain.connect(pan);
+      pan.connect(master);
+    } else {
+      gain.connect(master);
+    }
+  }
+
+  function createLowpassFilter(start, cutoff) {
+    if (typeof audioContext.createBiquadFilter !== 'function') return null;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoff, start);
+    return filter;
+  }
+
   function playCue(target, atTime, judgement) {
     if (!soundOn || !audioContext || audioContext.state !== 'running') return;
     try {
+      const master = ensureAudioMaster();
+      const frequency = [262, 440, 659][target.lane];
+      if (!master || !Number.isFinite(frequency)) return;
+      const start = Math.max(audioContext.currentTime + 0.005, atTime);
+      const isJudgement = judgement === true;
+      const isTick = judgement === 'tick';
+      const duration = isJudgement ? 0.12 : isTick ? 0.03 : target.decoy ? 0.09 : 0.05;
+      const attack = isJudgement ? 0.003 : isTick ? 0.003 : 0.005;
+      const peak = isJudgement ? 0.35 : isTick ? 0.1 : 0.18;
+      const decoy = Boolean(target.decoy);
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      const pan = typeof audioContext.createStereoPanner === 'function' ? audioContext.createStereoPanner() : null;
-      const frequency = [330, 440, 554][target.lane];
-      const start = Math.max(audioContext.currentTime + 0.005, atTime);
-      const peak = judgement ? 0.018 : 0.012;
-      const duration = judgement ? 0.15 : 0.09;
-      oscillator.type = target.decoy ? 'triangle' : 'sine';
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(peak, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(gain);
-      if (pan) {
-        pan.pan.setValueAtTime(target.lane - 1, start);
-        gain.connect(pan);
-        pan.connect(audioContext.destination);
-      } else {
-        gain.connect(audioContext.destination);
+      const filter = decoy ? createLowpassFilter(start, 1500) : null;
+      oscillator.type = decoy ? 'sawtooth' : 'sine';
+      const cueFrequency = isJudgement ? frequency : frequency * 0.5;
+      oscillator.frequency.setValueAtTime(cueFrequency, start);
+      if (decoy && !isJudgement && !isTick) {
+        oscillator.frequency.linearRampToValueAtTime(cueFrequency * 0.8, start + duration);
       }
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      connectAudioVoice(oscillator, gain, target.lane, filter, master);
       oscillator.start(start);
-      oscillator.stop(start + duration + 0.01);
+      oscillator.stop(start + duration + 0.005);
     } catch (error) {
       // Unsupported or suspended audio must never interrupt the visual game.
     }
@@ -698,31 +772,36 @@
   function playResultSound(grade, lane, comboTier, id, tInput) {
     if (!soundOn || !audioContext || audioContext.state !== 'running') return false;
     try {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const pan = typeof audioContext.createStereoPanner === 'function' ? audioContext.createStereoPanner() : null;
+      const master = ensureAudioMaster();
+      if (!master) return false;
       const start = audioContext.currentTime + 0.005;
-      const basePitch = grade === 'perfect' ? 784 : grade === 'hit' ? 554 : 247;
-      const tierPitch = comboTier === 5 ? 55 : comboTier === 10 ? 110 : comboTier === 20 ? 165 : 0;
+      const comboPitch = comboTier === 5 ? 988 : comboTier === 10 ? 1109 : comboTier === 20 ? 1319 : null;
       const nearCue = audioEvents.some((event) => Math.abs(event.time - roundElapsed) <= 165);
-      const peak = (nearCue ? 0.0012 : 0.0042) * feelScale * (comboTier ? 1.15 : 1);
-      const duration = grade === 'perfect' ? 0.085 : 0.07;
-      oscillator.type = grade === 'perfect' ? 'sine' : grade === 'hit' ? 'triangle' : 'square';
-      oscillator.frequency.setValueAtTime(basePitch + tierPitch, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(peak, start + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(gain);
-      if (pan && Number.isInteger(lane)) {
-        pan.pan.setValueAtTime(lane - 1, start);
-        gain.connect(pan);
-        pan.connect(audioContext.destination);
-      } else {
-        gain.connect(audioContext.destination);
+      const peak = (nearCue ? 0.22 : 0.28) * feelScale * (comboTier ? 1.25 : 1);
+      const voices = grade === 'perfect'
+        ? comboTier === 20 ? [1319] : [comboPitch || 880, 1319]
+        : [grade === 'hit' ? 784 : 196];
+      const duration = grade === 'perfect' ? 0.095 : grade === 'hit' ? 0.075 : 0.11;
+      const attack = grade === 'perfect' ? 0.003 : grade === 'hit' ? 0.004 : 0.003;
+      for (const frequency of voices) {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = grade === 'fail' ? 'square' : 'sine';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peak / voices.length, start + attack);
+        if (grade === 'fail') {
+          gain.gain.setValueAtTime(peak / voices.length, start + duration - 0.01);
+          gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+        } else {
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        }
+        const filter = grade === 'fail' ? createLowpassFilter(start, 1200) : null;
+        connectAudioVoice(oscillator, gain, lane, filter, master);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.005);
       }
-      oscillator.start(start);
       if (Number.isFinite(tInput)) probeFeel({ kind: 'audio', id, tInput, tAudio: performance.now() });
-      oscillator.stop(start + duration + 0.01);
       return true;
     } catch (error) {
       // Unsupported or suspended audio must never interrupt the visual game.
@@ -830,6 +909,7 @@
     mirrorGameState = initial;
     audioEvents = initial.targets.flatMap((target) => [
       { target, time: target.time - initial.leadTimeMs, judgement: false },
+      { target, time: target.time - 600, judgement: 'tick' },
       { target, time: target.time, judgement: true },
     ]).sort((a, b) => a.time - b.time);
     updateHud(initial, 0);
