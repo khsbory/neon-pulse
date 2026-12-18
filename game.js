@@ -41,8 +41,6 @@
   const leaderboardElement = document.getElementById('leaderboard');
   const restartCountdown = document.getElementById('restart-countdown');
   const announcer = document.getElementById('game-announcer');
-  const resultSummaryHolding = document.getElementById('result-summary-holding');
-  const resultSummary = document.getElementById('result-summary');
 
   const DURATION_MS = 90000;
   const RESULT_IDLE_MS = 20000;
@@ -128,6 +126,7 @@
   let instructionWaitTimer = null;
   let resultResetWarningAnnounced = false;
   let resultAnnouncementTimer = null;
+  let resultSummaryMessage = '';
   let boothChannel = null;
   let mirrorChannel = null;
   let mirrorViewers = new Map();
@@ -486,14 +485,9 @@
     resultAnnouncementTimer = null;
   }
 
-  function parkResultSummary() {
-    if (resultSummary.parentElement === announcer) resultSummaryHolding.appendChild(resultSummary);
-  }
-
   function clearResultSummary() {
     cancelResultAnnouncement();
-    parkResultSummary();
-    resultSummary.textContent = '';
+    resultSummaryMessage = '';
   }
 
   function silenceBoothVoice(audio) {
@@ -768,8 +762,8 @@
   }
 
   function setAnnouncer(message) {
+    if (phase === 'results' && resultAnnouncementTimer !== null) return;
     cancelResultAnnouncement();
-    parkResultSummary();
     announcer.textContent = message;
   }
 
@@ -777,7 +771,7 @@
     resultAnnouncementTimer = window.setTimeout(() => {
       resultAnnouncementTimer = null;
       if (phase !== 'results') return;
-      announcer.appendChild(resultSummary);
+      announcer.textContent = resultSummaryMessage;
     }, 400);
   }
 
@@ -1475,7 +1469,7 @@
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
     const delta = scoreDelta(state.score, DURATION_MS, true);
     const deltaSentence = delta === null ? '' : ` ${describeScoreDelta(delta)}`;
-    resultSummary.textContent = `Score ${state.score}. ${rankSentence} Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
+    resultSummaryMessage = `Score ${state.score}. ${rankSentence} Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
     setAnnouncer('');
     publishMirrorState(state, DURATION_MS, true);
     if (voiceEnabled && soundOn && !hookClockMode) {
@@ -1533,7 +1527,7 @@
     const remaining = Math.max(0, RESULT_IDLE_MS - Math.max(0, elapsed - DURATION_MS));
     const seconds = Math.ceil(remaining / 1000);
     restartCountdown.textContent = `Next player in ${seconds} second${seconds === 1 ? '' : 's'}`;
-    if (remaining > 0 && remaining <= RESULT_WARNING_MS && !resultResetWarningAnnounced) {
+    if (remaining > 0 && remaining <= RESULT_WARNING_MS && !resultResetWarningAnnounced && resultAnnouncementTimer === null) {
       resultResetWarningAnnounced = true;
       setAnnouncer('Resetting in 5 seconds');
     }
@@ -1625,7 +1619,7 @@
       visualScreenOn = !visualScreenOn;
       document.body.classList.toggle('screen-blackout', !visualScreenOn);
       if (visualScreenOn) drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
-      setAnnouncer(`${screenStatus()}.`);
+      if (phase !== 'results') setAnnouncer(`${screenStatus()}.`);
       publishMirrorState(mirrorGameState, roundElapsed, true);
       return;
     }

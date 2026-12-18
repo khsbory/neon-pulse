@@ -1,0 +1,25 @@
+{
+  "attempt": "52",
+  "exitCode": 0,
+  "taskName": "Unify Accessible Result Announcements Without Duplicate Speech",
+  "prompt": "M6-D attempt 1, isolated local worktree 29dc61b. Edit only game.js/index.html (optional index only if necessary). No git, no mutations to sound/engine/game timing. Real HomeMac VoiceOver C2 6/6 full with three duplicates (trials 3,4,5) because same complete result summary exists in focused Next Player aria-describedby and the 400ms polite live region. There is no browser API to identify whether assistive tech read aria-describedby; do not fake detection or user-agent sniff. Design a single automatic path: keep Next Player trusted focus and a short actionable description independent of the metrics (or no redundant description if accessible label sufficient), use one atomic deferred insertion of the full five-field result after focus and existing result voice completion, and keep all five metrics discoverable by explicit navigation, with no duplicate live element/callback or stale next-round dispatch/H toggle. Or justify an equivalent single-path architecture with better real AT behavior. Preserve score/rank/offset/decoys/best combo and positive/zero cases, accessible focus/keyboard, mute, 90-second engine. Existing automatic tests encode the old dual path; do not modify them in this task. Explain which assertions must be updated to verify single intended path, and how HomeMac needs to validate actual speech. Do not launch any real screen reader or play audio. Supervisor will independently validate muted Chrome/WebKit and actual HomeMac is separate.",
+  "result": "Implemented a single result announcement path: the complete result is deferred to the existing atomic live region after result voice completion and Next Player focus, while the button has a concise action description. The five result fields remain available for navigation.\n\n### Changes\n- Removed the duplicate summary description and hidden staging node; retained Next Player focus and a short action description.\n- Kept `H` from overwriting result speech and prevented the idle warning from canceling a pending result insertion.\n- Left engine timing, audio logic, and existing tests unchanged.\n\n### Verification\n- `node --check game.js` passed; all 3 engine tests passed.\n- Static HTML ID and announcement wiring checks passed. No browser, screen reader, or audio was run.\n\n### Notes\n- Update automated assertions to verify the short button description and a single full summary insertion after focus/voice completion, including positive and zero-result cases.\n- HomeMac VoiceOver validation remains pending: confirm the summary is spoken once, then navigate to verify score, rank, timing offset, decoy result, and best combo, including unavailable/unranked values.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 49,
+      "cost": 0.0,
+      "inputTokens": 24919,
+      "outputTokens": 17626,
+      "cacheInputTokens": 596746,
+      "cacheCreateTokens": 81475
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 720766,
+      "costCredits": 0.0
+    }
+  ]
+}
