@@ -1,0 +1,244 @@
+{
+  "pin": "2d635d8",
+  "threshold": {
+    "p95ms": 16.7,
+    "p99ms": 33
+  },
+  "bucketsInclusiveMs": {
+    "near16": [
+      14,
+      20
+    ],
+    "near33": [
+      30,
+      37
+    ],
+    "near50": [
+      46,
+      54
+    ]
+  },
+  "rows": [
+    {
+      "arm": "full",
+      "hz": 60,
+      "file": "m6k-full-60-108265d7-2f8f-4f21-b81d-ca965d7e03c7.json",
+      "sha256": "3100e443c1aaa0c15beec4926e9452ac257a5b9ffeac4b54c97920f6e2828f60",
+      "n": 2700,
+      "p50": 33,
+      "p95": 34,
+      "p99": 35,
+      "counts": {
+        "near16": 0,
+        "near33": 2685,
+        "near50": 0,
+        "other": 15
+      },
+      "percent": {
+        "near16": 0.0,
+        "near33": 99.44444444444444,
+        "near50": 0.0,
+        "other": 0.5555555555555556
+      },
+      "jsProbe": {
+        "draw": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        },
+        "hud": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 0,
+          "p99": 1,
+          "max": 1
+        },
+        "loop": {
+          "n": 2701,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 3
+        }
+      },
+      "viewport": [
+        1324,
+        888,
+        1324,
+        940,
+        2
+      ]
+    },
+    {
+      "arm": "rect",
+      "hz": 60,
+      "file": "m6k-rect-60-eeb2181a-c81a-4307-821d-b366b519482e.json",
+      "sha256": "6c2eb8b1fb221491f670ca10b5306cd90e5a393bbbc554889a16b84e7be7198a",
+      "n": 2700,
+      "p50": 33,
+      "p95": 34,
+      "p99": 34,
+      "counts": {
+        "near16": 0,
+        "near33": 2697,
+        "near50": 1,
+        "other": 2
+      },
+      "percent": {
+        "near16": 0.0,
+        "near33": 99.88888888888889,
+        "near50": 0.037037037037037035,
+        "other": 0.07407407407407407
+      },
+      "jsProbe": {
+        "draw": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 0,
+          "p99": 1,
+          "max": 1
+        },
+        "hud": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 0,
+          "p99": 1,
+          "max": 1
+        },
+        "loop": {
+          "n": 2701,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 4
+        }
+      },
+      "viewport": [
+        1324,
+        888,
+        1324,
+        940,
+        2
+      ]
+    },
+    {
+      "arm": "skip-arena",
+      "hz": 60,
+      "file": "m6k-skip-arena-60-280ab08b-540c-4d01-b1bc-9dca7fecfbc9.json",
+      "sha256": "3a3960ed64e4e252d299d14b4747de28223e5beb69c29f211c2d523483388244",
+      "n": 2700,
+      "p50": 33,
+      "p95": 34,
+      "p99": 35,
+      "counts": {
+        "near16": 1,
+        "near33": 2694,
+        "near50": 1,
+        "other": 4
+      },
+      "percent": {
+        "near16": 0.037037037037037035,
+        "near33": 99.77777777777777,
+        "near50": 0.037037037037037035,
+        "other": 0.14814814814814814
+      },
+      "jsProbe": {
+        "draw": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 1
+        },
+        "hud": {
+          "n": 2759,
+          "p50": 0,
+          "p95": 0,
+          "p99": 1,
+          "max": 1
+        },
+        "loop": {
+          "n": 2701,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 3
+        }
+      },
+      "viewport": [
+        1324,
+        888,
+        1324,
+        940,
+        2
+      ]
+    },
+    {
+      "arm": "true-blank",
+      "hz": 120,
+      "file": "m6k-true-blank-120-c5e03d04-a0a7-4a21-b230-4aff3efa14ac.json",
+      "sha256": "240de1a4bfdc18b41b6206510ee733b002e89ea0372670571df957fd8f5586ba",
+      "n": 1202,
+      "p50": 17,
+      "p95": 18,
+      "p99": 19,
+      "counts": {
+        "near16": 1183,
+        "near33": 0,
+        "near50": 0,
+        "other": 19
+      },
+      "percent": {
+        "near16": 98.41930116472545,
+        "near33": 0.0,
+        "near50": 0.0,
+        "other": 1.5806988352745424
+      },
+      "jsProbe": null,
+      "viewport": [
+        1324,
+        888,
+        1324,
+        940,
+        2
+      ]
+    },
+    {
+      "arm": "true-blank",
+      "hz": 60,
+      "file": "m6k-true-blank-60-9c3f67c6-d831-4cdd-8128-d41a3ad3e4ae.json",
+      "sha256": "698c280f63bfd19d63bc73552dbeaa1ba663fc0547a478fccbebad58600336b9",
+      "n": 600,
+      "p50": 33,
+      "p95": 34,
+      "p99": 35,
+      "counts": {
+        "near16": 0,
+        "near33": 597,
+        "near50": 0,
+        "other": 3
+      },
+      "percent": {
+        "near16": 0.0,
+        "near33": 99.5,
+        "near50": 0.0,
+        "other": 0.5
+      },
+      "jsProbe": null,
+      "viewport": [
+        1324,
+        888,
+        1324,
+        940,
+        2
+      ]
+    }
+  ],
+  "layoutPaintComposite": {
+    "timelineCaptured": false,
+    "reason": "Safari developer features disabled; Safari settings unchanged"
+  },
+  "junieAttempts": 0
+}
