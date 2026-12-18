@@ -1,14 +1,15 @@
+const { argv } = require('node:process');
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), {pathToFileURL}=require('node:url');
 const {chromium,webkit}=require('playwright');
 const root=path.resolve(__dirname,'../..'), url=pathToFileURL(path.join(root,'index.html')).href;
 const warning='Resetting in 5 seconds';
 const vo='VoiceOver users: turn Quick Nav off (Left+Right arrows together), or play with J, K, L.';
 async function capture(page,name) {
-  if(!process.argv.includes('--capture'))return;
+  if(!argv.includes('--capture'))return;
   const dir=path.join(root,'evidence/screens/m3c');fs.mkdirSync(dir,{recursive:true});
   await page.screenshot({path:path.join(dir,name+'.png')});
 }
-(async()=>{const isWebkit=process.argv.includes('--webkit');const browser=await (isWebkit?webkit:chromium).launch(isWebkit?{}:{channel:'chrome',args:['--mute-audio']});const checks=[];
+(async()=>{const isWebkit=argv.includes('--webkit');const browser=await (isWebkit?webkit:chromium).launch(isWebkit?{}:{channel:'chrome',args:['--mute-audio']});const checks=[];
 const test=async(name,run)=>{const context=await browser.newContext({viewport:{width:1280,height:720}});await context.addInitScript(()=>{const p=window.BaseAudioContext?.prototype,d=p&&Object.getOwnPropertyDescriptor(p,'destination');if(d?.get&&d.configurable)Object.defineProperty(p,'destination',{...d,/** @this {BaseAudioContext & { __m3cSilent?: GainNode }} */ get(){if(!this.__m3cSilent){const g=this.createGain();g.gain.value=0;g.connect(d.get.call(this));this.__m3cSilent=g;}return this.__m3cSilent;}});});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));try{const detail=await run(page);assert.deepEqual(errors,[]);checks.push({name,pass:true,detail});}catch(e){checks.push({name,pass:false,error:e.message});process.exitCode=1;}finally{await context.close();}};
 const live=p=>p.locator('#game-announcer').textContent();
 const phase=p=>p.evaluate(()=>window.__game.getState().phase);
@@ -46,5 +47,5 @@ for(const mode of ['restored','timeout','error'])await test('First click speech:
  if(mode==='timeout'){await p.clock.runFor(1700);assert.ok(!(await regions()).some(s=>s.includes(vo)));assert.ok(await p.locator('#start-button').isDisabled());await p.clock.runFor(400);assert.deepEqual(await calls(),[]);await p.evaluate(()=>window.testSpeech.load());assert.deepEqual(await calls(),[]);}
  assert.ok((await regions()).some(s=>s.includes(vo)&&s.includes('second cue')));assert.ok(await p.locator('#start-button').isEnabled());assert.ok(!(await p.locator('#instruction-status').innerText()).includes(vo),'full fallback text should not crowd the visible ready panel');return {liveFallback:true,speechCalls:(await calls()).length};});
 await test('Delayed Ready and key diagrams',async p=>{await p.clock.install();await p.goto(url);assert.ok(!(await live(p)).startsWith('Ready'));await p.clock.runFor(650);assert.ok((await live(p)).startsWith('Ready'));const text=await p.locator('.ready-lane-guide').innerText();assert.match(text,/J/);assert.match(text,/K/);assert.match(text,/L/);assert.equal(await p.locator('#start-instruction').textContent(),'Press matching arrows at the line; ignore crossed decoys.');const range=await p.locator('#start-instruction').evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].length;});assert.equal(range,1);await capture(p,'start');return {oneLine:true};});
-try{const out={engine:isWebkit?'Playwright WebKit':'Chrome',version:browser.version(),checks};console.log(JSON.stringify(out,null,2));if(!process.exitCode&&process.argv.includes('--capture'))fs.writeFileSync(path.join(root,'evidence/feel/m3c-browser.json'),JSON.stringify(out,null,2)+'\n');}finally{await browser.close();}
+try{const out={engine:isWebkit?'Playwright WebKit':'Chrome',version:browser.version(),checks};console.log(JSON.stringify(out,null,2));if(!process.exitCode&&argv.includes('--capture'))fs.writeFileSync(path.join(root,'evidence/feel/m3c-browser.json'),JSON.stringify(out,null,2)+'\n');}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

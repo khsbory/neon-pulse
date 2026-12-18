@@ -504,7 +504,7 @@ async function runBrowser({ browser, url, config = {} }) {
     await boardPage.waitForFunction((rows) => document.querySelectorAll(rows).length > 0, rowSelector);
     /** @type {Array<{ playerNumber: number, score: number }>} */
     const visible = await boardPage.locator(rowSelector).evaluateAll((rows) => rows.map((row) => {
-      const cells = [.../** @type {HTMLTableRowElement} */ (row).cells].map((cell) => cell.textContent.trim());
+      const cells = [...(/** @type {HTMLTableRowElement} */ (row)).cells].map((cell) => cell.textContent.trim());
       const player = cells[1] && cells[1].match(/PLAYER\s+(\d+)/i);
       const score = cells[2] && Number(cells[2].replace(/[^\d-]/g, ''));
       return player && Number.isFinite(score) ? { playerNumber: Number(player[1]), score } : null;

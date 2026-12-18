@@ -1,6 +1,9 @@
+const { argv } = require('node:process');
 const a=require('node:assert/strict');const {pathToFileURL}=require('node:url');const path=require('node:path');const {chromium,webkit}=require('playwright');
-(async()=>{const wk=process.argv.includes('--webkit'),b=await(wk?webkit.launch():chromium.launch({channel:'chrome',args:['--mute-audio']}));try{
- const p=await b.newPage();await p.addInitScript(()=>{const proto=window.BaseAudioContext?.prototype,d=proto&&Object.getOwnPropertyDescriptor(proto,'destination');if(d?.get&&d.configurable)Object.defineProperty(proto,'destination',{...d,get(){if(!this.__testMute){this.__testMute=this.createGain();this.__testMute.gain.value=0;this.__testMute.connect(d.get.call(this));}return this.__testMute;}});});
+(async()=>{const wk=argv.includes('--webkit'),b=await(wk?webkit.launch():chromium.launch({channel:'chrome',args:['--mute-audio']}));try{
+ const p=await b.newPage();await p.addInitScript(()=>{const proto=window.BaseAudioContext?.prototype,d=proto&&Object.getOwnPropertyDescriptor(proto,'destination');if(d?.get&&d.configurable)Object.defineProperty(proto,'destination',{...d,
+ /** @this {BaseAudioContext & {__testMute?: GainNode}} */
+ get(){if(!this.__testMute){this.__testMute=this.createGain();this.__testMute.gain.value=0;this.__testMute.connect(d.get.call(this));}return this.__testMute;}});});
  await p.clock.install();await p.goto(pathToFileURL(path.resolve('index.html')).href);await p.clock.pauseAt(await p.evaluate(()=>Date.now()+500));
  const button=p.locator('#next-button'), live=p.locator('#game-announcer');
  await button.evaluate(el=>el.addEventListener('focus',()=>{const id=el.getAttribute('aria-describedby');window.resultNode=document.getElementById(id);window.resultText=window.resultNode?.firstChild;window.resultAtFocus=window.resultNode?.textContent;},{once:true}));

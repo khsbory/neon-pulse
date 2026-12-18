@@ -38,7 +38,12 @@ addEventListener('load',async()=>{
  }catch(e){await send('result',{error:e.message,errors});}
 });`;
 let timer, nativeStart, done=false;
-const server=http.createServer((req,res)=>{
+const server=http.createServer(
+ /**
+  * @param {import('node:http').IncomingMessage} req
+  * @param {import('node:http').ServerResponse} res
+  */
+ (req,res)=>{
  const reply=(code,type,body)=>{res.writeHead(code,{'content-type':type,'cache-control':'no-store'});res.end(body);};
  if(req.method==='GET'&&req.url===`/${nonce}`) return reply(200,'text/html',assets['/index.html'].body.toString().replace(/<title>[^<]*<\/title>/,`<title>${title}</title>`).replace(/<head[^>]*>/i,x=>x+`<base href="/"><script>${script}</script>`));
  if(req.method==='GET'&&assets[req.url]&&req.url!=='/index.html'){const a=assets[req.url];return reply(200,a.type,a.body);}

@@ -1,5 +1,6 @@
+const { argv } = require('node:process');
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..'),origin='http://127.0.0.1:49261',cap=process.argv.includes('--capture');
+const root=path.resolve(__dirname,'../..'),origin='http://127.0.0.1:49261',cap=argv.includes('--capture');
 const { createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkScreenOffHistory } = require('./m4-view-helpers.cjs');
 (async()=>{const b=await chromium.launch({channel:'chrome',args:['--mute-audio']});try{const out=[];for(const [width,height] of [[1280,720],[1920,1080]]){const {context:c,gamePage:p}=await createM4GamePage({browser:b,root,origin,width,height});const q=await createMirrorPage(c,origin);a.equal(await q.getByRole('link',{name:'Back to game'}).count(),0,'public back link must be removed');a.doesNotMatch(await q.locator('body').innerText(),/No network sync|shared local standings for this device/i);a.equal(await q.locator('#leaderboard-rows tr').count(),10,'zero appears in standings or top ten are missing');const idle=await q.locator('#leaderboard-rows tr').evaluateAll(rs=>rs.slice(0,4).map(r=>parseFloat(getComputedStyle(r.querySelectorAll('td')[2]).fontSize)));a.ok(idle.slice(0,3).every(n=>n>idle[3]),`top three not enlarged ${idle}`);
  const shot=async name=>{if(!cap)return;const d=path.join(root,'evidence/screens/m4b');fs.mkdirSync(d,{recursive:true});await q.screenshot({path:path.join(d,`${width}-${name}.png`)});};await shot('idle');

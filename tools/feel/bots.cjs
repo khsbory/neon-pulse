@@ -14,7 +14,9 @@ const models = {
 };
 function rng(seed) {
   // Separate bot noise from the engine schedule: hashed seed -> xorshift32.
-  let x = createHash('sha256').update(`M2v1/noise/${seed}`).digest().readUInt32LE() || 1;
+  /** @type {import('node:buffer').Buffer} */
+  const digest = createHash('sha256').update(`M2v1/noise/${seed}`).digest();
+  let x = digest.readUInt32LE(0) || 1;
   return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) + .5) / 4294967296; };
 }
 function inputs(state, seed, group, audio=false) {

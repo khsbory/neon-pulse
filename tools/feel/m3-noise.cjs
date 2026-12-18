@@ -68,9 +68,11 @@ async function main(){
       const out=await ctx.startRendering(); return [0,1].map(c=>Array.from(out.getChannelData(c)));
     };`});
     renders=await page.evaluate(async ({frames,rate})=>{
+      const renderCue = window.renderCue;
+      if (!renderCue) throw new Error('offline cue instrumentation did not load');
       const clips=[];
       for(let id=0;id<6;id++) for(const judgement of [false,true]) {
-        clips.push(await window.renderCue({lane:id>>1,decoy:Boolean(id%2)},0.012,judgement,frames,rate));
+        clips.push(await renderCue({lane:id>>1,decoy:Boolean(id%2)},0.012,judgement,frames,rate));
       } return clips;
     },{frames,rate});
   } finally { await browser.close(); }

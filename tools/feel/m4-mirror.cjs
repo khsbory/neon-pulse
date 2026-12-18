@@ -1,7 +1,8 @@
+const { argv } = require('node:process');
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 /** @type {new (message: string, options: {cause: unknown}) => Error} */
 const DiagnosticError = Error;
-const root=path.resolve(__dirname,'../..'),origin='http://127.0.0.1:49247',cap=process.argv.includes('--capture'),screen=path.join(root,'evidence/screens/m4');
+const root=path.resolve(__dirname,'../..'),origin='http://127.0.0.1:49247',cap=argv.includes('--capture'),screen=path.join(root,'evidence/screens/m4');
 const p95=x=>x.slice().sort((a,b)=>a-b)[Math.ceil(.95*x.length)-1];
 const clockResolutionMs=0.1;
 const rawClockDeltas=[];

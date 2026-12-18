@@ -52,6 +52,7 @@ const root = path.join(__dirname, '../..');
     await page.goto('http://127.0.0.1:48247/');
     const render = event => page.evaluate(async event => {
       window.trace.length = 0;
+      if (!window.__soundPreview) throw new Error('sound preview instrumentation did not load');
       await window.__soundPreview.render({ events: [event], frames: 24000, sampleRate: 48000 });
       return window.trace;
     }, { ...event, time: 0.1 });

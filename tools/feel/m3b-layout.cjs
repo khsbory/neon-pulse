@@ -1,7 +1,8 @@
+const { argv } = require('node:process');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),dir=path.join(root,'evidence/screens/m3b');
 const origin='http://127.0.0.1:49238';
-const withCaps=process.argv.includes('--capture');
+const withCaps=argv.includes('--capture');
 const ord=(s)=>s.map(Number);const lum=a=>a.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((p,x,i)=>p+x*[.2126,.7152,.0722][i],0);
 const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
 (async()=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});try{const out=[];if(withCaps)fs.mkdirSync(dir,{recursive:true});
