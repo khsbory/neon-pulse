@@ -1,0 +1,13 @@
+{
+  "suite": "m6-g-deterministic-1000",
+  "rulesVersion": "m6-g-opening-285-v2",
+  "replayFormatVersion": 2,
+  "node": "v24.9.0",
+  "engineSha256": "890903a3d644e56d709fb166aa03c01f6e9901f062c420b428da2f1f914d68cf",
+  "botSha256": "badfc29b0cbfb16db5203c35c6560c80ba356851fa4165994dbcf70f31e69d43",
+  "attempted": 1000,
+  "exact": 1000,
+  "failures": [],
+  "pass": true,
+  "sha256": "6517c89e82adc5e82ca6e61daa2f3eba0d4f5e6916377dd6c6b9b8520cbfad92"
+}

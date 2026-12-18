@@ -1,0 +1,25 @@
+{
+  "attempt": "78",
+  "exitCode": 0,
+  "taskName": "Refine Arena Accessibility, Comparison Copy, and Timing Diagnostics",
+  "prompt": "M6-I: one approved Junie implementation attempt, isolated clone of d84ca35. Only the three requested changes and direct regression tests; no unrelated Scope B work, rules changes, UI use, external traffic, or commit. Prove RED with real locally served Playwright before editing. Preserve deployment gameplay, audio/clock/volume, focus timing and live-summary once, M6-G exact engine/replays. (1) The focused `#arena-wrap` application has ancestor `section.game-frame[aria-label='Neon Pulse game']` on all phases; remove its naming attribute so it is not a named region. Keep the main element, sibling intro landmark, Ready panel and accessible instructions, styling, keyboard focus, and the short `Neon Pulse arena` label. Verify in installed Chrome and Playwright WebKit using Accessibility snapshot/ARIA snapshot/role tree as supported, not only DOM attributes: the actually focused arena has zero named landmark ancestors (unnamed main okay). Capture the Ready panel still available, note that outer named game section previously also existed on Ready. Do not claim real VoiceOver follow-up. (2) Change only live comparison text to exact natural forms including locale group separator: `<N> points behind the best.`, `New best by <N> points.`, `Tied with the best.` No best stays absent. Positive/negative/tie for isolated seeded prior-best runs, cross-check same signed number or zero in `#best-delta-result`, live once and absent from Next description, plus previous zero and positive single-summary checks on Chrome/WebKit (at least 4/4). Update tools/feel/m6-result.cjs and tracked tools/feel/m4-mirror.cjs: tracked mirror currently checks the old Next description; instead wait for `800 points behind the best.` in #game-announcer, absent in Next description, visible keeps −800, keep mirror clocks/latency and invariants unchanged. Any other active test using old copy, adapt only its comparison. (3) Provide read-only `window.__game.getFirstPreviewTiming()` with null before an actual first preview is submitted to Web Audio and a detached snapshot afterwards. At actual oscillator scheduling success use `start` from playCue (after clamp passed to OscillatorNode.start, not precomputed atTime); store units/field names documented, e.g. `scheduledAudioContextTimeSec`, `sampledAudioContextTimeSec`, `sampledPerformanceNowMs`, `scheduledPerformanceNowMs = sampledPerformanceNowMs + (scheduledAudioContextTimeSec - sampledAudioContextTimeSec) * 1000`. No playback/audio transport change. Snapshot must belong to current round; clear on next or cancellation when not played, no stale or false recording for mute or test fast clock, avoid per-frame allocations. It is mapped scheduling time, not audibility/hardware latency. Test using a muted real trusted Start for schedule capture vs independent OscillatorNode.start observation, cross-clock math and freshness. Preserve the 650ms gap. Use small local temporary files only. No edits to engine.js, assets, settings, frozen replay records. Controller will run full fixture suite and Scope A once, then decide merge. Include actual test commands/results and any limits.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 67,
+      "cost": 0.0,
+      "inputTokens": 26738,
+      "outputTokens": 50135,
+      "cacheInputTokens": 1353430,
+      "cacheCreateTokens": 153847
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1584150,
+      "costCredits": 0.0
+    }
+  ]
+}

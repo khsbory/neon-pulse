@@ -92,6 +92,8 @@
   let soundOn = true;
   let audioCursor = 0;
   let audioEvents = [];
+  let firstPreviewEvent = null;
+  let firstPreviewTiming = null;
   let audioTransportStartTime = null;
   let activeBeatSources = new Set();
   /** @type {Map<string, AudioBuffer>} */
@@ -302,13 +304,13 @@
     if (value === null || !Number.isFinite(value)) return '';
     if (value > 0) {
       const points = Math.floor(value).toLocaleString();
-      return `Ahead of the best: ${points} points from the best.`;
+      return `New best by ${points} points.`;
     }
     if (value < 0) {
       const points = Math.abs(Math.floor(value)).toLocaleString();
-      return `Behind the best: ${points} points from the best.`;
+      return `${points} points behind the best.`;
     }
-    return 'Tied with the best (0 points from the best).';
+    return 'Tied with the best.';
   }
 
   function recordScoreChange(state, elapsed) {
@@ -1120,6 +1122,22 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       connectAudioVoice(oscillator, gain, target.lane, filter, master);
       oscillator.start(start);
+      const isFirstPreview = judgement === false && (phase === 'playing'
+        ? firstPreviewEvent?.target === target
+        : countdownPlan?.firstPreview?.target === target);
+      if (isFirstPreview && !firstPreviewTiming && !countdownPlan?.firstPreviewTiming) {
+        const sampledAudioContextTimeSec = audioContext.currentTime;
+        const sampledPerformanceNowMs = performance.now();
+        const timing = {
+          scheduledAudioContextTimeSec: start,
+          sampledAudioContextTimeSec,
+          sampledPerformanceNowMs,
+          scheduledPerformanceNowMs: sampledPerformanceNowMs
+            + (start - sampledAudioContextTimeSec) * 1000,
+        };
+        if (phase === 'playing') firstPreviewTiming = timing;
+        else countdownPlan.firstPreviewTiming = timing;
+      }
       oscillator.stop(start + duration + 0.005);
       return oscillator;
     } catch (error) {
@@ -1404,6 +1422,8 @@
   function resetToReady(announce) {
     clearResultSummary();
     cancelCountdown(false);
+    firstPreviewEvent = null;
+    firstPreviewTiming = null;
     stopBoothVoice();
     stopBoothBeat();
     resultVoicePending = false;
@@ -1488,6 +1508,8 @@
   function startRoundImmediately(preparedPlan = null) {
     if (phase === 'playing' || instructionSpeaking) return;
     const plan = preparedPlan || countdownPlan;
+    firstPreviewEvent = null;
+    firstPreviewTiming = null;
     if (plan) {
       plan.roundStarted = true;
       if (countdownPlan === plan) countdownPlan = null;
@@ -1529,6 +1551,8 @@
     const initial = plan ? plan.initial : gameEngine.state();
     mirrorGameState = initial;
     audioEvents = plan ? plan.audioEvents : buildAudioEvents(initial);
+    firstPreviewEvent = audioEvents.find((event) => event.judgement === false) || null;
+    firstPreviewTiming = plan && plan.firstPreviewTiming ? plan.firstPreviewTiming : null;
     if (!plan || !plan.voiceScheduled) finishCountdown(countdownToken);
     updateHud(initial, 0);
     drawArena(0, initial);
@@ -2501,6 +2525,8 @@
 
   window.__game = {
     getState,
+    /** Audio context times are seconds; performance times are milliseconds. This mapped schedule is not an audibility or hardware-latency measurement. */
+    getFirstPreviewTiming: () => firstPreviewTiming ? { ...firstPreviewTiming } : null,
     setSeed,
     advanceTo,
     getRecording,
