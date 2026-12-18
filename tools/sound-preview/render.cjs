@@ -11,25 +11,37 @@ const noise = require('./noise.cjs');
 
 /** @typedef {import('../types').SoundPreviewResult} SoundPreviewResult */
 /** @typedef {Window & Pick<import('../types').BrowserWindowHooks, '__soundPreview'>} SoundPreviewWindow */
+/** @typedef {{type: 'cue', time: number, target: {lane: number, decoy: boolean, id?: number}, judgement: boolean | 'tick', beatIndex?: number}} PreviewCueEvent */
+/** @typedef {{type: 'result', time: number, lane: number, grade: string, comboTier?: number | null, id: number}} PreviewResultEvent */
+/** @typedef {{type: 'count-beat', time: number, beatIndex?: number}} PreviewCountBeatEvent */
+/** @typedef {{type: 'voice', time: number, clip: string}} PreviewVoiceEvent */
+/** @typedef {PreviewCueEvent | PreviewResultEvent | PreviewCountBeatEvent | PreviewVoiceEvent} PreviewEvent */
+/** @typedef {{name: string, title: string, events: PreviewEvent[], roundSeed?: number, selectedTargets?: import('../types').EngineTarget[], beat?: boolean, duration?: number}} PreviewFixture */
 
 const ROOT = path.resolve(__dirname, '../..');
 const BASELINE_REF = '08a67c529ef885515d1aee9fde2f2cd54a30e587';
 const hash = value => createHash('sha256').update(value).digest('hex');
 const RATE = 48000;
 
-/** @param {import('../types').GameEngineApi} engine */
+/**
+ * @param {import('../types').GameEngineApi} engine
+ * @returns {PreviewFixture[]}
+ */
 function makeFixtures(engine) {
   /**
    * @param {number} time
    * @param {import('../types').Lane} lane
    * @param {boolean} [decoy=false]
    * @param {boolean | 'tick'} [judgement=false]
+   * @returns {PreviewCueEvent}
    */
   const cue = (time, lane, decoy = false, judgement = false) => ({
     type: 'cue', time, target: { lane, decoy }, judgement,
   });
   const triplet = (at, lane, decoy = false) => [cue(at, lane, decoy), cue(at + 0.6, lane, decoy, 'tick'), cue(at + 1.2, lane, decoy, true)];
+  /** @returns {PreviewResultEvent} */
   const result = (time, grade, lane, comboTier = null, id = 0) => ({ type: 'result', time, grade, lane, comboTier, id });
+  /** @type {PreviewFixture[]} */
   const fixtures = [
     { name: '01-true-three-lanes', title: 'True targets across all three lanes', events: [...triplet(0.10, 0), ...triplet(1.65, 1), ...triplet(3.20, 2)] },
     { name: '02-decoy-three-lanes', title: 'Decoy targets across all three lanes', events: [...triplet(0.10, 0, true), ...triplet(1.65, 1, true), ...triplet(3.20, 2, true)] },
@@ -129,7 +141,7 @@ function injectBridge(source) {
                   if (!made || !made.duck) throw new Error('Missing scheduled ducking control');
                   const duckParam = made.duck.gain;
                   const read=param=>actions.filter(x=>x.param===param).map(({method,value,time})=>({method,value,time}));
-                  beatTelemetry.push({judgement:event.judgement, lane:event.target.lane, commands:read(duckParam),kickGain:read(made.kickGain?.gain),hatGain:read(made.hatGain?.gain),snare:!!made.snare,snareFilter:made.snareFilter?.type??made.snareHighpass?.type??null,snareCutoff:read((made.snareFilter??made.snareHighpass)?.frequency),snareGain:read(made.snareGain?.gain)});
+                  beatTelemetry.push({judgement:event.judgement, lane:event.target.lane, commands:read(duckParam),kickGain:read(made.kickGain?.gain),hatGain:read(made.hatGain?.gain),snare:!!made.snare,snareFilter:made.snareFilter?.type??made.snareHighpass?.type??null,snareCutoff:read((made.snareFilter??made.snareHighpass)?.frequency),snareGain:read(made.snareGain?.gain),fillOffsetsMs:(made.fillHits??[]).map(hit=>(hit.atTime-made.start)*1000)});
                 } finally {
                   for (const [method,fn] of Object.entries(originals)) proto[method]=fn;
                 }
@@ -233,7 +245,7 @@ function floatsFromBase64(encoded, frameCount) {
   return channels;
 }
 
-async function createServer(source) {
+async function createServer(source, announcerDir = path.join(ROOT, 'assets/announcer')) {
   const instrumented = injectBridge(source);
   const server = http.createServer(
     /**
@@ -262,7 +274,8 @@ async function createServer(source) {
         return;
       }
       try {
-        const body = entry[0] === null ? instrumented : fs.readFileSync(path.join(ROOT, entry[0]));
+        const body = entry[0] === null ? instrumented : fs.readFileSync(entry[1] === 'audio/mpeg'
+          ? path.join(announcerDir, path.basename(entry[0])) : path.join(ROOT, entry[0]));
         response.writeHead(200, { 'content-type': entry[1], 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
         response.end(body);
       } catch (error) {
@@ -293,14 +306,15 @@ async function renderSpec(page, spec, sampleRate, frames, float32 = false) {
   }, { spec, sampleRate, frames, float32 });
 }
 
-async function renderSource(browser, source, label, outDir, fixtures, withNoise) {
+async function renderSource(browser, source, label, outDir, fixtures, withNoise, announcerDir = path.join(ROOT, 'assets/announcer')) {
   const sourceHash = hash(source);
   const directory = path.join(outDir, label);
   fs.mkdirSync(directory, { recursive: true });
-  const local = await createServer(source);
+  const local = await createServer(source, announcerDir);
   let noiseReport = null;
+  let context;
   try {
-    const context = await browser.newContext();
+    context = await browser.newContext();
     await context.route('**/*', route => {
       const requested = new URL(route.request().url());
       return requested.origin === new URL(local.url).origin ? route.continue() : route.abort();
@@ -354,10 +368,13 @@ async function renderSource(browser, source, label, outDir, fixtures, withNoise)
       fs.writeFileSync(path.join(directory, 'noise-report.json'), `${JSON.stringify(noiseReport, null, 2)}\n`);
       console.log(`[${label}] noise retest complete; +6 dB gate ${noiseReport.gate.passed ? 'passed' : 'FAILED'}`);
     }
-    await context.close();
     return { sourceSha256: sourceHash, waves: waveRecords, noise: noiseReport };
   } finally {
-    await new Promise(resolve => local.server.close(resolve));
+    try {
+      await context?.close();
+    } finally {
+      await new Promise(resolve => local.server.close(resolve));
+    }
   }
 }
 

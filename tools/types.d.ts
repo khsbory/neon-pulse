@@ -193,11 +193,12 @@ export interface SoundPreviewResult {
     snareFilter: string | null;
     snareCutoff: AudioParameterCommand[];
     snareGain: AudioParameterCommand[];
+    fillOffsetsMs: number[];
   }[];
 }
 
 interface AudioParameterCommand {
-  type: 'setValueAtTime' | 'linearRampToValueAtTime' | 'exponentialRampToValueAtTime';
+  method: 'setValueAtTime' | 'linearRampToValueAtTime' | 'exponentialRampToValueAtTime';
   value: number;
   time: number;
 }
