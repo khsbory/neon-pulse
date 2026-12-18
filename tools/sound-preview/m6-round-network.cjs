@@ -64,6 +64,7 @@ async function main() {
       if (destination?.get && destination.configurable) {
         Object.defineProperty(basePrototype, 'destination', {
           ...destination,
+          /** @this {BaseAudioContext & { __m6MutedDestination?: GainNode }} */
           get() {
             if (!this.__m6MutedDestination) {
               const muted = this.createGain();
@@ -128,12 +129,14 @@ async function main() {
 
       const sourceStart = window.AudioBufferSourceNode?.prototype.start;
       if (sourceStart) {
+        /** @this {AudioBufferSourceNode} */
         window.AudioBufferSourceNode.prototype.start = function captureBufferStart(...args) {
           const path = this.buffer && bufferPaths.get(this.buffer);
           if (path) {
             window.__m6Trace.push({ type: 'buffer-start', path, at: performance.now(), audioTime: this.context.currentTime });
             const onended = this.onended;
             if (typeof onended === 'function') {
+              /** @this {AudioBufferSourceNode} */
               this.onended = function captureBufferEnd(event) {
                 window.__m6Trace.push({ type: 'buffer-end', path, at: performance.now(), audioTime: this.context.currentTime });
                 return onended.call(this, event);
@@ -190,6 +193,7 @@ async function main() {
     await page.goto(server.url, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__m6DecodeEvents.length === 6
       && window.__m6DecodeEvents.every((event) => event.ok), null, { timeout: 8000, polling: 25 });
+    /** @type {{ storageLength: number, decoded: Array<{ path: string | null, ok: boolean, duration: number | null }>, mutedContexts: Array<{ gain: number, state: AudioContextState }> }} */
     const preload = await page.evaluate(() => ({
       storageLength: localStorage.length,
       decoded: window.__m6DecodeEvents.map(({ path, ok, duration }) => ({ path, ok, duration })),

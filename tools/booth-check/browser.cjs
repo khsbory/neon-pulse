@@ -2,6 +2,12 @@
 
 /** @typedef {import('../types').BrowserGameHooks} BrowserGameHooks */
 /** @typedef {import('../types').Target} Target */
+/** @typedef {OscillatorNode & { __boothFrequency?: number }} InstrumentedOscillatorNode */
+/** @typedef {[number, number, number]} RGBSample */
+/** @typedef {RGBSample | null} PixelSample */
+/** @typedef {{ ink: PixelSample[], background: PixelSample }} StripeContrastSample */
+/** @typedef {{ label: string, ink: PixelSample[], background: PixelSample } | null} LabelContrastSample */
+/** @typedef {{ stripe: StripeContrastSample[], labelSamples: LabelContrastSample[] }} ArenaContrastMeasurement */
 
 const VIEWPORTS = [[1280, 720], [1920, 1080]];
 const TEST_SEED = 24681357;
@@ -43,6 +49,7 @@ async function installBrowserInstrumentation(page, { trackKeys = false, captureA
     if (destinationDescriptor && destinationDescriptor.get && destinationDescriptor.configurable) {
       Object.defineProperty(baseAudioPrototype, 'destination', {
         ...destinationDescriptor,
+        /** @this {BaseAudioContext & { __boothMutedDestination?: GainNode }} */
         get() {
           if (!this.__boothMutedDestination) {
             const muted = this.createGain();
@@ -146,6 +153,7 @@ async function installBrowserInstrumentation(page, { trackKeys = false, captureA
         };
 
         const oscillatorStart = window.OscillatorNode.prototype.start;
+        /** @this {InstrumentedOscillatorNode} */
         window.OscillatorNode.prototype.start = function captureOscillatorStart(...args) {
           const context = this.context;
           const contextRecord = window.__boothAudioContexts.find((item) => item.context === context);
@@ -259,6 +267,7 @@ function luminance(rgb) {
   return channels.reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 
+/** @param {PixelSample} first @param {PixelSample} second */
 function contrastRatio(first, second) {
   if (!first || !second) return 0;
   const a = luminance(first);
@@ -266,6 +275,10 @@ function contrastRatio(first, second) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+/**
+ * @param {ArenaContrastMeasurement} measurement
+ * @returns {{ judgementLine: number, laneText: Array<{ label: string, ratio: number }> }}
+ */
 function canvasContrast(measurement) {
   const stripeRatios = measurement.stripe.flatMap((sample) => sample.ink.map((ink) => contrastRatio(ink, sample.background)));
   const line = stripeRatios.length ? Math.max(...stripeRatios) : 0;
@@ -480,8 +493,9 @@ async function runBrowser({ browser, url, config = {} }) {
     await boardPage.goto(boardUrl.href, { waitUntil: 'load' });
     const rowSelector = selector(selectors, 'leaderboardRows');
     await boardPage.waitForFunction((rows) => document.querySelectorAll(rows).length > 0, rowSelector);
+    /** @type {Array<{ playerNumber: number, score: number }>} */
     const visible = await boardPage.locator(rowSelector).evaluateAll((rows) => rows.map((row) => {
-      const cells = [...row.cells].map((cell) => cell.textContent.trim());
+      const cells = [.../** @type {HTMLTableRowElement} */ (row).cells].map((cell) => cell.textContent.trim());
       const player = cells[1] && cells[1].match(/PLAYER\s+(\d+)/i);
       const score = cells[2] && Number(cells[2].replace(/[^\d-]/g, ''));
       return player && Number.isFinite(score) ? { playerNumber: Number(player[1]), score } : null;
@@ -562,6 +576,7 @@ async function runBrowser({ browser, url, config = {} }) {
     if (/Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(beforeLive || '')) throw new Error('The result appeared before the stale-state check could test cancellation.');
     await page.locator(next).click({timeout:350});
     await page.waitForTimeout(475);
+    /** @type {{ phase: import('../types').GameState['phase'], score: number, combo: number, bestCombo: number, recording: import('../types').Recording, live: string, descriptions: string[] }} */
     const after = await page.evaluate(({ announcerSelector, ids, name }) => {
       /** @type {Record<string, unknown>} */
       const namedHooks = /** @type {unknown} */ (window);

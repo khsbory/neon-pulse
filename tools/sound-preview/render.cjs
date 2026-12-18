@@ -9,12 +9,19 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const noise = require('./noise.cjs');
 
+/** @typedef {{ type: 'setValueAtTime' | 'linearRampToValueAtTime' | 'exponentialRampToValueAtTime', value: number, time: number }} AudioParameterCommand */
+/** @typedef {{ judgement: boolean | 'tick' | 'countdown', lane: number, commands: AudioParameterCommand[], kickGain: AudioParameterCommand[], hatGain: AudioParameterCommand[], snare: boolean, snareFilter: string | null, snareCutoff: AudioParameterCommand[], snareGain: AudioParameterCommand[] }} BeatTelemetry */
+/** @typedef {{ pcm: string, float32?: string, prerenderPeak: number, atOrAboveFullScale: number, postPeak: number, beatTelemetry: BeatTelemetry[] }} SoundPreviewResult */
+/** @typedef {{ render(spec: Record<string, unknown>): Promise<SoundPreviewResult> }} SoundPreviewBridge */
+/** @typedef {Window & { __soundPreview?: SoundPreviewBridge }} SoundPreviewWindow */
+
 const ROOT = path.resolve(__dirname, '../..');
 const BASELINE_REF = '08a67c529ef885515d1aee9fde2f2cd54a30e587';
 const hash = value => createHash('sha256').update(value).digest('hex');
 const RATE = 48000;
 
 function makeFixtures(engine) {
+  /** @param {boolean | 'tick'} [judgement=false] */
   const cue = (time, lane, decoy = false, judgement = false) => ({
     type: 'cue', time, target: { lane, decoy }, judgement,
   });
@@ -64,12 +71,12 @@ function injectBridge(source) {
   const marker = '\n})();';
   const closing = source.lastIndexOf(marker);
   assert(closing >= 0 && source.indexOf(marker) === closing, 'expected a single terminal game IIFE');
-  assert.match(source, /^  function playCue\(target, atTime, judgement\) \{/m, 'production playCue was not found');
-  assert.match(source, /^  function playResultSound\(grade, lane, comboTier, id, tInput\) \{/m, 'production playResultSound was not found');
+  assert.match(source, /^ {2}function playCue\(target, atTime, judgement\) \{/m, 'production playCue was not found');
+  assert.match(source, /^ {2}function playResultSound\(grade, lane, comboTier, id, tInput\) \{/m, 'production playResultSound was not found');
   const bridge = `
   window.__soundPreview = {
     async render(spec) {
-      const supportsTick = ${/^\s*\{ target, time: target\.time - 600, judgement: 'tick' \},/m.test(source)};
+      const supportsTick = ${/^\s*\{ target, time: target\.time - 600, judgement: 'tick' },/m.test(source)};
       const hasCreateAudioContext = ${/^\s*function createAudioContext\(\) \{/m.test(source)};
       const context = new OfflineAudioContext(2, spec.frames, spec.sampleRate);
       let virtualTime = 0;
@@ -225,46 +232,61 @@ function floatsFromBase64(encoded, frameCount) {
 
 async function createServer(source) {
   const instrumented = injectBridge(source);
-  const server = http.createServer((request, response) => {
-    const pathname = new URL(request.url, 'http://127.0.0.1').pathname;
-    const files = {
-      '/': ['index.html', 'text/html; charset=utf-8'],
-      '/index.html': ['index.html', 'text/html; charset=utf-8'],
-      '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'],
-      '/game.js': [null, 'text/javascript; charset=utf-8'],
-      '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
-      '/assets/announcer/countdown.mp3': ['assets/announcer/countdown.mp3', 'audio/mpeg'],
-      '/assets/announcer/three.mp3': ['assets/announcer/three.mp3', 'audio/mpeg'],
-      '/assets/announcer/two.mp3': ['assets/announcer/two.mp3', 'audio/mpeg'],
-      '/assets/announcer/one.mp3': ['assets/announcer/one.mp3', 'audio/mpeg'],
-      '/assets/announcer/go.mp3': ['assets/announcer/go.mp3', 'audio/mpeg'],
-      '/assets/announcer/time.mp3': ['assets/announcer/time.mp3', 'audio/mpeg'],
-      '/assets/announcer/record.mp3': ['assets/announcer/record.mp3', 'audio/mpeg'],
-    };
-    const entry = files[pathname];
-    if (!entry || request.method !== 'GET') {
-      response.writeHead(404).end('Not found');
-      return;
-    }
-    try {
-      const body = entry[0] === null ? instrumented : fs.readFileSync(path.join(ROOT, entry[0]));
-      response.writeHead(200, { 'content-type': entry[1], 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
-      response.end(body);
-    } catch (error) {
-      response.writeHead(500).end(String(error));
-    }
-  });
+  const server = http.createServer(
+    /**
+     * @param {import('node:http').IncomingMessage} request
+     * @param {import('node:http').ServerResponse} response
+     */
+    (request, response) => {
+      const pathname = new URL(request.url || '/', 'http://127.0.0.1').pathname;
+      const files = {
+        '/': ['index.html', 'text/html; charset=utf-8'],
+        '/index.html': ['index.html', 'text/html; charset=utf-8'],
+        '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'],
+        '/game.js': [null, 'text/javascript; charset=utf-8'],
+        '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+        '/assets/announcer/countdown.mp3': ['assets/announcer/countdown.mp3', 'audio/mpeg'],
+        '/assets/announcer/three.mp3': ['assets/announcer/three.mp3', 'audio/mpeg'],
+        '/assets/announcer/two.mp3': ['assets/announcer/two.mp3', 'audio/mpeg'],
+        '/assets/announcer/one.mp3': ['assets/announcer/one.mp3', 'audio/mpeg'],
+        '/assets/announcer/go.mp3': ['assets/announcer/go.mp3', 'audio/mpeg'],
+        '/assets/announcer/time.mp3': ['assets/announcer/time.mp3', 'audio/mpeg'],
+        '/assets/announcer/record.mp3': ['assets/announcer/record.mp3', 'audio/mpeg'],
+      };
+      const entry = files[pathname];
+      if (!entry || request.method !== 'GET') {
+        response.writeHead(404).end('Not found');
+        return;
+      }
+      try {
+        const body = entry[0] === null ? instrumented : fs.readFileSync(path.join(ROOT, entry[0]));
+        response.writeHead(200, { 'content-type': entry[1], 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
+        response.end(body);
+      } catch (error) {
+        response.writeHead(500).end(String(error));
+      }
+    },
+  );
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen({ port: 0, host: '127.0.0.1' }, resolve);
   });
   return { server, url: `http://127.0.0.1:${server.address().port}/` };
 }
 
+/**
+ * @param {import('playwright').Page} page
+ * @param {Record<string, unknown>} spec
+ * @param {number} sampleRate
+ * @param {number} frames
+ * @param {boolean} [float32=false]
+ * @returns {Promise<SoundPreviewResult>}
+ */
 async function renderSpec(page, spec, sampleRate, frames, float32 = false) {
   return page.evaluate(async ({ spec, sampleRate, frames, float32 }) => {
-    if (!window.__soundPreview) throw new Error('sound preview instrumentation did not load');
-    return window.__soundPreview.render({ ...spec, sampleRate, frames, float32 });
+    const previewWindow = /** @type {SoundPreviewWindow} */ (window);
+    if (!previewWindow.__soundPreview) throw new Error('sound preview instrumentation did not load');
+    return previewWindow.__soundPreview.render({ ...spec, sampleRate, frames, float32 });
   }, { spec, sampleRate, frames, float32 });
 }
 
