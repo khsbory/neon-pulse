@@ -60,7 +60,7 @@ async function main(){
     const r=await renderSpec(p,{events,beat:true,duckTelemetry:true},n.rate,Math.ceil(1.55*n.rate));
     const gain=(actions,base)=>20*Math.log10(Math.max(...actions.map(x=>x.value))/base);
     a.equal(r.beatTelemetry.length,8);
-    snare=r.beatTelemetry.map((t,i)=>{const kickDeltaDb=gain(t.kickGain,.024*10**(3/20)),hatDeltaDb=gain(t.hatGain,.008*10**(3/20));a.ok(Math.abs(kickDeltaDb-2)<.001&&Math.abs(hatDeltaDb-2)<.001);a.equal(t.snare,i%4===3);const cutoffHz=t.snareCutoff.at(-1)?.value??null;if(t.snare){a.equal(t.snareFilter,'highpass');a.ok(cutoffHz>=1800);a.ok(Math.max(...t.snareGain.map(x=>x.value))>.0001);}return {beat:i+1,snare:t.snare,cutoffHz,kickDeltaDb,hatDeltaDb};});
+    snare=r.beatTelemetry.map((t,i)=>{const kickDeltaDb=gain(t.kickGain,.024*10**(3/20)),hatDeltaDb=gain(t.hatGain,.008*10**(3/20));a.ok(Math.abs(kickDeltaDb-2)<.001&&Math.abs(hatDeltaDb-2)<.001);a.equal(t.snare,i%4===3);const cutoffHz=t.snareCutoff[t.snareCutoff.length-1]?.value??null;if(t.snare){a.equal(t.snareFilter,'highpass');a.ok(cutoffHz>=1800);a.ok(Math.max(...t.snareGain.map(x=>x.value))>.0001);}return {beat:i+1,snare:t.snare,cutoffHz,kickDeltaDb,hatDeltaDb};});
    }
    const clips={off:[],on:[]};
    for(let lane=0;lane<3;lane++)for(const decoy of [false,true])for(const stage of [false,true]){
