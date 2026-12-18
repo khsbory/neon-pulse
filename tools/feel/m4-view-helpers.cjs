@@ -100,6 +100,12 @@ function measureMetrics(board, visibleOnly) {
   return board.evaluate(onlyVisible => window.m4Mirror.metricFit(onlyVisible), visibleOnly);
 }
 
+async function checkMetricFit(board, width) {
+  const metrics = await measureMetrics(board, true);
+  assert.ok(metrics.every(item => item.fits), `live metric overlaps its neighbour at ${width}: ${JSON.stringify(metrics)}`);
+  return metrics;
+}
+
 async function checkScreenOffHistory(game, board) {
   await game.evaluate(() => window.m4Mirror.playScreenOff());
   await board.waitForFunction(() => window.m4Mirror.hasHistory());
@@ -108,4 +114,4 @@ async function checkScreenOffHistory(game, board) {
   return history;
 }
 
-module.exports = { contrast, createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkScreenOffHistory };
+module.exports = { contrast, createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkMetricFit, checkScreenOffHistory };

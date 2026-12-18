@@ -47,7 +47,11 @@
     metricFit(visibleOnly) {
       const ids = ['mirror-score', 'mirror-combo', 'mirror-grade', 'mirror-delta'];
       const samples = ['12,950', '56', 'PERFECT', '−12,950'];
-      return [...document.querySelectorAll('.mirror-metrics strong')].filter(node => !visibleOnly || node.getClientRects().length)
+      return [...document.querySelectorAll('.mirror-metrics strong')].filter(node => {
+        if (!visibleOnly) return true;
+        const style = getComputedStyle(node), rect = node.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
+      })
         .map((node, index) => {
           const original = node.textContent;
           try {
