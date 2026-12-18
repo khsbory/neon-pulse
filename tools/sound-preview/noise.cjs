@@ -139,7 +139,7 @@ function runNoise(rendered, sourceSha256, chromeVersion, cleanReference = render
     sceneSeeds: { first: '0x4d330000', count: reps },
     cleanHashes,
     ...(cleanReference === rendered ? {} : { cleanMismatches }),
-    method: 'Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement.',
+    method: 'Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement. Booth-day check: compare cue separation on the booth headphones.',
     limitations: 'Synthetic digital SNR only; not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection, or device playback.',
     results,
     gate: { snrDb: 6, minJointAccuracy: 0.95, passed: results[1].jointAccuracy >= 0.95 },
