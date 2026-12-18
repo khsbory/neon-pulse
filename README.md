@@ -23,3 +23,8 @@ With focus outside a control, press **Space**, **Enter**, any ordinary key, or c
 **M4h sound: partial pass.** The +2 dB beat, fourth-beat snare, 8 dB ducking, 0 percentage-point classification difference, and unchanged replay/bot outcomes passed. **Countdown gap: FAIL, improved from 1.95 s to 0.81 s in headed Chrome.** The unchanged target is 0.5–0.8 s; observed gaps were 809 ms headed and 855 ms headless. Sound changes are frozen pending Hyungseop’s listening feedback. See [M4h verification](notes/m4h-verification.md).
 
 Successful presses within 35ms of the judgement line earn a **PERFECT** grade; other successful presses are **HIT**, while wrong presses and misses are **FAIL**. Result accents are cosmetic only. Add `?juice=low`, `?juice=mid`, or `?juice=high` to the URL to choose their visual intensity; use **Reduce shake** or your system's reduced-motion preference to disable the optional shake.
+
+## Display performance
+
+- Fixed 60 Hz remains **FAIL** against p95 ≤16.7 ms. In the matched 90-second comparison, a minimal canvas drawing one rectangle reached p95 **18.7–19.6 ms**, and the adopted game renderer reached **18.6–18.8 ms**. Game frames over 25 ms stayed below **1%** in all three runs. The 60 Hz p95 miss is classified as a **60 Hz canvas-environment limit on this Mac**; the threshold is unchanged. The remaining p99 and missed-frame differences are improvement opportunities.
+- Foreground Chrome at **120 Hz passed all three rounds**. The blank rAF-only page is unsuitable as a rendering control (suspected Chrome idle throttling); its original data is retained in `evidence/feel/m6-60hz-controls.json`.

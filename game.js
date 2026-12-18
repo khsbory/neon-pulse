@@ -3,10 +3,13 @@
 
   const engineApi = window.GameEngine;
   const canvas = document.getElementById('arena');
+  const arenaBackgroundCanvas = document.getElementById('arena-background');
   const arenaWrap = document.getElementById('arena-wrap');
   const arenaLabel = arenaWrap.getAttribute('aria-label');
   const canvasLabel = canvas.getAttribute('aria-label');
-  const context = canvas && canvas.getContext('2d');
+  const context = canvas && canvas.getContext('2d', { alpha: true, desynchronized: true });
+  const arenaBackgroundContext = arenaBackgroundCanvas
+    && arenaBackgroundCanvas.getContext('2d', { alpha: false, desynchronized: true });
   const main = document.querySelector('main');
   const panel = document.getElementById('screen-panel');
   const title = document.getElementById('panel-title');
@@ -129,6 +132,27 @@
   let currentRunId = '';
   let previousBestRun = null;
   let scoreTimeline = [];
+  let canvasCssWidth = 0;
+  let canvasCssHeight = 0;
+  let arenaBackgroundKey = '';
+  let canvasPixelRatio = 0;
+  let arenaNeedsFullRedraw = true;
+  let arenaHasLastStatus = false;
+  let arenaLastPhase = '';
+  let arenaLastFinished = false;
+  let arenaLastLeadTime = 0;
+  let arenaPreviousActors = [];
+  let arenaPreviousActorCount = 0;
+  let arenaCurrentActors = [];
+  let arenaCurrentActorCount = 0;
+  let arenaDirtyRegions = [];
+  let arenaDirtyRegionCount = 0;
+  let arenaFallbackGradient = null;
+  let arenaFallbackGradientKey = '';
+  let canvasResizeObserver = null;
+  let dprMediaQuery = null;
+  let dprMediaListener = null;
+  let dprMediaUsesEventListener = false;
 
   try {
     if (typeof window.BroadcastChannel === 'function') boothChannel = new window.BroadcastChannel(CHANNEL_NAME);
@@ -146,6 +170,10 @@
 
   function reducedShakeEnabled() {
     return Boolean(reduceShakeCheckbox.checked || (reducedMotionQuery && reducedMotionQuery.matches));
+  }
+
+  function invalidateArena() {
+    arenaNeedsFullRedraw = true;
   }
 
   function probeFeel(payload) {
@@ -182,7 +210,7 @@
     resolvedTargetIds = new Set();
     judgmentHistory = [];
     judgmentCount = 0;
-    if (canvas) canvas.classList.remove('feel-shake');
+    arenaWrap.classList.remove('feel-shake');
   }
 
   function recordMirrorJudgment(label, resolvedLane) {
@@ -197,9 +225,9 @@
     const fxId = id == null ? `input-${recording.length}` : id;
     feelEffects.push({ id: fxId, grade, lane, comboTier, startedAt: cosmeticElapsed(elapsed) });
     if (grade === 'perfect' && !reducedShakeEnabled()) {
-      canvas.classList.remove('feel-shake');
-      void canvas.offsetWidth;
-      canvas.classList.add('feel-shake');
+      arenaWrap.classList.remove('feel-shake');
+      void arenaWrap.offsetWidth;
+      arenaWrap.classList.add('feel-shake');
     }
   }
 
@@ -827,11 +855,15 @@
   }
 
   function updateHud(state, elapsed) {
-    scoreValue.textContent = formatScore(state.score);
-    comboValue.textContent = String(state.combo);
-    bestValue.textContent = String(state.bestCombo);
+    setTextIfChanged(scoreValue, formatScore(state.score));
+    setTextIfChanged(comboValue, String(state.combo));
+    setTextIfChanged(bestValue, String(state.bestCombo));
     const seconds = Math.max(0, Math.ceil((DURATION_MS - Math.min(DURATION_MS, elapsed)) / 1000));
-    clockValue.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    setTextIfChanged(clockValue, `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`);
+  }
+
+  function setTextIfChanged(element, value) {
+    if (element.textContent !== value) element.textContent = value;
   }
 
   function updateBestDelta(score, elapsed, atResults) {
@@ -1491,6 +1523,7 @@
       event.preventDefault();
       visualScreenOn = !visualScreenOn;
       document.body.classList.toggle('screen-blackout', !visualScreenOn);
+      if (visualScreenOn) drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
       setAnnouncer(`${screenStatus()}.`);
       publishMirrorState(mirrorGameState, roundElapsed, true);
       return;
@@ -1527,111 +1560,97 @@
 
   function makeCanvasReady() {
     if (!canvas || !context) return null;
+    const ratio = Math.max(1, Math.min(1.5, window.devicePixelRatio || 1));
+    let canvasTransformReset = false;
+    let backgroundTransformReset = false;
+    if (ratio !== canvasPixelRatio) {
+      canvasPixelRatio = ratio;
+      arenaBackgroundKey = '';
+      canvasTransformReset = true;
+      backgroundTransformReset = true;
+      invalidateArena();
+    }
+    const width = Math.max(1, canvasCssWidth);
+    const height = Math.max(1, canvasCssHeight);
+    const pixelWidth = Math.max(1, Math.round(width * ratio));
+    const pixelHeight = Math.max(1, Math.round(height * ratio));
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      canvasTransformReset = true;
+      invalidateArena();
+    }
+    if (arenaBackgroundCanvas
+      && (arenaBackgroundCanvas.width !== pixelWidth || arenaBackgroundCanvas.height !== pixelHeight)) {
+      arenaBackgroundCanvas.width = pixelWidth;
+      arenaBackgroundCanvas.height = pixelHeight;
+      arenaBackgroundKey = '';
+      backgroundTransformReset = true;
+      invalidateArena();
+    }
+    if (canvasTransformReset) context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (arenaBackgroundContext && backgroundTransformReset) arenaBackgroundContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { width, height, ratio };
+  }
+
+  function cacheCanvasSize(width, height) {
+    const nextWidth = Math.max(0, Number.isFinite(width) ? width : 0);
+    const nextHeight = Math.max(0, Number.isFinite(height) ? height : 0);
+    if (nextWidth === canvasCssWidth && nextHeight === canvasCssHeight) return false;
+    canvasCssWidth = nextWidth;
+    canvasCssHeight = nextHeight;
+    arenaBackgroundKey = '';
+    invalidateArena();
+    return true;
+  }
+
+  function refreshCanvasSize() {
+    if (!canvas) return false;
     const rect = canvas.getBoundingClientRect();
-    const ratio = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-    const width = Math.max(1, Math.round(rect.width * ratio));
-    const height = Math.max(1, Math.round(rect.height * ratio));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
+    return cacheCanvasSize(rect.width, rect.height);
+  }
+
+  function armDprChangeListener() {
+    if (dprMediaQuery && dprMediaListener) {
+      if (dprMediaUsesEventListener) dprMediaQuery.removeEventListener('change', dprMediaListener);
+      else if (typeof dprMediaQuery.removeListener === 'function') dprMediaQuery.removeListener(dprMediaListener);
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return { width: rect.width, height: rect.height };
+    if (typeof window.matchMedia !== 'function') return;
+    dprMediaQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    dprMediaListener = () => {
+      arenaBackgroundKey = '';
+      invalidateArena();
+      armDprChangeListener();
+      drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
+    };
+    dprMediaUsesEventListener = typeof dprMediaQuery.addEventListener === 'function';
+    if (dprMediaUsesEventListener) dprMediaQuery.addEventListener('change', dprMediaListener);
+    else if (typeof dprMediaQuery.addListener === 'function') dprMediaQuery.addListener(dprMediaListener);
   }
 
-  function roundedRect(ctx, x, y, width, height, radius) {
-    const r = Math.min(radius, width / 2, height / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + width, y, x + width, y + height, r);
-    ctx.arcTo(x + width, y + height, x, y + height, r);
-    ctx.arcTo(x, y + height, x, y, r);
-    ctx.arcTo(x, y, x + width, y, r);
-    ctx.closePath();
-  }
-
-  function drawFeelEffects(ctx, pad, laneWidth, judgeY, elapsed) {
-    const fxElapsed = cosmeticElapsed(elapsed);
-    const duration = 420;
-    feelEffects = feelEffects.filter((effect) => fxElapsed - effect.startedAt < duration);
-    for (const effect of feelEffects) {
-      const age = Math.max(0, fxElapsed - effect.startedAt);
-      const progress = age / duration;
-      const alpha = (1 - progress) * 0.92;
-      const x = pad + laneWidth * ((Number.isInteger(effect.lane) ? effect.lane : 1) + 0.5);
-      const y = judgeY - 38;
-      const radius = (22 + progress * 10) * feelScale;
-      const color = effect.grade === 'perfect' ? '#4df4e1' : effect.grade === 'hit' ? '#a68aff' : '#ff7188';
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, alpha + 0.12);
-      ctx.shadowColor = color;
-      ctx.shadowBlur = (18 + (effect.comboTier || 0) * 0.7) * feelScale;
-      ctx.strokeStyle = color;
-      ctx.fillStyle = effect.grade === 'perfect' ? 'rgba(77, 244, 225, .42)' : effect.grade === 'hit' ? 'rgba(166, 138, 255, .34)' : 'rgba(255, 113, 136, .34)';
-      ctx.lineWidth = (4 + (effect.comboTier ? 1 : 0)) * feelScale;
-      if (effect.grade === 'perfect') {
-        ctx.beginPath();
-        for (let point = 0; point < 10; point += 1) {
-          const angle = -Math.PI / 2 + point * Math.PI / 5;
-          const distance = radius * (point % 2 === 0 ? 1 : 0.48);
-          const px = x + Math.cos(angle) * distance;
-          const py = y + Math.sin(angle) * distance;
-          if (point === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+  function initializeCanvasSizing() {
+    refreshCanvasSize();
+    if (typeof window.ResizeObserver === 'function') {
+      canvasResizeObserver = new window.ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target !== canvas) continue;
+          if (cacheCanvasSize(entry.contentRect.width, entry.contentRect.height)) {
+            drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
+          }
         }
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      } else if (effect.grade === 'hit') {
-        ctx.beginPath(); ctx.arc(x, y, radius * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x - radius * 0.35, y); ctx.lineTo(x + radius * 0.35, y); ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y); ctx.lineTo(x, y + radius); ctx.lineTo(x - radius, y);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x - radius * 0.34, y - radius * 0.34); ctx.lineTo(x + radius * 0.34, y + radius * 0.34);
-        ctx.moveTo(x + radius * 0.34, y - radius * 0.34); ctx.lineTo(x - radius * 0.34, y + radius * 0.34); ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
-      const badgeWidth = Math.min(150, Math.max(92, laneWidth - 14));
-      const badgeHeight = 30;
-      const badgeY = y + radius + 5;
-      ctx.fillStyle = 'rgba(5, 11, 23, .96)';
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      roundedRect(ctx, x - badgeWidth / 2, badgeY, badgeWidth, badgeHeight, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#050b17';
-      ctx.lineWidth = 4;
-      ctx.font = `900 ${Math.max(10, Math.min(17, badgeWidth / 7.5))}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = effect.grade === 'perfect' ? 'PERFECT' : effect.grade === 'hit' ? 'GOOD' : 'MISS';
-      ctx.strokeText(label, x, badgeY + badgeHeight / 2);
-      ctx.fillText(label, x, badgeY + badgeHeight / 2);
-      if (effect.comboTier) {
-        ctx.fillStyle = '#ffd879';
-        ctx.font = `900 ${Math.max(10, 12 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
-        ctx.fillText(`×${effect.comboTier}`, x, y - radius - 7);
-      }
-      ctx.restore();
+      });
+      canvasResizeObserver.observe(canvas);
     }
+    armDprChangeListener();
   }
 
-  function drawArena(elapsed, state) {
-    const size = makeCanvasReady();
-    if (!size) return;
-    const { width, height } = size;
-    const ctx = context;
-    const pad = Math.max(22, width * 0.055);
-    const laneWidth = (width - pad * 2) / 3;
-    const top = 24;
-    const judgeY = height * 0.77;
-    const bottom = height - 8;
-    const fxElapsed = cosmeticElapsed(elapsed);
+  function drawArenaBackground(width, height, pad, laneWidth, top, bottom, ratio) {
+    if (!arenaBackgroundCanvas || !arenaBackgroundContext) return false;
+    const key = `${width}|${height}|${ratio}`;
+    if (key === arenaBackgroundKey) return true;
 
-    ctx.clearRect(0, 0, width, height);
+    arenaBackgroundKey = key;
+    const ctx = arenaBackgroundContext;
     const background = ctx.createLinearGradient(0, 0, width, height);
     background.addColorStop(0, '#0b1528');
     background.addColorStop(.55, '#09111f');
@@ -1666,10 +1685,6 @@
       ctx.strokeStyle = '#7897b8';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#e8f0ff';
-      ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], x + laneWidth / 2, height - 49);
       const keyWidth = Math.min(48, laneWidth * 0.42);
       const keyHeight = 34;
       const keyX = x + (laneWidth - keyWidth) / 2;
@@ -1689,94 +1704,413 @@
     ctx.strokeStyle = '#7897b8';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
-
-    const pulse = state && state.targets.some((target) => Math.abs(elapsed - target.time) < 150)
-      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(elapsed - target.time))) / 150)
-      : 0;
-    ctx.save();
-    ctx.shadowColor = '#ffffff';
-    ctx.shadowBlur = 12 + pulse * 20;
+    const judgeY = height * 0.77;
     ctx.strokeStyle = 'rgba(3, 8, 18, .98)';
     ctx.lineWidth = 15;
     ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(width - pad + 5, judgeY); ctx.stroke();
     ctx.strokeStyle = '#f8fdff';
-    ctx.lineWidth = 8 + pulse * 3;
+    ctx.lineWidth = 8;
     ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(width - pad + 5, judgeY); ctx.stroke();
-    ctx.restore();
     ctx.textAlign = 'left';
     ctx.font = '900 12px ui-sans-serif, system-ui, sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('JUDGEMENT LINE', pad, judgeY - 9);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e8f0ff';
+    ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
+    for (let lane = 0; lane < 3; lane += 1) {
+      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], pad + laneWidth * (lane + 0.5), height - 49);
+    }
+    return true;
+  }
+
+  function roundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function drawFeelEffects(ctx, pad, laneWidth, judgeY, elapsed) {
+    const duration = 420;
+    for (const effect of feelEffects) {
+      const age = Math.max(0, elapsed - effect.startedAt);
+      const progress = age / duration;
+      const alpha = (1 - progress) * 0.92;
+      const x = pad + laneWidth * ((Number.isInteger(effect.lane) ? effect.lane : 1) + 0.5);
+      const y = judgeY - 38;
+      const radius = (22 + progress * 10) * feelScale;
+      const color = effect.grade === 'perfect' ? '#4df4e1' : effect.grade === 'hit' ? '#a68aff' : '#ff7188';
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha + 0.12);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = effect.grade === 'perfect' ? 'rgba(77, 244, 225, .42)' : effect.grade === 'hit' ? 'rgba(166, 138, 255, .34)' : 'rgba(255, 113, 136, .34)';
+      ctx.lineWidth = (4 + (effect.comboTier ? 1 : 0)) * feelScale;
+      if (effect.grade === 'perfect') {
+        ctx.beginPath();
+        for (let point = 0; point < 10; point += 1) {
+          const angle = -Math.PI / 2 + point * Math.PI / 5;
+          const distance = radius * (point % 2 === 0 ? 1 : 0.48);
+          const px = x + Math.cos(angle) * distance;
+          const py = y + Math.sin(angle) * distance;
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (effect.grade === 'hit') {
+        ctx.beginPath(); ctx.arc(x, y, radius * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - radius * 0.35, y); ctx.lineTo(x + radius * 0.35, y); ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y); ctx.lineTo(x, y + radius); ctx.lineTo(x - radius, y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - radius * 0.34, y - radius * 0.34); ctx.lineTo(x + radius * 0.34, y + radius * 0.34);
+        ctx.moveTo(x + radius * 0.34, y - radius * 0.34); ctx.lineTo(x - radius * 0.34, y + radius * 0.34); ctx.stroke();
+      }
+      const badgeWidth = Math.min(150, Math.max(92, laneWidth - 14));
+      const badgeHeight = 30;
+      const badgeY = y + radius + 5;
+      ctx.fillStyle = 'rgba(5, 11, 23, .96)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      roundedRect(ctx, x - badgeWidth / 2, badgeY, badgeWidth, badgeHeight, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#050b17';
+      ctx.lineWidth = 4;
+      ctx.font = `900 ${Math.max(10, Math.min(17, badgeWidth / 7.5))}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const label = effect.grade === 'perfect' ? 'PERFECT' : effect.grade === 'hit' ? 'GOOD' : 'MISS';
+      ctx.strokeText(label, x, badgeY + badgeHeight / 2);
+      ctx.fillText(label, x, badgeY + badgeHeight / 2);
+      if (effect.comboTier) {
+        ctx.fillStyle = '#ffd879';
+        ctx.font = `900 ${Math.max(10, 12 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.fillText(`×${effect.comboTier}`, x, y - radius - 7);
+      }
+      ctx.restore();
+    }
+  }
+
+  function setCurrentArenaActor(type, id, x, y, width, height, stamp, reference, centerX, centerY, radius, pulse) {
+    let actor = arenaCurrentActors[arenaCurrentActorCount];
+    if (!actor) {
+      actor = {};
+      arenaCurrentActors[arenaCurrentActorCount] = actor;
+    }
+    actor.type = type;
+    actor.id = id;
+    actor.x = x;
+    actor.y = y;
+    actor.width = width;
+    actor.height = height;
+    actor.stamp = stamp;
+    actor.reference = reference;
+    actor.centerX = centerX;
+    actor.centerY = centerY;
+    actor.radius = radius;
+    actor.pulse = pulse;
+    arenaCurrentActorCount += 1;
+    return actor;
+  }
+
+  function retainActiveFeelEffects(fxElapsed) {
+    let writeIndex = 0;
+    for (let readIndex = 0; readIndex < feelEffects.length; readIndex += 1) {
+      const effect = feelEffects[readIndex];
+      if (fxElapsed - effect.startedAt < 420) {
+        feelEffects[writeIndex] = effect;
+        writeIndex += 1;
+      }
+    }
+    feelEffects.length = writeIndex;
+  }
+
+  function collectArenaActors(elapsed, state, width, height, pad, laneWidth, top, judgeY, fxElapsed) {
+    arenaCurrentActorCount = 0;
+    retainActiveFeelEffects(fxElapsed);
+
+    let pulseDistance = 150;
+    if (state) {
+      for (const target of state.targets) {
+        const distance = Math.abs(elapsed - target.time);
+        if (distance < pulseDistance) pulseDistance = distance;
+      }
+    }
+    const pulse = Math.max(0, 1 - pulseDistance / 150);
+    if (pulse > 0) {
+      setCurrentArenaActor('arena-pulse', 0, pad - 8, judgeY - 9, width - pad * 2 + 16, 18, pulse, null, 0, 0, 0, pulse);
+    }
 
     if (state) {
       const lead = state.leadTimeMs;
       for (const target of state.targets) {
         const cueTime = target.time - lead;
         if (elapsed < cueTime || elapsed > target.time + 180) continue;
-        const x = pad + laneWidth * (target.lane + .5);
+        const centerX = pad + laneWidth * (target.lane + .5);
         const progress = Math.max(0, Math.min(1, (elapsed - cueTime) / lead));
-        const startY = top + 36;
-        const y = startY + (judgeY - startY) * progress;
+        const centerY = top + 36 + (judgeY - (top + 36)) * progress;
         const radius = Math.max(18, Math.min(25, laneWidth * .12));
-        const isNearJudge = Math.abs(elapsed - target.time) <= 165;
         const judgementPulse = Math.max(0, 1 - Math.abs(elapsed - target.time) / 140);
         if (judgementPulse > 0) {
-          ctx.save();
-          ctx.globalAlpha = judgementPulse * .8;
-          ctx.strokeStyle = target.decoy ? '#ffd879' : '#4df4e1';
-          ctx.lineWidth = 2 + judgementPulse * 4;
-          ctx.beginPath();
-          ctx.moveTo(pad + laneWidth * target.lane + laneWidth * .12, judgeY);
-          ctx.lineTo(pad + laneWidth * (target.lane + 1) - laneWidth * .12, judgeY);
-          ctx.stroke();
-          ctx.restore();
+          const pulseX = pad + laneWidth * target.lane + laneWidth * .12;
+          setCurrentArenaActor('target-pulse', target.id, pulseX - 4, judgeY - 6, laneWidth * .76 + 8, 12, judgementPulse, target, centerX, centerY, radius, judgementPulse);
         }
+        const horizontalHalo = radius + 24;
+        setCurrentArenaActor('target', target.id, centerX - horizontalHalo, centerY - radius - 8,
+          horizontalHalo * 2, radius * 2 + 28, centerY, target, centerX, centerY, radius, judgementPulse);
+      }
+    }
+
+    for (const effect of feelEffects) {
+      const age = Math.max(0, fxElapsed - effect.startedAt);
+      const progress = age / 420;
+      const radius = (22 + progress * 10) * feelScale;
+      const centerX = pad + laneWidth * ((Number.isInteger(effect.lane) ? effect.lane : 1) + 0.5);
+      const centerY = judgeY - 38;
+      const badgeWidth = Math.min(150, Math.max(92, laneWidth - 14));
+      setCurrentArenaActor('effect', effect.id, centerX - badgeWidth / 2 - 8, centerY - radius - 28,
+        badgeWidth + 16, radius * 2 + 76, age, effect, centerX, centerY, radius, 0);
+    }
+    return pulse;
+  }
+
+  function findPreviousArenaActor(type, id) {
+    for (let index = 0; index < arenaPreviousActorCount; index += 1) {
+      const actor = arenaPreviousActors[index];
+      if (actor.type === type && actor.id === id) return actor;
+    }
+    return null;
+  }
+
+  function findCurrentArenaActor(type, id) {
+    for (let index = 0; index < arenaCurrentActorCount; index += 1) {
+      const actor = arenaCurrentActors[index];
+      if (actor.type === type && actor.id === id) return actor;
+    }
+    return null;
+  }
+
+  function addArenaDirtyRect(x, y, width, height, canvasWidth, canvasHeight) {
+    const halo = 8;
+    let left = Math.max(0, x - halo);
+    let top = Math.max(0, y - halo);
+    let right = Math.min(canvasWidth, x + width + halo);
+    let bottom = Math.min(canvasHeight, y + height + halo);
+    if (right <= left || bottom <= top) return;
+
+    for (let index = 0; index < arenaDirtyRegionCount; index += 1) {
+      const region = arenaDirtyRegions[index];
+      if (left > region.x + region.width || right < region.x || top > region.y + region.height || bottom < region.y) continue;
+      left = Math.min(left, region.x);
+      top = Math.min(top, region.y);
+      right = Math.max(right, region.x + region.width);
+      bottom = Math.max(bottom, region.y + region.height);
+      arenaDirtyRegionCount -= 1;
+      for (let move = index; move < arenaDirtyRegionCount; move += 1) arenaDirtyRegions[move] = arenaDirtyRegions[move + 1];
+      index = -1;
+    }
+
+    let region = arenaDirtyRegions[arenaDirtyRegionCount];
+    if (!region) {
+      region = {};
+      arenaDirtyRegions[arenaDirtyRegionCount] = region;
+    }
+    region.x = left;
+    region.y = top;
+    region.width = right - left;
+    region.height = bottom - top;
+    arenaDirtyRegionCount += 1;
+  }
+
+  function addActorChange(previous, current, width, height) {
+    if (previous && current
+      && previous.x === current.x && previous.y === current.y
+      && previous.width === current.width && previous.height === current.height
+      && previous.stamp === current.stamp) return;
+    if (previous && current) {
+      const left = Math.min(previous.x, current.x);
+      const top = Math.min(previous.y, current.y);
+      const right = Math.max(previous.x + previous.width, current.x + current.width);
+      const bottom = Math.max(previous.y + previous.height, current.y + current.height);
+      addArenaDirtyRect(left, top, right - left, bottom - top, width, height);
+    } else {
+      const actor = current || previous;
+      addArenaDirtyRect(actor.x, actor.y, actor.width, actor.height, width, height);
+    }
+  }
+
+  function commitArenaActors() {
+    const oldPreviousActors = arenaPreviousActors;
+    arenaPreviousActors = arenaCurrentActors;
+    arenaPreviousActorCount = arenaCurrentActorCount;
+    arenaCurrentActors = oldPreviousActors;
+    arenaCurrentActorCount = 0;
+  }
+
+  function actorIntersectsRegion(actor, region) {
+    return actor.x <= region.x + region.width && actor.x + actor.width >= region.x
+      && actor.y <= region.y + region.height && actor.y + actor.height >= region.y;
+  }
+
+  function drawArenaTarget(ctx, actor, pad, laneWidth, judgeY) {
+    const target = actor.reference;
+    const radius = actor.radius;
+    ctx.save();
+    ctx.translate(actor.centerX, actor.centerY);
+    if (target.decoy) {
+      ctx.save();
+      ctx.rotate(Math.PI / 4);
+      ctx.setLineDash([5, 3]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff0c1';
+      ctx.fillStyle = 'rgba(73, 54, 25, .88)';
+      roundedRect(ctx, -radius * .72, -radius * .72, radius * 1.44, radius * 1.44, 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff7df';
+      ctx.font = `900 ${Math.max(16, radius * .9)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('×', 0, -2);
+      ctx.font = `800 ${Math.max(7, radius * .36)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillText('DECOY', 0, radius + 10);
+      ctx.strokeStyle = '#fff0c1';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-radius * .5, radius + 14); ctx.lineTo(radius * .5, radius + 14); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0b2830';
+      ctx.strokeStyle = '#e9fffd';
+      ctx.lineWidth = 2.5;
+      roundedRect(ctx, -radius, -radius, radius * 2, radius * 2, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f4ffff';
+      ctx.font = `800 ${Math.max(20, radius * 1.25)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(KEY_GLYPHS[target.lane], 0, -2);
+      ctx.font = `800 ${Math.max(7, radius * .34)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillStyle = '#b3fff6';
+      ctx.fillText('PRESS', 0, radius + 10);
+    }
+    ctx.restore();
+  }
+
+  function drawArenaDynamic(ctx, pad, laneWidth, judgeY, elapsed, fxElapsed, pulse, region) {
+    if (pulse > 0) {
+      const currentPulseActor = findCurrentArenaActor('arena-pulse', 0);
+      if (!region || (currentPulseActor && actorIntersectsRegion(currentPulseActor, region))) {
+        ctx.strokeStyle = '#f8fdff';
+        ctx.lineWidth = 8 + pulse * 3;
+        ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(pad + laneWidth * 3 + 5, judgeY); ctx.stroke();
+      }
+    }
+    for (let index = 0; index < arenaCurrentActorCount; index += 1) {
+      const actor = arenaCurrentActors[index];
+      if (region && !actorIntersectsRegion(actor, region)) continue;
+      if (actor.type === 'target-pulse') {
+        const target = actor.reference;
         ctx.save();
-        ctx.translate(x, y);
-        if (target.decoy) {
-          ctx.save();
-          ctx.rotate(Math.PI / 4);
-          ctx.setLineDash([5, 3]);
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#fff0c1';
-          ctx.fillStyle = 'rgba(73, 54, 25, .88)';
-          ctx.shadowColor = 'rgba(255, 216, 121, .38)';
-          ctx.shadowBlur = 11;
-          roundedRect(ctx, -radius * .72, -radius * .72, radius * 1.44, radius * 1.44, 2);
-          ctx.fill(); ctx.stroke();
-          ctx.restore();
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#fff7df';
-          ctx.font = `900 ${Math.max(16, radius * .9)}px ui-sans-serif, system-ui, sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('×', 0, -2);
-          ctx.font = `800 ${Math.max(7, radius * .36)}px ui-sans-serif, system-ui, sans-serif`;
-          ctx.fillText('DECOY', 0, radius + 10);
-          ctx.strokeStyle = '#fff0c1';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(-radius * .5, radius + 14); ctx.lineTo(radius * .5, radius + 14); ctx.stroke();
-        } else {
-          ctx.shadowColor = 'rgba(77, 244, 225, .63)';
-          ctx.shadowBlur = isNearJudge ? 19 : 12;
-          ctx.fillStyle = '#0b2830';
-          ctx.strokeStyle = '#e9fffd';
-          ctx.lineWidth = 2.5;
-          roundedRect(ctx, -radius, -radius, radius * 2, radius * 2, 8);
-          ctx.fill(); ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#f4ffff';
-          ctx.font = `800 ${Math.max(20, radius * 1.25)}px ui-sans-serif, system-ui, sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(KEY_GLYPHS[target.lane], 0, -2);
-          ctx.font = `800 ${Math.max(7, radius * .34)}px ui-sans-serif, system-ui, sans-serif`;
-          ctx.fillStyle = '#b3fff6';
-          ctx.fillText('PRESS', 0, radius + 10);
+        ctx.globalAlpha = actor.pulse * .8;
+        ctx.strokeStyle = target.decoy ? '#ffd879' : '#4df4e1';
+        ctx.lineWidth = 2 + actor.pulse * 4;
+        ctx.beginPath();
+        ctx.moveTo(pad + laneWidth * target.lane + laneWidth * .12, judgeY);
+        ctx.lineTo(pad + laneWidth * (target.lane + 1) - laneWidth * .12, judgeY);
+        ctx.stroke();
+        ctx.restore();
+      } else if (actor.type === 'target') {
+        drawArenaTarget(ctx, actor, pad, laneWidth, judgeY);
+      }
+    }
+    drawFeelEffects(ctx, pad, laneWidth, judgeY, fxElapsed);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawArena(elapsed, state) {
+    if (!visualScreenOn) return;
+    const size = makeCanvasReady();
+    if (!size) return;
+    const { width, height } = size;
+    const ctx = context;
+    const pad = Math.max(22, width * 0.055);
+    const laneWidth = (width - pad * 2) / 3;
+    const top = 24;
+    const judgeY = height * 0.77;
+    const fxElapsed = cosmeticElapsed(elapsed);
+    const backgroundReady = drawArenaBackground(width, height, pad, laneWidth, top, height - 8, size.ratio);
+    const finished = Boolean(state && state.finished);
+    const leadTime = state ? state.leadTimeMs : 0;
+    const statusChanged = !arenaHasLastStatus || arenaLastPhase !== phase
+      || arenaLastFinished !== finished || arenaLastLeadTime !== leadTime;
+    if (statusChanged) invalidateArena();
+    arenaHasLastStatus = true;
+    arenaLastPhase = phase;
+    arenaLastFinished = finished;
+    arenaLastLeadTime = leadTime;
+
+    const pulse = collectArenaActors(elapsed, state, width, height, pad, laneWidth, top, judgeY, fxElapsed);
+    let fullRedraw = arenaNeedsFullRedraw || !backgroundReady;
+    arenaDirtyRegionCount = 0;
+    if (!fullRedraw) {
+      for (let index = 0; index < arenaCurrentActorCount; index += 1) {
+        const actor = arenaCurrentActors[index];
+        addActorChange(findPreviousArenaActor(actor.type, actor.id), actor, width, height);
+      }
+      for (let index = 0; index < arenaPreviousActorCount; index += 1) {
+        const actor = arenaPreviousActors[index];
+        if (!findCurrentArenaActor(actor.type, actor.id)) addActorChange(actor, null, width, height);
+      }
+      let dirtyArea = 0;
+      for (let index = 0; index < arenaDirtyRegionCount; index += 1) {
+        const region = arenaDirtyRegions[index];
+        dirtyArea += region.width * region.height;
+      }
+      if (dirtyArea >= width * height * .42) fullRedraw = true;
+    }
+
+    if (!fullRedraw && arenaDirtyRegionCount === 0) {
+      commitArenaActors();
+      return;
+    }
+    if (fullRedraw) {
+      ctx.clearRect(0, 0, width, height);
+      if (!backgroundReady) {
+        const key = `${width}|${height}|${size.ratio}`;
+        if (key !== arenaFallbackGradientKey) {
+          arenaFallbackGradientKey = key;
+          arenaFallbackGradient = ctx.createLinearGradient(0, 0, width, height);
+          arenaFallbackGradient.addColorStop(0, '#0b1528');
+          arenaFallbackGradient.addColorStop(.55, '#09111f');
+          arenaFallbackGradient.addColorStop(1, '#101327');
         }
+        ctx.fillStyle = arenaFallbackGradient;
+        ctx.fillRect(0, 0, width, height);
+      }
+      drawArenaDynamic(ctx, pad, laneWidth, judgeY, elapsed, fxElapsed, pulse, null);
+      arenaNeedsFullRedraw = !backgroundReady;
+    } else {
+      for (let index = 0; index < arenaDirtyRegionCount; index += 1) {
+        const region = arenaDirtyRegions[index];
+        ctx.clearRect(region.x, region.y, region.width, region.height);
+      }
+      for (let index = 0; index < arenaDirtyRegionCount; index += 1) {
+        const region = arenaDirtyRegions[index];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(region.x, region.y, region.width, region.height);
+        ctx.clip();
+        drawArenaDynamic(ctx, pad, laneWidth, judgeY, elapsed, fxElapsed, pulse, region);
         ctx.restore();
       }
     }
-    drawFeelEffects(ctx, pad, laneWidth, judgeY, elapsed);
-    ctx.textBaseline = 'alphabetic';
+    commitArenaActors();
   }
 
   function cloneLeaderboard() {
@@ -1957,7 +2291,10 @@
       else stopBoothVoice(true);
     }
   });
-  window.addEventListener('resize', () => drawArena(roundElapsed, gameEngine ? gameEngine.state() : null));
+  window.addEventListener('resize', () => {
+    if (!canvasResizeObserver) refreshCanvasSize();
+    drawArena(roundElapsed, gameEngine ? gameEngine.state() : null);
+  });
 
   window.__game = {
     getState,
@@ -1974,6 +2311,7 @@
   updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
   mirrorGameState = { targets: [], score: 0, combo: 0, bestCombo: 0, leadTimeMs: 0 };
   kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
+  initializeCanvasSizing();
   drawArena(0, null);
   publishMirrorState(mirrorGameState, 0, true);
   window.setTimeout(() => {

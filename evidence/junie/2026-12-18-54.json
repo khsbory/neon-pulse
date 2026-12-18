@@ -1,0 +1,25 @@
+{
+  "attempt": "54",
+  "exitCode": 0,
+  "taskName": "Optimize Canvas Rendering with Dirty-Region Redraws",
+  "prompt": "M6-A attempt 3 of max 4. Only game.js/styles.css/index.html on main A2 candidate; no audio, mirror, ARIA or engine edits, no Git. Capture refs: evidence/feel/m6-a2-60hz.json full real Chrome 3 rounds p95 19.6/19.7/19.9 vs unchanged <=16.7; 120fps 10.1/10.2/10.2. Foreground A2 diagnostic p95 19.0 traced, 18.9 untraced; longest renderer callback FireAnimationFrame =12.57ms incl. game.js frame FunctionCall 1.994ms and ScheduleAnimation 0.902ms nested, parent begin-main-frame 13.946ms (not additive, most wall unassigned), exact CDP evidence m6-a2-longest-frame.json. At CSS 1118x446.40625 and DPR2 each canvas 2236x893 (1,996,748 pixels). A1 cached/static removal reduced layout 733->18 but p95 did not meet. A2 separate on-screen static layer/pause static repaint also misses. Try dirty dynamic regions, not another cache-background variant: compute union of previous and new dynamic target/effect bounds with conservative halo, clear only these on transparent overlay, use bounded clips/draw order so the remaining stale pixels are impossible. Static line/labels on background if geometry permits; dynamic line pulse is bounded horizontal strip, only redraw when pulse changes. Full redraw only after size/DPR, status changes, or fallback when union covers substantial area; early return when no dynamic change; never slow the loop/game/beat. Reuse arrays/objects, avoid hot save/restore where easy and avoid per-frame gradients. Score/combo HUD already DOM; if canvas combo effect text is costly, reuse DOM effect labels with transform only if all visual contracts and contrast preserved. Preserve exact screen-blackout, canvas visuals, performance marks and score/clock/target semantics. Keep DPR 2; no masking p95 or changing frame thresholds. No audible audio or display changes; run syntax + deterministic test. Report staged task diff and known risks. B/C/D worktrees are separate; don't touch them.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 56,
+      "cost": 0.0,
+      "inputTokens": 23614,
+      "outputTokens": 32644,
+      "cacheInputTokens": 916590,
+      "cacheCreateTokens": 106053
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1078901,
+      "costCredits": 0.0
+    }
+  ]
+}

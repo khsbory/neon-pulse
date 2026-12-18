@@ -1,0 +1,25 @@
+{
+  "attempt": "51",
+  "exitCode": 0,
+  "taskName": "Separate Static Scenery from Dynamic Canvas Rendering",
+  "prompt": "M6-A attempt 2, only game.js/styles.css/index.html, no Git. M6-A attempt 1 massively reduced forced layout (733→18), but Chrome native foreground 60Hz p95 worsened 18.50→20.20ms in matched quick slices. Traced p95 19.00→20.10ms; paint 1452→36 and layout 738→18; script time in untraced slice rose 225→413ms. Never change fps, rAF clock, DPR, gates, scoring/audio, accessibility, mirror schema. Try a materially different render path rather than re-tuning labels: remove full-size per-frame `drawImage` from the foreground Canvas; draw cached static scenery once to its own fixed-position sibling canvas (presentation-only/aria-hidden, no inputs, size/resize/DPR handled), redraw only transparent dynamic layer and keep original layering/colors, blackout CSS hides both layers. If relevant, also make playing-only CSS compositor containment (without changing geometry/focus) and avoid redundant whole-canvas clears when static/blackout, not animation cadence. Preserve ResizeObserver/idempotent HUD improvements. M6 visual tests must still be able to sample all dynamic line text/shape and hidden player remains black; don't change tests or thresholds. Scope only these player renderer files; no audio, mirror, engine, profile changes. Syntax plus fast deterministic tests. Supervisor will run actual foreground. The scratch diff from attempt 1 is preserved; report candidate output and exact design.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 73,
+      "cost": 0.0,
+      "inputTokens": 36048,
+      "outputTokens": 27674,
+      "cacheInputTokens": 1232914,
+      "cacheCreateTokens": 133300
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1429936,
+      "costCredits": 0.0
+    }
+  ]
+}
