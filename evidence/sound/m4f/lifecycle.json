@@ -1,0 +1,158 @@
+[
+  {
+    "query": "?voice=on&music=on",
+    "isVoice": true,
+    "isMusic": true,
+    "recordRun": true,
+    "score": 13200,
+    "trace": [
+      {
+        "kind": "voice-start",
+        "detail": "countdown.mp3",
+        "at": 1797573596923
+      },
+      {
+        "kind": "voice-end",
+        "detail": "countdown.mp3",
+        "at": 1797573598402
+      },
+      {
+        "kind": "first-tone",
+        "detail": "sine",
+        "at": 1797573599793
+      },
+      {
+        "kind": "beat-kick",
+        "detail": 72,
+        "at": 1797573599794
+      },
+      {
+        "kind": "voice-start",
+        "detail": "time.mp3",
+        "at": 1797573599947
+      },
+      {
+        "kind": "voice-end",
+        "detail": "time.mp3",
+        "at": 1797573600621
+      },
+      {
+        "kind": "voice-start",
+        "detail": "record.mp3",
+        "at": 1797573600621
+      },
+      {
+        "kind": "voice-end",
+        "detail": "record.mp3",
+        "at": 1797573601451
+      },
+      {
+        "kind": "results-focus",
+        "detail": "next-button",
+        "at": 1797573601462
+      },
+      {
+        "kind": "results-live",
+        "detail": "Score 13200. Rank 1 of 1. Avg timing offset 0 ms. Decoys ignored 13 of 13. Best combo 57. Press any key for next player.",
+        "at": 1797573601937
+      }
+    ]
+  },
+  {
+    "query": "?voice=on&music=off",
+    "isVoice": true,
+    "isMusic": false,
+    "recordRun": false,
+    "score": 0,
+    "trace": [
+      {
+        "kind": "voice-start",
+        "detail": "countdown.mp3",
+        "at": 1797573602289
+      },
+      {
+        "kind": "voice-end",
+        "detail": "countdown.mp3",
+        "at": 1797573603784
+      },
+      {
+        "kind": "first-tone",
+        "detail": "sine",
+        "at": 1797573605150
+      },
+      {
+        "kind": "voice-start",
+        "detail": "time.mp3",
+        "at": 1797573605266
+      },
+      {
+        "kind": "voice-end",
+        "detail": "time.mp3",
+        "at": 1797573605938
+      },
+      {
+        "kind": "results-focus",
+        "detail": "next-button",
+        "at": 1797573605950
+      },
+      {
+        "kind": "results-live",
+        "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+        "at": 1797573606461
+      }
+    ]
+  },
+  {
+    "query": "?voice=off&music=off",
+    "isVoice": false,
+    "isMusic": false,
+    "recordRun": false,
+    "score": 0,
+    "trace": [
+      {
+        "kind": "first-tone",
+        "detail": "sine",
+        "at": 1797573608267
+      },
+      {
+        "kind": "results-focus",
+        "detail": "next-button",
+        "at": 1797573608334
+      },
+      {
+        "kind": "results-live",
+        "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+        "at": 1797573608877
+      }
+    ]
+  },
+  {
+    "query": "",
+    "isVoice": false,
+    "isMusic": true,
+    "recordRun": false,
+    "score": 0,
+    "trace": [
+      {
+        "kind": "first-tone",
+        "detail": "sine",
+        "at": 1797573610630
+      },
+      {
+        "kind": "beat-kick",
+        "detail": 72,
+        "at": 1797573610631
+      },
+      {
+        "kind": "results-focus",
+        "detail": "next-button",
+        "at": 1797573610730
+      },
+      {
+        "kind": "results-live",
+        "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+        "at": 1797573611178
+      }
+    ]
+  }
+]

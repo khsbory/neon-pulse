@@ -60,6 +60,8 @@
   const FEEL_QUERY = new URLSearchParams(window.location.search).get('juice');
   const feelIntensity = Object.prototype.hasOwnProperty.call(FEEL_INTENSITIES, FEEL_QUERY) ? FEEL_QUERY : 'mid';
   const feelScale = FEEL_INTENSITIES[feelIntensity];
+  const voiceEnabled = new URLSearchParams(window.location.search).get('voice') === 'on';
+  const boothMusicEnabled = new URLSearchParams(window.location.search).get('music') !== 'off';
   const reducedMotionQuery = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
@@ -85,6 +87,13 @@
   let soundOn = true;
   let audioCursor = 0;
   let audioEvents = [];
+  let activeBeatSources = new Set();
+  let boothVoiceAudio = null;
+  let boothVoiceTimer = null;
+  let boothVoiceToken = 0;
+  let boothVoiceFinish = null;
+  let countdownPending = false;
+  let resultVoicePending = false;
   let feelGrade = null;
   let feelFreezeStart = null;
   let feelFreezeEnd = 0;
@@ -458,6 +467,69 @@
     resultSummary.textContent = '';
   }
 
+  function silenceBoothVoice(audio) {
+    if (!audio) return;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (error) {
+      // Unsupported local playback must never interrupt the game.
+    }
+  }
+
+  function finishBoothVoice(token) {
+    if (token !== boothVoiceToken) return;
+    const callback = boothVoiceFinish;
+    boothVoiceToken += 1;
+    if (boothVoiceTimer !== null) window.clearTimeout(boothVoiceTimer);
+    boothVoiceTimer = null;
+    silenceBoothVoice(boothVoiceAudio);
+    boothVoiceAudio = null;
+    boothVoiceFinish = null;
+    if (callback) callback();
+  }
+
+  function stopBoothVoice(complete = false) {
+    const callback = boothVoiceFinish;
+    boothVoiceToken += 1;
+    if (boothVoiceTimer !== null) window.clearTimeout(boothVoiceTimer);
+    boothVoiceTimer = null;
+    silenceBoothVoice(boothVoiceAudio);
+    boothVoiceAudio = null;
+    boothVoiceFinish = null;
+    if (complete && callback) callback();
+  }
+
+  function playBoothVoice(clip, durationSeconds, onComplete) {
+    const AudioType = window.Audio;
+    if (typeof AudioType !== 'function') {
+      onComplete();
+      return;
+    }
+    let audio;
+    try {
+      audio = new AudioType(`assets/announcer/${clip}.mp3`);
+    } catch (error) {
+      onComplete();
+      return;
+    }
+    const token = ++boothVoiceToken;
+    boothVoiceAudio = audio;
+    boothVoiceFinish = onComplete;
+    audio.preload = 'auto';
+    audio.onended = () => finishBoothVoice(token);
+    audio.onerror = () => finishBoothVoice(token);
+    boothVoiceTimer = window.setTimeout(() => finishBoothVoice(token), Math.max(2200, durationSeconds * 1000 + 2200));
+    try {
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => finishBoothVoice(token));
+    } catch (error) {
+      finishBoothVoice(token);
+    }
+  }
+
   function setAnnouncer(message) {
     cancelResultAnnouncement();
     parkResultSummary();
@@ -491,6 +563,11 @@
   }
 
   function setInstructionStatus(message, announceInstructions = false) {
+    if (countdownPending || resultVoicePending) {
+      instructionStatus.textContent = '';
+      instructionAnnouncement.textContent = '';
+      return;
+    }
     instructionStatus.textContent = message;
     instructionAnnouncement.textContent = announceInstructions ? instructionFallback(message) : '';
   }
@@ -501,7 +578,7 @@
     instructionRequestId += 1;
     instructionUtterance = null;
     instructionSpeaking = false;
-    hearInstructionsButton.disabled = false;
+    hearInstructionsButton.disabled = instructionSpeaking || countdownPending || resultVoicePending;
     startButton.disabled = false;
     setInstructionStatus(message, true);
   }
@@ -512,7 +589,7 @@
     instructionRequestId += 1;
     instructionUtterance = null;
     instructionSpeaking = false;
-    hearInstructionsButton.disabled = false;
+    hearInstructionsButton.disabled = instructionSpeaking || countdownPending || resultVoicePending;
     startButton.disabled = false;
     setInstructionStatus(message, failed);
   }
@@ -543,7 +620,7 @@
   }
 
   function speakStartInstruction() {
-    if (phase !== 'ready' || instructionSpeaking) return;
+    if (phase !== 'ready' || instructionSpeaking || countdownPending || resultVoicePending) return;
     instructionSpeaking = true;
     const requestId = instructionRequestId + 1;
     instructionRequestId = requestId;
@@ -769,6 +846,86 @@
     }
   }
 
+  function playBoothBeat(target, atTime, judgement) {
+    if (!boothMusicEnabled || !soundOn || !audioContext || audioContext.state !== 'running') return null;
+    try {
+      const master = ensureAudioMaster();
+      if (!master || !Number.isFinite(atTime)) return null;
+      const context = audioContext;
+      const now = Number.isFinite(context.currentTime) ? context.currentTime : 0;
+      const start = Math.max(now + 0.005, atTime);
+      const duration = judgement === true ? 0.12 : judgement === 'tick' ? 0.03 : target.decoy ? 0.09 : 0.05;
+      const duck = context.createGain();
+      duck.gain.setValueAtTime(1, now);
+      if (start - 0.008 > now) duck.gain.setValueAtTime(1, start - 0.008);
+      duck.gain.linearRampToValueAtTime(0.25, start);
+      duck.gain.setValueAtTime(0.25, start + duration);
+      duck.gain.linearRampToValueAtTime(1, start + duration + 0.035);
+      duck.connect(master);
+      const kick = context.createOscillator();
+      const kickGain = context.createGain();
+      kick.type = 'sine';
+      kick.frequency.setValueAtTime(72, start);
+      kickGain.gain.setValueAtTime(0.0001, start);
+      kickGain.gain.exponentialRampToValueAtTime(0.024, start + 0.004);
+      kickGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.105);
+      kick.connect(kickGain);
+      kickGain.connect(duck);
+      activeBeatSources.add(kick);
+      kick.onended = () => activeBeatSources.delete(kick);
+      kick.start(start);
+      kick.stop(start + 0.11);
+
+      const seedText = `${target.id == null ? '' : target.id}:${target.lane}:${judgement}`;
+      let noiseSeed = 2166136261;
+      for (let index = 0; index < seedText.length; index += 1) {
+        noiseSeed = Math.imul(noiseSeed ^ seedText.charCodeAt(index), 16777619);
+      }
+      noiseSeed >>>= 0;
+      const bufferLength = Math.max(1, Math.floor((context.sampleRate || 44100) * 0.032));
+      const noiseBuffer = context.createBuffer(1, bufferLength, context.sampleRate || 44100);
+      const samples = noiseBuffer.getChannelData(0);
+      for (let index = 0; index < samples.length; index += 1) {
+        noiseSeed = (Math.imul(noiseSeed, 1664525) + 1013904223) >>> 0;
+        samples[index] = (noiseSeed / 2147483648) - 1;
+      }
+      const hat = context.createBufferSource();
+      const highpass = context.createBiquadFilter();
+      const hatGain = context.createGain();
+      hat.buffer = noiseBuffer;
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(3400, start);
+      highpass.Q.setValueAtTime(0.707, start);
+      hatGain.gain.setValueAtTime(0.0001, start);
+      hatGain.gain.exponentialRampToValueAtTime(0.008, start + 0.002);
+      hatGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.028);
+      hat.connect(highpass);
+      highpass.connect(hatGain);
+      hatGain.connect(duck);
+      activeBeatSources.add(hat);
+      hat.onended = () => activeBeatSources.delete(hat);
+      hat.start(start);
+      hat.stop(start + 0.032);
+      return { kick, kickGain, hat, highpass, hatGain, duck };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function stopBoothBeat() {
+    if (!audioContext || !activeBeatSources.size) return;
+    const stopAt = (Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005;
+    activeBeatSources.forEach((source) => {
+      source.onended = null;
+      try {
+        source.stop(stopAt);
+      } catch (error) {
+        // A beat source may have already ended.
+      }
+    });
+    activeBeatSources.clear();
+  }
+
   function playResultSound(grade, lane, comboTier, id, tInput) {
     if (!soundOn || !audioContext || audioContext.state !== 'running') return false;
     try {
@@ -819,6 +976,7 @@
       if (audioContext && soundOn) {
         const scheduledAt = audioContext.currentTime + Math.max(0, event.time - elapsed) / 1000;
         playCue(event.target, scheduledAt, event.judgement);
+        if (boothMusicEnabled) playBoothBeat(event.target, scheduledAt, event.judgement);
       }
       audioCursor += 1;
     }
@@ -853,6 +1011,13 @@
 
   function resetToReady(announce) {
     clearResultSummary();
+    stopBoothVoice();
+    stopBoothBeat();
+    countdownPending = false;
+    resultVoicePending = false;
+    hearInstructionsButton.disabled = instructionSpeaking || countdownPending || resultVoicePending;
+    startButton.disabled = false;
+    nextButton.disabled = false;
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
@@ -876,13 +1041,37 @@
   }
 
   function startRound() {
-    if (phase === 'playing' || instructionSpeaking) return;
+    if (phase === 'playing' || instructionSpeaking || countdownPending || resultVoicePending) return;
     clearResultSummary();
+    initAudioFromGesture();
+    if (voiceEnabled && soundOn && !hookClockMode) {
+      countdownPending = true;
+      startButton.disabled = true;
+      nextButton.disabled = true;
+      hearInstructionsButton.disabled = true;
+      instructionAnnouncement.textContent = '';
+      setAnnouncer('');
+      playBoothVoice('countdown', 1.42, () => {
+        if (!countdownPending) return;
+        countdownPending = false;
+        startButton.disabled = false;
+        nextButton.disabled = false;
+        hearInstructionsButton.disabled = instructionSpeaking || countdownPending || resultVoicePending;
+        if (phase !== 'playing' && !instructionSpeaking) startRoundImmediately();
+      });
+      return;
+    }
+    startRoundImmediately();
+  }
+
+  function startRoundImmediately() {
+    if (phase === 'playing' || instructionSpeaking) return;
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
     }
-    initAudioFromGesture();
+    startButton.disabled = false;
+    nextButton.disabled = false;
     if (storageAvailable) storedRuns = readStoredRuns();
     previousBestRun = sortRuns(storedRuns.filter((run) => run.score > 0))[0] || null;
     if (previousBestRun) {
@@ -939,6 +1128,9 @@
   function enterResults(state) {
     if (phase !== 'playing') return;
     phase = 'results';
+    stopBoothBeat();
+    resultVoicePending = true;
+    instructionAnnouncement.textContent = '';
     roundElapsed = Math.max(DURATION_MS, roundElapsed);
     resultResetWarningAnnounced = false;
     const runId = addRunToLeaderboard(state);
@@ -961,8 +1153,34 @@
     const deltaSentence = delta === null ? '' : ` ${describeScoreDelta(delta)}`;
     resultSummary.textContent = `Score ${state.score}. ${rankSentence} Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
     setAnnouncer('');
-    showPanel('results');
     publishMirrorState(state, DURATION_MS, true);
+    if (voiceEnabled && soundOn && !hookClockMode) {
+      const clips = [{ name: 'time', duration: 0.62 }];
+      const previousBest = previousBestRun ? previousBestRun.score : 0;
+      if (state.score > 0 && state.score > previousBest) clips.push({ name: 'record', duration: 0.76 });
+      let nextClip = 0;
+      const playNextClip = () => {
+        if (!resultVoicePending || phase !== 'results') return;
+        if (!soundOn || nextClip >= clips.length) {
+          presentResults();
+          return;
+        }
+        const clip = clips[nextClip];
+        nextClip += 1;
+        playBoothVoice(clip.name, clip.duration, playNextClip);
+      };
+      playNextClip();
+    } else {
+      presentResults();
+    }
+  }
+
+  function presentResults() {
+    if (phase !== 'results' || !resultVoicePending) return;
+    resultVoicePending = false;
+    setAnnouncer('');
+    showPanel('results');
+    if (!hookClockMode) realStartTime = performance.now() - DURATION_MS;
     scheduleResultSummary();
   }
 
@@ -988,7 +1206,7 @@
   }
 
   function updateIdle(elapsed) {
-    if (phase !== 'results') return;
+    if (phase !== 'results' || resultVoicePending) return;
     const remaining = Math.max(0, RESULT_IDLE_MS - Math.max(0, elapsed - DURATION_MS));
     const seconds = Math.ceil(remaining / 1000);
     restartCountdown.textContent = `Next player in ${seconds} second${seconds === 1 ? '' : 's'}`;
@@ -1539,6 +1757,10 @@
     soundButton.setAttribute('aria-label', `Sound ${soundOn ? 'on' : 'off'}`);
     document.getElementById('sound-state').textContent = soundOn ? 'ON' : 'OFF';
     if (soundOn && phase !== 'playing') initAudioFromGesture();
+    else if (!soundOn) {
+      stopBoothBeat();
+      stopBoothVoice(true);
+    }
   });
   window.addEventListener('resize', () => drawArena(roundElapsed, gameEngine ? gameEngine.state() : null));
 
@@ -1560,7 +1782,7 @@
   drawArena(0, null);
   publishMirrorState(mirrorGameState, 0, true);
   window.setTimeout(() => {
-    if (phase === 'ready' && !instructionSpeaking && !instructionStatus.textContent.trim() && !announcer.textContent.trim()) {
+    if (phase === 'ready' && !countdownPending && !instructionSpeaking && !instructionStatus.textContent.trim() && !announcer.textContent.trim()) {
       setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
     }
   }, 500);

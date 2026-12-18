@@ -1,0 +1,56 @@
+[
+  {
+    "file": "01-true-three-lanes.wav",
+    "peakDbFS": -9.03482751136601,
+    "clips": 0,
+    "sha256": "5a0b90c8bb929f570ccbdeb63f873a31302228480a0d8e90962d47697a714c6f"
+  },
+  {
+    "file": "02-decoy-three-lanes.wav",
+    "peakDbFS": -9.476408529691604,
+    "clips": 0,
+    "sha256": "47e68ee13612c4a611d121c630eb26d9281019ffd4c4b8f549b9dff6afacbdd7"
+  },
+  {
+    "file": "03-center-true-decoy-alternation.wav",
+    "peakDbFS": -17.400553312212523,
+    "clips": 0,
+    "sha256": "b5f82373b2c0ec2c7f4277f4c3545a0f00244b8fa437048f58de1f445f6c07ba"
+  },
+  {
+    "file": "04-overlapping-results.wav",
+    "peakDbFS": -4.9890712892927755,
+    "clips": 0,
+    "sha256": "209de82c56024fa85902f3800988b2b9dee716620ac522ffb52ce8e4394a2ea2"
+  },
+  {
+    "file": "05-nonoverlapping-results.wav",
+    "peakDbFS": -9.043833100185246,
+    "clips": 0,
+    "sha256": "57d956cd864608c201d8424163618b839df15e4a936d0ee2ea6fb4739bda0227"
+  },
+  {
+    "file": "06-combo-tier-progression.wav",
+    "peakDbFS": -10.678062598289635,
+    "clips": 0,
+    "sha256": "e20901aa8ccb6ab59954ee4123a7b043ed592651482a7d22f6774417b58b2839"
+  },
+  {
+    "file": "07-deterministic-engine-round.wav",
+    "peakDbFS": -8.785659912295706,
+    "clips": 0,
+    "sha256": "256f28d1aa91d33e1671dfd6f58076228a093f369ec801222914aa09ae8508ec"
+  },
+  {
+    "file": "08-countdown-first-10s.wav",
+    "peakDbFS": -8.897898382493723,
+    "clips": 0,
+    "sha256": "fc90321dcf129c9aa7bfd9c7f040819ad1a644b7a731bf770f4926922c11cb19"
+  },
+  {
+    "file": "09-last-10s-results-record.wav",
+    "peakDbFS": -8.897898382493723,
+    "clips": 0,
+    "sha256": "ee059f4939e04a599da27e5a31bf9a2f7a0417b561ec7fa969f06eeb3930f43e"
+  }
+]

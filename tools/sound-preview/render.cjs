@@ -88,6 +88,7 @@ function injectBridge(source) {
       audioContext = null;
       soundOn = true;
       try {
+        const beatTelemetry = [];
         initAudioFromGesture();
         if (audioContext !== facade) throw new Error('Production audio initialization did not use the offline facade');
         const events = spec.events.filter(event => supportsTick || event.judgement !== 'tick').sort((a, b) => a.time - b.time);
@@ -101,6 +102,34 @@ function injectBridge(source) {
           roundElapsed = event.time * 1000;
           if (event.type === 'cue') {
             playCue(event.target, event.time, event.judgement);
+            if (spec.beat) {
+              if (!spec.duckTelemetry) playBoothBeat(event.target, event.time, event.judgement);
+              else {
+                const proto = AudioParam.prototype;
+                const actions = [];
+                const originals = {};
+                for (const method of ['setValueAtTime','linearRampToValueAtTime']) {
+                  originals[method] = proto[method];
+                  proto[method] = function(value, time) { actions.push({param:this, method, value, time}); return originals[method].call(this,value,time); };
+                }
+                try {
+                  const made = playBoothBeat(event.target, event.time, event.judgement);
+                  if (!made || !made.duck) throw new Error('Missing scheduled ducking control');
+                  const duckParam = made.duck.gain;
+                  beatTelemetry.push({judgement:event.judgement, lane:event.target.lane, commands:actions.filter(x=>x.param===duckParam).map(({method,value,time})=>({method,value,time}))});
+                } finally {
+                  for (const [method,fn] of Object.entries(originals)) proto[method]=fn;
+                }
+              }
+            }
+          } else if (event.type === 'voice') {
+            if (!['countdown', 'time', 'record'].includes(event.clip)) throw new Error('Unexpected voice clip');
+            const response = await fetch('/assets/announcer/' + event.clip + '.mp3');
+            if (!response.ok) throw new Error('Missing voice clip: ' + event.clip);
+            const voice = context.createBufferSource();
+            voice.buffer = await context.decodeAudioData(await response.arrayBuffer());
+            voice.connect(context.destination);
+            voice.start(event.time);
           } else {
             playResultSound(event.grade, event.lane, event.comboTier, event.id, null);
           }
@@ -138,9 +167,9 @@ function injectBridge(source) {
           for (let offset = 0; offset < floats.length; offset += 16384) {
             floatBinary += String.fromCharCode(...floats.subarray(offset, Math.min(offset + 16384, floats.length)));
           }
-          return { pcm: btoa(binary), float32: btoa(floatBinary), prerenderPeak, atOrAboveFullScale, postPeak };
+          return { pcm: btoa(binary), float32: btoa(floatBinary), prerenderPeak, atOrAboveFullScale, postPeak, beatTelemetry };
         }
-        return { pcm: btoa(binary), prerenderPeak, atOrAboveFullScale, postPeak };
+        return { pcm: btoa(binary), prerenderPeak, atOrAboveFullScale, postPeak, beatTelemetry };
       } finally {
         audioContext = null;
         if (oldAudioContext) Object.defineProperty(window, 'AudioContext', oldAudioContext);
@@ -198,6 +227,9 @@ async function createServer(source) {
       '/engine.js': ['engine.js', 'text/javascript; charset=utf-8'],
       '/game.js': [null, 'text/javascript; charset=utf-8'],
       '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
+      '/assets/announcer/countdown.mp3': ['assets/announcer/countdown.mp3', 'audio/mpeg'],
+      '/assets/announcer/time.mp3': ['assets/announcer/time.mp3', 'audio/mpeg'],
+      '/assets/announcer/record.mp3': ['assets/announcer/record.mp3', 'audio/mpeg'],
     };
     const entry = files[pathname];
     if (!entry || request.method !== 'GET') {
@@ -239,11 +271,11 @@ async function renderSource(browser, source, label, outDir, fixtures, withNoise)
       return requested.origin === new URL(local.url).origin ? route.continue() : route.abort();
     });
     const page = await context.newPage();
-    await page.goto(local.url, { waitUntil: 'load' });
+    await page.goto(fixtures.some(fixture => fixture.beat) ? new URL('?music=on', local.url).href : local.url, { waitUntil: 'load' });
     assert.equal(await page.title(), 'Neon Pulse — Reaction Arena');
     const waveRecords = [];
     for (const [fixtureIndex, fixture] of fixtures.entries()) {
-      const end = Math.max(0.25, ...fixture.events.map(event => event.time + (event.type === 'cue' ? (event.judgement ? 0.20 : 0.14) : 0.12)));
+      const end = Math.max(fixture.duration || 0.25, ...fixture.events.map(event => event.time + (event.type === 'voice' ? 1.5 : event.type === 'cue' ? (event.judgement ? 0.20 : 0.14) : 0.12)));
       const frames = Math.ceil(end * RATE);
       const rendered = await renderSpec(page, fixture, RATE, frames);
       const pcm = Buffer.from(rendered.pcm, 'base64');
@@ -350,4 +382,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { BASELINE_REF, RATE, makeFixtures, injectBridge, makeWav, floatsFromBase64, parseArgs, main };
+module.exports = { BASELINE_REF, RATE, makeFixtures, injectBridge, makeWav, floatsFromBase64, parseArgs, main, createServer, renderSpec, renderSource };

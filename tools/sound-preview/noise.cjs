@@ -82,20 +82,25 @@ function asPlanarFloat32(channels) {
   return channels.map(channel => Float32Array.from(channel));
 }
 
-function runNoise(rendered, sourceSha256, chromeVersion) {
+function runNoise(rendered, sourceSha256, chromeVersion, cleanReference = rendered) {
   if (rendered.length !== labels.length * 2) throw new Error('Expected six labels, each with preview and judgement renders');
+  if (cleanReference.length !== rendered.length) throw new Error('Reference and rendered cue counts differ');
   const results = snrs.map(snrDb => ({ snrDb, joint: matrix(6), lane: matrix(3), decoy: matrix(2), maxSnrErrorDb: 0 }));
   const scenes = Array.from({ length: reps }, (_, replicate) => crowd(0x4d330000 + replicate));
-  const cleanHashes = [];
-  const classify = createTemplateClassifier(rendered);
+  const cleanHashes = [], cleanMismatches = [];
+  const classify = createTemplateClassifier(cleanReference);
   rendered.forEach((channels, index) => {
     const clip = asPlanarFloat32(channels);
     const id = Math.floor(index / 2);
     const judgement = Boolean(index % 2);
     const start = Math.round(0.012 * rate);
     const end = start + Math.round((judgement ? 0.16 : 0.10) * rate);
-    const signalEnergy = energy(clip, start, end);
-    if (!(signalEnergy > 0) || classify(clip) !== id) throw new Error(`Clean cue classification failed for ${labels[id]} ${judgement ? 'judgement' : 'preview'}`);
+    const signalEnergy = energy(cleanReference[index], start, end);
+    if (!(signalEnergy > 0)) throw new Error(`Silent reference: ${labels[id]} ${judgement ? 'judgement' : 'preview'}`);
+    if (classify(clip) !== id) {
+      if (cleanReference === rendered) throw new Error(`Clean cue classification failed for ${labels[id]} ${judgement ? 'judgement' : 'preview'}`);
+      cleanMismatches.push({ label: labels[id], stage: judgement ? 'judgement' : 'preview' });
+    }
     cleanHashes.push(hash(Buffer.concat(clip.map(channel => Buffer.from(channel.buffer, channel.byteOffset, channel.byteLength)))));
     for (let replicate = 0; replicate < reps; replicate += 1) {
       const noise = scenes[replicate];
@@ -129,6 +134,7 @@ function runNoise(rendered, sourceSha256, chromeVersion) {
     cueTypes: ['preview', 'judgement'],
     sceneSeeds: { first: '0x4d330000', count: reps },
     cleanHashes,
+    ...(cleanReference === rendered ? {} : { cleanMismatches }),
     method: 'Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement.',
     limitations: 'Synthetic digital SNR only; not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection, or device playback.',
     results,
