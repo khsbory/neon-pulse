@@ -1,0 +1,25 @@
+{
+  "attempt": "07",
+  "exitCode": 0,
+  "taskName": "Fix Accessibility Hotkey and Live-Region State Announcements",
+  "prompt": "M3-03 fix real accessibility regression, no other work. Read tools/feel/m3-access.cjs and see red H hotkey when Start or Next button focused. Permit unmodified nonrepeat H when ordinary focus including buttons, but NEVER intercept editable inputs/textarea/contenteditable/select (including optional initials) or text-entry roles; preserve standard activation and lane behavior. Make ready and results live-region messages always include current on/off screen state, including initial ready, while maintaining phase/score/combos and H toggling text; do not announce unrelated hits. Keep H effects/panel and all timing/scoring code unchanged. Only game.js/index.html if necessary. No network, git or settings changes. Run node syntax and engine tests. Stay concise, make changes promptly. Supervisor independently runs browser tests.",
+  "result": "Fixed the H hotkey focus regression and ensured ready/results announcements report the current screen state.\n\n### Changes\n- H now works on ordinary focus, including buttons, while text-entry inputs, editable regions, and text-entry roles remain untouched.\n- Initial/return-ready and results announcements include screen on/off status; H retains its concise toggle announcement.\n\n### Verification\n- `node --check game.js`, `node --check engine.js`, and `node --test tests/engine.test.cjs` passed.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 23,
+      "cost": 0.0,
+      "inputTokens": 9414,
+      "outputTokens": 6470,
+      "cacheInputTokens": 127074,
+      "cacheCreateTokens": 35120
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 178078,
+      "costCredits": 0.0
+    }
+  ]
+}

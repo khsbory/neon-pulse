@@ -242,6 +242,10 @@
     announcer.textContent = message;
   }
 
+  function screenStatus() {
+    return `Screen ${visualScreenOn ? 'on' : 'off'}`;
+  }
+
   function finishInstructionSpeech(utterance, message) {
     if (instructionUtterance !== utterance) return;
     instructionUtterance = null;
@@ -460,7 +464,7 @@
     updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
     showPanel('ready');
     drawArena(0, null);
-    if (announce) setAnnouncer('Ready. Press start or any key to begin.');
+    if (announce) setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
   }
 
   function startRound() {
@@ -523,7 +527,7 @@
     updateLeaderboardView();
     updateHud(state, DURATION_MS);
     showPanel('results');
-    setAnnouncer(`Results. Score ${state.score.toLocaleString()}. Best combo ${state.bestCombo}. Next player can start with any key or click.`);
+    setAnnouncer(`Results. Score ${state.score.toLocaleString()}. Best combo ${state.bestCombo}. ${screenStatus()}. Next player can start with any key or click.`);
   }
 
   function updateAt(time) {
@@ -604,10 +608,18 @@
     return target instanceof Element && Boolean(target.closest('button, a[href], input, select, textarea, label, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"]'));
   }
 
+  function isTextEntryTarget(target) {
+    if (!(target instanceof Element)) return false;
+    const input = target.closest('input');
+    if (input) return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(input.type);
+    return Boolean(target.closest('textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'));
+  }
+
   function onKeyDown(event) {
     const lane = LANE_KEYS[event.key];
-    if (isInteractiveTarget(event.target)) return;
+    if (isTextEntryTarget(event.target)) return;
     if (event.repeat) {
+      if (isInteractiveTarget(event.target)) return;
       if (phase === 'playing' && (event.key === ' ' || event.key === 'Enter')) event.preventDefault();
       return;
     }
@@ -616,9 +628,11 @@
       event.preventDefault();
       visualScreenOn = !visualScreenOn;
       document.body.classList.toggle('screen-blackout', !visualScreenOn);
-      setAnnouncer(`Screen ${visualScreenOn ? 'on' : 'off'}.`);
+      setAnnouncer(`${screenStatus()}.`);
       return;
     }
+
+    if (isInteractiveTarget(event.target)) return;
 
     if (phase === 'ready' || phase === 'results') {
       if (isOrdinaryKey(event)) {
