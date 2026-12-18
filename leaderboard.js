@@ -5,9 +5,24 @@
   const LEGACY_KEY = 'neon-pulse-leaderboard-v1';
   const PLAYER_NUMBER_KEY = 'neon-pulse-next-player-v1';
   const CHANNEL_NAME = 'neon-pulse-booth-v1';
+  const operatorMode = new URLSearchParams(window.location.search).get('operator') === '1';
   const rowsElement = document.getElementById('leaderboard-rows');
   const countElement = document.getElementById('run-count');
   const statusElement = document.getElementById('board-status');
+  const headRow = document.getElementById('leaderboard-head-row');
+  if (operatorMode) {
+    const header = document.createElement('th');
+    header.scope = 'col';
+    header.textContent = 'Optional initials';
+    headRow.append(header);
+    document.querySelector('.board-copy').textContent = 'Operator view · initials and reset are enabled for shared local records.';
+    const shortcut = document.createElement('p');
+    shortcut.className = 'operator-shortcut';
+    const description = document.createElement('strong');
+    description.textContent = 'Operator reset: ';
+    shortcut.append(description, 'hold Shift and press Delete simultaneously.');
+    document.querySelector('.board-copy').after(shortcut);
+  }
   let memoryRuns = [];
   let storageAvailable = canUseStorage();
   let channel = null;
@@ -95,7 +110,7 @@
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.className = 'empty-row';
-    cell.colSpan = 5;
+    cell.colSpan = operatorMode ? 5 : 4;
     cell.textContent = 'No runs yet. Start the first run to add a score.';
     row.append(cell);
     rowsElement.append(row);
@@ -115,24 +130,27 @@
       scoreCell.textContent = run.score.toLocaleString();
       const comboCell = document.createElement('td');
       comboCell.textContent = String(run.bestCombo);
-      const initialsCell = document.createElement('td');
-      const form = document.createElement('form');
-      form.className = 'initials-form';
-      form.dataset.runId = run.runId;
-      const input = document.createElement('input');
-      input.name = 'initials';
-      input.type = 'text';
-      input.maxLength = 3;
-      input.pattern = '[A-Za-z]{3}';
-      input.autocomplete = 'off';
-      input.value = run.initials;
-      input.setAttribute('aria-label', `Optional initials for player ${run.playerNumber}`);
-      const save = document.createElement('button');
-      save.type = 'submit';
-      save.textContent = 'Save';
-      form.append(input, save);
-      initialsCell.append(form);
-      row.append(rankCell, playerCell, scoreCell, comboCell, initialsCell);
+      row.append(rankCell, playerCell, scoreCell, comboCell);
+      if (operatorMode) {
+        const initialsCell = document.createElement('td');
+        const form = document.createElement('form');
+        form.className = 'initials-form';
+        form.dataset.runId = run.runId;
+        const input = document.createElement('input');
+        input.name = 'initials';
+        input.type = 'text';
+        input.maxLength = 3;
+        input.pattern = '[A-Za-z]{3}';
+        input.autocomplete = 'off';
+        input.value = run.initials;
+        input.setAttribute('aria-label', `Optional initials for player ${run.playerNumber}`);
+        const save = document.createElement('button');
+        save.type = 'submit';
+        save.textContent = 'Save';
+        form.append(input, save);
+        initialsCell.append(form);
+        row.append(initialsCell);
+      }
       rowsElement.append(row);
     });
     if (runs.length === 0) appendEmptyRow();
@@ -149,6 +167,7 @@
   }
 
   function saveInitials(event) {
+    if (!operatorMode) return;
     const form = event.target.closest('.initials-form');
     if (!form) return;
     event.preventDefault();
@@ -205,6 +224,7 @@
   }
 
   document.addEventListener('keydown', (event) => {
+    if (!operatorMode) return;
     if ((event.code === 'ShiftLeft' || event.code === 'ShiftRight') && event.key === 'Shift' && event.isTrusted && !event.repeat) {
       heldShifts.add(event.code);
       return;

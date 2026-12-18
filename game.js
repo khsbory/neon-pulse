@@ -434,6 +434,8 @@
 
   function showPanel(mode) {
     panel.hidden = mode === 'playing';
+    panel.classList.toggle('is-ready', mode === 'ready');
+    panel.classList.toggle('is-results', mode === 'results');
     readyContent.hidden = mode !== 'ready';
     resultsContent.hidden = mode !== 'results';
     if (mode === 'ready') {
@@ -684,15 +686,15 @@
       const alpha = (1 - progress) * 0.92;
       const x = pad + laneWidth * ((Number.isInteger(effect.lane) ? effect.lane : 1) + 0.5);
       const y = judgeY - 38;
-      const radius = (14 + progress * 7) * feelScale;
+      const radius = (22 + progress * 10) * feelScale;
       const color = effect.grade === 'perfect' ? '#4df4e1' : effect.grade === 'hit' ? '#a68aff' : '#ff7188';
       ctx.save();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = Math.min(1, alpha + 0.12);
       ctx.shadowColor = color;
-      ctx.shadowBlur = (10 + (effect.comboTier || 0) * 0.7) * feelScale;
+      ctx.shadowBlur = (18 + (effect.comboTier || 0) * 0.7) * feelScale;
       ctx.strokeStyle = color;
-      ctx.fillStyle = effect.grade === 'perfect' ? 'rgba(77, 244, 225, .18)' : 'rgba(12, 20, 37, .88)';
-      ctx.lineWidth = (2 + (effect.comboTier ? 1 : 0)) * feelScale;
+      ctx.fillStyle = effect.grade === 'perfect' ? 'rgba(77, 244, 225, .42)' : effect.grade === 'hit' ? 'rgba(166, 138, 255, .34)' : 'rgba(255, 113, 136, .34)';
+      ctx.lineWidth = (4 + (effect.comboTier ? 1 : 0)) * feelScale;
       if (effect.grade === 'perfect') {
         ctx.beginPath();
         for (let point = 0; point < 10; point += 1) {
@@ -716,14 +718,26 @@
         ctx.moveTo(x + radius * 0.34, y - radius * 0.34); ctx.lineTo(x - radius * 0.34, y + radius * 0.34); ctx.stroke();
       }
       ctx.shadowBlur = 0;
-      ctx.fillStyle = '#f3f6ff';
-      ctx.font = `800 ${Math.max(8, 9 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
+      const badgeWidth = Math.min(150, Math.max(92, laneWidth - 14));
+      const badgeHeight = 30;
+      const badgeY = y + radius + 5;
+      ctx.fillStyle = 'rgba(5, 11, 23, .96)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      roundedRect(ctx, x - badgeWidth / 2, badgeY, badgeWidth, badgeHeight, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#050b17';
+      ctx.lineWidth = 4;
+      ctx.font = `900 ${Math.max(10, Math.min(17, badgeWidth / 7.5))}px ui-sans-serif, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(effect.grade.toUpperCase(), x, y + radius + 12);
+      ctx.strokeText(effect.grade.toUpperCase(), x, badgeY + badgeHeight / 2);
+      ctx.fillText(effect.grade.toUpperCase(), x, badgeY + badgeHeight / 2);
       if (effect.comboTier) {
         ctx.fillStyle = '#ffd879';
-        ctx.font = `800 ${Math.max(8, 8 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.font = `900 ${Math.max(10, 12 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;
         ctx.fillText(`×${effect.comboTier}`, x, y - radius - 7);
       }
       ctx.restore();
@@ -737,9 +751,9 @@
     const ctx = context;
     const pad = Math.max(22, width * 0.055);
     const laneWidth = (width - pad * 2) / 3;
-    const top = 27;
+    const top = 24;
     const judgeY = height * 0.77;
-    const bottom = height - 31;
+    const bottom = height - 8;
     const fxElapsed = cosmeticElapsed(elapsed);
 
     ctx.clearRect(0, 0, width, height);
@@ -774,33 +788,49 @@
       const x = pad + lane * laneWidth;
       ctx.fillStyle = lane % 2 === 0 ? 'rgba(55, 96, 142, .065)' : 'rgba(36, 57, 91, .095)';
       ctx.fillRect(x, top, laneWidth, bottom - top);
-      ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(158, 194, 235, .62)';
+      ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#dce6f6';
-      ctx.font = '700 20px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText(KEY_GLYPHS[lane], x + laneWidth / 2, height - 11);
-      ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillStyle = '#8d9cb5';
-      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], x + laneWidth / 2, height - 27);
+      ctx.fillStyle = '#e8f0ff';
+      ctx.font = '800 11px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], x + laneWidth / 2, height - 49);
+      const keyWidth = Math.min(48, laneWidth * 0.42);
+      const keyHeight = 34;
+      const keyX = x + (laneWidth - keyWidth) / 2;
+      const keyY = height - 40;
+      ctx.fillStyle = '#13243b';
+      ctx.strokeStyle = '#d4e4ff';
+      ctx.lineWidth = 2;
+      roundedRect(ctx, keyX, keyY, keyWidth, keyHeight, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 21px ui-sans-serif, system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(KEY_GLYPHS[lane], x + laneWidth / 2, keyY + keyHeight / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
     }
-    ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
+    ctx.strokeStyle = 'rgba(158, 194, 235, .62)';
+    ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
 
     const pulse = state && state.targets.some((target) => Math.abs(elapsed - target.time) < 150)
       ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(elapsed - target.time))) / 150)
       : 0;
     ctx.save();
-    ctx.shadowColor = '#f1f7ff';
-    ctx.shadowBlur = 7 + pulse * 17;
-    ctx.strokeStyle = '#f2f7ff';
-    ctx.lineWidth = 2 + pulse * 2;
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 12 + pulse * 20;
+    ctx.strokeStyle = 'rgba(3, 8, 18, .98)';
+    ctx.lineWidth = 15;
+    ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(width - pad + 5, judgeY); ctx.stroke();
+    ctx.strokeStyle = '#f8fdff';
+    ctx.lineWidth = 8 + pulse * 3;
     ctx.beginPath(); ctx.moveTo(pad - 5, judgeY); ctx.lineTo(width - pad + 5, judgeY); ctx.stroke();
     ctx.restore();
     ctx.textAlign = 'left';
-    ctx.font = '700 8px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillStyle = '#f4f7ff';
+    ctx.font = '900 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = '#ffffff';
     ctx.fillText('JUDGEMENT LINE', pad, judgeY - 9);
 
     if (state) {
