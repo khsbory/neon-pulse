@@ -24,6 +24,7 @@ async function milestoneScenario() {
  game.advanceTo(90000);
  const done=state(); ok(done.phase==='results','game did not end at 90 seconds');
  ok(done.score>0&&done.bestCombo>1,'normal inputs did not score');
+ for(let i=0;i<20&&!/^Score /i.test(document.getElementById('game-announcer').textContent);i++)await new Promise(resolve=>setTimeout(resolve,50));
  ok(live().replace(/[,\u00a0\u202f]/g,'').includes(String(done.score))&&/score/i.test(live()),'result score not announced');
  ok(done.leaderboard.some(row=>row.score===done.score),'score missing from local standings');
  ok(/player\s*#?\s*\d+/i.test(document.getElementById('leaderboard').textContent),'local standings need an identifiable automatic player number');
