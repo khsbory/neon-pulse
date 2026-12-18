@@ -1,0 +1,199 @@
+{
+  "diagnosticOnly": false,
+  "headless": false,
+  "args": [
+    "--mute-audio",
+    "--window-size=1280,720",
+    "--window-position=120,85"
+  ],
+  "chrome": "159.0.8154.112",
+  "durationPerCaseMs": 8000,
+  "results": [
+    {
+      "phase": "blank-1",
+      "n": 654,
+      "p50": 10.699999999999818,
+      "p95": 17,
+      "p99": 18.200000000000728,
+      "visibility": "visible",
+      "focused": true,
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        }
+      },
+      "medianRafHz": 93.45794392523523,
+      "valid": true,
+      "pass": false
+    },
+    {
+      "phase": "blank-2",
+      "n": 643,
+      "p50": 11.799999999999272,
+      "p95": 17.100000000000364,
+      "p99": 18.300000000000182,
+      "visibility": "visible",
+      "focused": true,
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        }
+      },
+      "medianRafHz": 84.74576271186963,
+      "valid": true,
+      "pass": false
+    },
+    {
+      "phase": "blank-3",
+      "n": 637,
+      "p50": 10.5,
+      "p95": 17.100000000000364,
+      "p99": 18.5,
+      "visibility": "visible",
+      "focused": true,
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 61700
+        }
+      },
+      "medianRafHz": 95.23809523809524,
+      "valid": true,
+      "pass": false
+    }
+  ]
+}

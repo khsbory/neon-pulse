@@ -1,0 +1,90 @@
+{
+  "browser": "native Safari",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+  "headless": false,
+  "wallMs": 90017,
+  "engineMs": 90000,
+  "elapsedMs": 90014,
+  "focus": {
+    "start": {
+      "visible": true,
+      "visibilityState": "visible",
+      "focused": true,
+      "inner": [
+        1324,
+        850
+      ],
+      "outer": [
+        1324,
+        940
+      ],
+      "position": [
+        87,
+        91
+      ],
+      "screen": [
+        1728,
+        1117
+      ],
+      "dpr": 2,
+      "nativeFrontmost": true
+    },
+    "end": {
+      "visible": true,
+      "visibilityState": "visible",
+      "focused": true,
+      "inner": [
+        1324,
+        850
+      ],
+      "outer": [
+        1324,
+        940
+      ],
+      "position": [
+        87,
+        91
+      ],
+      "screen": [
+        1728,
+        1117
+      ],
+      "dpr": 2,
+      "nativeFrontmost": true
+    }
+  },
+  "muted": true,
+  "sha256": {
+    "index.html": "eabcdd5bb205b1347257a5fd78d7094aa90dd52ffb0bdd64ed5600c8728aeeae",
+    "game.js": "57be67bb095413399cf1f3c230624f5349eb867624a66fbb4619d2be61474798",
+    "engine.js": "f913b9c04ae2ae81779882bd015fb889e3f88cb916c2ded7c142d51b47a43f66",
+    "styles.css": "48b4f710cce941b1a45277bdb3909837c75a3ecf51b00a8cdb35f2cf2bb3e4bc"
+  },
+  "valid": true,
+  "gates": {
+    "frameP95": false,
+    "frameP99": true,
+    "nextFrameP95": true
+  },
+  "pass": false,
+  "frame": {
+    "n": 6149,
+    "p50": 15,
+    "p95": 18,
+    "p99": 18,
+    "max": 25
+  },
+  "nextFrame": {
+    "n": 57,
+    "p50": 15,
+    "p95": 17,
+    "p99": 18,
+    "max": 18
+  },
+  "medianRafHz": 66.66666666666667,
+  "planned": 57,
+  "recorded": 57,
+  "invalidProbes": 0,
+  "errors": [],
+  "method": "Synthetic start and lane events on live clock. Game sound disabled before the round; only visual timing measured."
+}

@@ -1,0 +1,13 @@
+{
+  "display": {
+    "builtIn": true,
+    "main": true,
+    "maximumHz": 120,
+    "modeHz": 120
+  },
+  "headedChromeFlagsReadback": {
+    "muteAudio": true,
+    "headlessFlags": [],
+    "throttleOverrideFlags": []
+  }
+}
