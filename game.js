@@ -87,23 +87,28 @@
   let currentPlayerNumber = 1;
   let storageAvailable = canUseStorage();
   let audioContext = null;
+  let audioResumePromise = null;
   let masterAudioContext = null;
   let masterAudioInput = null;
   let soundOn = true;
   let audioCursor = 0;
   let audioEvents = [];
+  let audioTransportStartTime = null;
   let activeBeatSources = new Set();
+  let countdownVoiceBuffers = new Map();
+  let countdownVoiceLoads = new Map();
+  let countdownVoiceSources = new Set();
+  let countdownPreviewSource = null;
+  let countdownPreviewEvent = null;
+  let countdownPlan = null;
   let boothVoiceAudio = null;
   let boothVoiceTimer = null;
   let boothVoiceToken = 0;
   let boothVoiceFinish = null;
   let countdownPending = false;
-  let countdownTimer = null;
   let countdownRoundTimer = null;
   let countdownToken = 0;
   let countdownRoundToken = 0;
-  let countdownVoiceCutoff = Infinity;
-  let preloadedCountdownVoices = new Map();
   let resultVoicePending = false;
   let feelGrade = null;
   let feelFreezeStart = null;
@@ -526,24 +531,57 @@
     if (complete && callback) callback();
   }
 
-  function preloadCountdownVoices() {
-    const AudioType = window.Audio;
-    if (typeof AudioType !== 'function') return;
-    ['three', 'two', 'one', 'go'].forEach((clip) => {
-      try {
-        const audio = new AudioType(`assets/announcer/${clip}.mp3`);
-        audio.preload = 'auto';
-        if (typeof audio.load === 'function') audio.load();
-        preloadedCountdownVoices.set(clip, audio);
-      } catch (error) {
-        // Voice playback failure must never interrupt the visual game.
+  function loadCountdownVoiceBuffer(clip, context) {
+    const cached = countdownVoiceBuffers.get(clip);
+    if (cached && cached.context === context) return Promise.resolve(cached.buffer);
+    const pending = countdownVoiceLoads.get(clip);
+    if (pending && pending.context === context) return pending.promise;
+    const promise = new Promise((resolve, reject) => {
+      if (typeof window.XMLHttpRequest !== 'function') {
+        reject(new Error('Local audio loading is unavailable'));
+        return;
       }
+      let request;
+      try {
+        request = new window.XMLHttpRequest();
+        request.open('GET', `assets/announcer/${clip}.mp3`, true);
+        request.responseType = 'arraybuffer';
+        request.onload = () => {
+          if ((request.status === 0 || (request.status >= 200 && request.status < 300)) && request.response) {
+            resolve(request.response);
+          } else {
+            reject(new Error(`Unable to load ${clip} voice`));
+          }
+        };
+        request.onerror = () => reject(new Error(`Unable to load ${clip} voice`));
+        request.onabort = () => reject(new Error(`Loading ${clip} voice was aborted`));
+        request.send();
+      } catch (error) {
+        reject(error);
+      }
+    }).then((data) => new Promise((resolve, reject) => {
+      try {
+        const decoding = context.decodeAudioData(data.slice(0), resolve, reject);
+        if (decoding && typeof decoding.then === 'function') decoding.then(resolve, reject);
+      } catch (error) {
+        reject(error);
+      }
+    })).then((buffer) => {
+      countdownVoiceBuffers.set(clip, { context, buffer });
+      return buffer;
     });
+    const entry = { context, promise };
+    countdownVoiceLoads.set(clip, entry);
+    promise.then(() => {
+      if (countdownVoiceLoads.get(clip) === entry) countdownVoiceLoads.delete(clip);
+    }, () => {
+      if (countdownVoiceLoads.get(clip) === entry) countdownVoiceLoads.delete(clip);
+    });
+    return promise;
   }
 
-  function clearCountdownVoicePreloads() {
-    preloadedCountdownVoices.forEach((audio) => silenceBoothVoice(audio));
-    preloadedCountdownVoices.clear();
+  function loadCountdownVoiceBuffers(context) {
+    return Promise.all(['three', 'two', 'one', 'go'].map((clip) => loadCountdownVoiceBuffer(clip, context)));
   }
 
   function playBoothVoice(clip, durationSeconds, onComplete, timeoutMs = undefined, timeoutIsSuccess = false) {
@@ -552,16 +590,12 @@
       onComplete(false);
       return;
     }
-    let audio = preloadedCountdownVoices.get(clip);
-    if (audio) {
-      preloadedCountdownVoices.delete(clip);
-    } else {
-      try {
-        audio = new AudioType(`assets/announcer/${clip}.mp3`);
-      } catch (error) {
-        onComplete(false);
-        return;
-      }
+    let audio;
+    try {
+      audio = new AudioType(`assets/announcer/${clip}.mp3`);
+    } catch (error) {
+      onComplete(false);
+      return;
     }
     const token = ++boothVoiceToken;
     boothVoiceAudio = audio;
@@ -590,12 +624,27 @@
 
   function stopCountdownVoice() {
     countdownToken += 1;
-    if (countdownTimer !== null) window.clearTimeout(countdownTimer);
-    countdownTimer = null;
-    const wasPending = countdownPending;
     countdownPending = false;
-    if (wasPending) stopBoothVoice();
-    clearCountdownVoicePreloads();
+    countdownPlan = null;
+    countdownVoiceSources.forEach((source) => {
+      source.onended = null;
+      try {
+        source.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
+      } catch (error) {
+        // A scheduled voice may already have ended.
+      }
+    });
+    countdownVoiceSources.clear();
+    if (countdownPreviewSource) {
+      countdownPreviewSource.onended = null;
+      try {
+        countdownPreviewSource.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
+      } catch (error) {
+        // A scheduled preview may already have ended.
+      }
+      countdownPreviewSource = null;
+    }
+    countdownPreviewEvent = null;
     updateCountdownControls();
   }
 
@@ -604,83 +653,118 @@
     const hadRoundDeadline = countdownRoundTimer !== null;
     countdownToken += 1;
     countdownRoundToken += 1;
-    if (countdownTimer !== null) window.clearTimeout(countdownTimer);
     if (countdownRoundTimer !== null) window.clearTimeout(countdownRoundTimer);
-    countdownTimer = null;
     countdownRoundTimer = null;
     countdownPending = false;
     if (wasPending) stopBoothVoice();
-    clearCountdownVoicePreloads();
+    countdownPlan = null;
+    countdownVoiceSources.forEach((source) => {
+      source.onended = null;
+      try {
+        source.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
+      } catch (error) {
+        // A scheduled voice may already have ended.
+      }
+    });
+    countdownVoiceSources.clear();
+    if (countdownPreviewSource) {
+      countdownPreviewSource.onended = null;
+      try {
+        countdownPreviewSource.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
+      } catch (error) {
+        // A scheduled preview may already have ended.
+      }
+      countdownPreviewSource = null;
+    }
+    countdownPreviewEvent = null;
     updateCountdownControls();
     if (startRound && (wasPending || hadRoundDeadline) && phase !== 'playing' && !instructionSpeaking) startRoundImmediately();
   }
 
   function finishCountdown(token) {
     if (token !== countdownToken || !countdownPending) return;
-    stopCountdownVoice();
-  }
-
-  function failCountdown(token) {
-    if (token !== countdownToken || !countdownPending) return;
-    stopCountdownVoice();
-  }
-
-  function abandonCountdown(token) {
-    if (token !== countdownToken || !countdownPending) return;
-    countdownToken += 1;
-    if (countdownTimer !== null) window.clearTimeout(countdownTimer);
-    countdownTimer = null;
     countdownPending = false;
-    clearCountdownVoicePreloads();
     updateCountdownControls();
   }
 
-  function scheduleCountdownWord(index, token, gridStart) {
-    const deadline = gridStart + index * COUNTDOWN_WORD_INTERVAL_MS;
-    countdownTimer = window.setTimeout(() => {
-      countdownTimer = null;
-      if (token !== countdownToken || !countdownPending) return;
-      startCountdownWord(index, token, gridStart);
-    }, Math.max(0, deadline - performance.now()));
+  function buildAudioEvents(initial) {
+    return initial.targets.flatMap((target) => [
+      { target, time: target.time - initial.leadTimeMs, judgement: false },
+      { target, time: target.time - 600, judgement: 'tick' },
+      { target, time: target.time, judgement: true },
+    ]).sort((a, b) => a.time - b.time);
   }
 
-  function startCountdownWord(index, token, gridStart) {
-    if (token !== countdownToken || !countdownPending) return;
+  function scheduleCountdownAudio(plan, token, buffers) {
+    const context = plan.audioContext;
+    if (countdownPlan !== plan || token !== countdownToken || !countdownPending || !soundOn
+      || !context || audioContext !== context || context.state !== 'running' || plan.roundStarted) return;
+    const firstPreview = plan.firstPreview;
+    const goBuffer = buffers[3];
+    if (!firstPreview || !goBuffer || !Number.isFinite(goBuffer.duration) || goBuffer.duration <= 0) return;
+    if (!Number.isFinite(plan.audioRoundStartTime)) {
+      plan.audioRoundStartTime = context.currentTime + Math.max(0, plan.roundStartWallTime - performance.now()) / 1000;
+    }
+    const previewAt = plan.audioRoundStartTime + firstPreview.time / 1000;
+    const goAt = previewAt - 0.650 - goBuffer.duration;
+    const voiceStarts = [
+      goAt - COUNTDOWN_WORD_INTERVAL_MS * 3 / 1000,
+      goAt - COUNTDOWN_WORD_INTERVAL_MS * 2 / 1000,
+      goAt - COUNTDOWN_WORD_INTERVAL_MS / 1000,
+      goAt,
+    ];
+    if (voiceStarts[0] <= context.currentTime + 0.01) return;
+    const master = ensureAudioMaster();
+    if (!master) return;
     const clips = ['three', 'two', 'one', 'go'];
-    if (boothVoiceAudio && boothVoiceAudio.paused === false && boothVoiceAudio.ended === false) {
-      abandonCountdown(token);
-      return;
-    }
-    if (boothVoiceAudio) stopBoothVoice();
-    const startedAt = performance.now();
-    const isFinalWord = index === clips.length - 1;
-    const finalWordTimeout = isFinalWord ? countdownVoiceCutoff - startedAt : 1100;
-    const clip = preloadedCountdownVoices.get(clips[index]);
-    const clipDuration = clip && Number.isFinite(clip.duration) && clip.duration > 0
-      ? clip.duration * 1000
-      : COUNTDOWN_WORD_INTERVAL_MS;
-    if (isFinalWord && finalWordTimeout < clipDuration) {
-      failCountdown(token);
-      return;
-    }
-    if (boothMusicEnabled && soundOn && audioContext && audioContext.state === 'running') {
-      playBoothBeat(
-        { id: `countdown-${index}`, lane: 1, decoy: false },
-        audioContext.currentTime + 0.005,
-        'countdown',
-        true,
-        index,
-      );
-    }
-    if (index < clips.length - 1) scheduleCountdownWord(index + 1, token, gridStart);
-    playBoothVoice(clips[index], 0.6, (succeeded) => {
-      if (token !== countdownToken || !countdownPending) return;
-      if (!succeeded) {
-        failCountdown(token);
-      } else if (index === clips.length - 1) {
-        finishCountdown(token);
+    const scheduledSources = [];
+    try {
+      clips.forEach((clip, index) => {
+        const source = context.createBufferSource();
+        source.buffer = buffers[index];
+        source.connect(master);
+        source.onended = () => {
+          countdownVoiceSources.delete(source);
+          if (index === clips.length - 1) finishCountdown(token);
+        };
+        source.start(voiceStarts[index]);
+        countdownVoiceSources.add(source);
+        scheduledSources.push(source);
+        if (boothMusicEnabled) {
+          playBoothBeat({ id: `countdown-${index}`, lane: 1, decoy: false }, voiceStarts[index], 'countdown', true, index);
+        }
+      });
+      const previewSource = playCue(firstPreview.target, previewAt, firstPreview.judgement);
+      if (previewSource) {
+        countdownPreviewSource = previewSource;
+        countdownPreviewEvent = firstPreview;
+        previewSource.onended = () => {
+          if (countdownPreviewSource === previewSource) countdownPreviewSource = null;
+        };
       }
-    }, finalWordTimeout, isFinalWord);
+      plan.voiceScheduled = true;
+    } catch (error) {
+      scheduledSources.forEach((source) => {
+        countdownVoiceSources.delete(source);
+        source.onended = null;
+        try {
+          source.stop(context.currentTime + 0.005);
+        } catch (stopError) {
+          // A source that already started or stopped must not affect gameplay.
+        }
+      });
+      if (countdownPreviewSource) {
+        countdownPreviewSource.onended = null;
+        try {
+          countdownPreviewSource.stop(context.currentTime + 0.005);
+        } catch (stopError) {
+          // A preview source may already have ended.
+        }
+        countdownPreviewSource = null;
+      }
+      countdownPreviewEvent = null;
+      stopBoothBeat();
+    }
   }
 
   function setAnnouncer(message) {
@@ -893,7 +977,8 @@
     try {
       audioContext = new AudioContextType();
       if (audioContext.state === 'suspended' && typeof audioContext.resume === 'function') {
-        Promise.resolve(audioContext.resume()).catch(() => {});
+        const context = audioContext;
+        audioResumePromise = Promise.resolve(context.resume()).then(() => context, () => null);
       }
     } catch (error) {
       audioContext = null;
@@ -970,11 +1055,11 @@
   }
 
   function playCue(target, atTime, judgement) {
-    if (!soundOn || !audioContext || audioContext.state !== 'running') return;
+    if (!soundOn || !audioContext || audioContext.state !== 'running') return null;
     try {
       const master = ensureAudioMaster();
       const frequency = [262, 440, 659][target.lane];
-      if (!master || !Number.isFinite(frequency)) return;
+      if (!master || !Number.isFinite(frequency)) return null;
       const start = Math.max(audioContext.currentTime + 0.005, atTime);
       const isJudgement = judgement === true;
       const isTick = judgement === 'tick';
@@ -997,8 +1082,10 @@
       connectAudioVoice(oscillator, gain, target.lane, filter, master);
       oscillator.start(start);
       oscillator.stop(start + duration + 0.005);
+      return oscillator;
     } catch (error) {
       // Unsupported or suspended audio must never interrupt the visual game.
+      return null;
     }
   }
 
@@ -1168,13 +1255,16 @@
       const event = audioEvents[audioCursor];
       if (event.time > elapsed + AUDIO_LOOKAHEAD_MS) break;
       if (audioContext && soundOn) {
-        const scheduledAt = audioContext.currentTime + Math.max(0, event.time - elapsed) / 1000;
+        const scheduledAt = Number.isFinite(audioTransportStartTime)
+          ? audioTransportStartTime + event.time / 1000
+          : audioContext.currentTime + Math.max(0, event.time - elapsed) / 1000;
         if (event.judgement === false) {
-          if (countdownPending) stopCountdownVoice();
-          else if (boothVoiceAudio) stopBoothVoice();
+          if (boothVoiceAudio) stopBoothVoice();
         }
-        playCue(event.target, scheduledAt, event.judgement);
+        const previewAlreadyScheduled = event === countdownPreviewEvent && countdownPreviewSource;
+        if (!previewAlreadyScheduled) playCue(event.target, scheduledAt, event.judgement);
         if (boothMusicEnabled) playBoothBeat(event.target, scheduledAt, event.judgement, false, audioCursor);
+        if (event === countdownPreviewEvent) countdownPreviewEvent = null;
       }
       audioCursor += 1;
     }
@@ -1230,7 +1320,7 @@
     virtualClock = 0;
     audioCursor = 0;
     audioEvents = [];
-    countdownVoiceCutoff = Infinity;
+    audioTransportStartTime = null;
     resetFeelState();
     updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
     showPanel('ready');
@@ -1244,11 +1334,30 @@
     clearResultSummary();
     initAudioFromGesture();
     if (voiceEnabled && soundOn && !hookClockMode) {
-      preloadCountdownVoices();
       countdownPending = true;
       const token = ++countdownToken;
       const startRequestedAt = performance.now();
-      const gridStart = startRequestedAt + 1250;
+      const roundStartWallTime = startRequestedAt + COUNTDOWN_ROUND_DELAY_MS;
+      const seed = nextSeed === null ? DEFAULT_SEED : nextSeed;
+      const engine = engineApi.createEngine(seed);
+      const initial = engine.state();
+      const pendingAudioEvents = buildAudioEvents(initial);
+      const context = audioContext;
+      const plan = {
+        seed,
+        engine,
+        initial,
+        audioEvents: pendingAudioEvents,
+        firstPreview: pendingAudioEvents.find((event) => event.judgement === false),
+        audioContext: context,
+        audioRoundStartTime: context && context.state === 'running'
+          ? context.currentTime + COUNTDOWN_ROUND_DELAY_MS / 1000
+          : null,
+        roundStartWallTime,
+        voiceScheduled: false,
+        roundStarted: false,
+      };
+      countdownPlan = plan;
       const roundToken = ++countdownRoundToken;
       updateCountdownControls();
       instructionAnnouncement.textContent = '';
@@ -1257,20 +1366,28 @@
         if (roundToken !== countdownRoundToken || countdownRoundTimer === null) return;
         countdownRoundTimer = null;
         updateCountdownControls();
-        if (phase !== 'playing' && !instructionSpeaking) startRoundImmediately();
-      }, Math.max(0, startRequestedAt + COUNTDOWN_ROUND_DELAY_MS - performance.now()));
-      countdownTimer = window.setTimeout(() => {
-        countdownTimer = null;
-        if (token !== countdownToken || !countdownPending) return;
-        startCountdownWord(0, token, gridStart);
-      }, Math.max(0, gridStart - performance.now()));
+        if (phase !== 'playing' && !instructionSpeaking) startRoundImmediately(plan);
+      }, Math.max(0, roundStartWallTime - performance.now()));
+      if (context) {
+        const resume = audioResumePromise || Promise.resolve(context);
+        Promise.all([loadCountdownVoiceBuffers(context), resume]).then(([buffers, resumedContext]) => {
+          if (resumedContext === context) scheduleCountdownAudio(plan, token, buffers);
+        }).catch(() => {
+          // Decode or audio failures must never delay the round.
+        });
+      }
       return;
     }
     startRoundImmediately();
   }
 
-  function startRoundImmediately() {
+  function startRoundImmediately(preparedPlan = null) {
     if (phase === 'playing' || instructionSpeaking) return;
+    const plan = preparedPlan || countdownPlan;
+    if (plan) {
+      plan.roundStarted = true;
+      if (countdownPlan === plan) countdownPlan = null;
+    }
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
@@ -1286,12 +1403,12 @@
       };
     }
     phase = 'playing';
-    roundSeed = nextSeed === null ? DEFAULT_SEED : nextSeed;
+    roundSeed = plan ? plan.seed : nextSeed === null ? DEFAULT_SEED : nextSeed;
     nextSeed = null;
     currentPlayerNumber = nextPlayerNumber;
     nextPlayerNumber += 1;
     saveNextPlayerNumber();
-    gameEngine = engineApi.createEngine(roundSeed);
+    gameEngine = plan ? plan.engine : engineApi.createEngine(roundSeed);
     currentRunId = createRunId();
     recording = [];
     scoreTimeline = [{ time: 0, score: 0 }];
@@ -1300,17 +1417,15 @@
     roundElapsed = 0;
     virtualClock = 0;
     audioCursor = 0;
-    realStartTime = performance.now();
+    realStartTime = plan ? plan.roundStartWallTime : performance.now();
+    audioTransportStartTime = plan && Number.isFinite(plan.audioRoundStartTime)
+      ? plan.audioRoundStartTime
+      : audioContext && audioContext.state === 'running' ? audioContext.currentTime : null;
     showPanel('playing');
-    const initial = gameEngine.state();
+    const initial = plan ? plan.initial : gameEngine.state();
     mirrorGameState = initial;
-    audioEvents = initial.targets.flatMap((target) => [
-      { target, time: target.time - initial.leadTimeMs, judgement: false },
-      { target, time: target.time - 600, judgement: 'tick' },
-      { target, time: target.time, judgement: true },
-    ]).sort((a, b) => a.time - b.time);
-    const firstPreview = audioEvents.find((event) => event.judgement === false);
-    countdownVoiceCutoff = firstPreview ? realStartTime + Math.max(0, firstPreview.time - 20) : realStartTime;
+    audioEvents = plan ? plan.audioEvents : buildAudioEvents(initial);
+    if (!plan || !plan.voiceScheduled) finishCountdown(countdownToken);
     updateHud(initial, 0);
     drawArena(0, initial);
     publishMirrorState(initial, 0, true);
@@ -2158,7 +2273,7 @@
   }
 
   function syncReset() {
-    if (countdownPending || countdownRoundTimer !== null) {
+    if (countdownPending || countdownRoundTimer !== null || countdownVoiceSources.size || countdownPreviewSource) {
       cancelCountdown(false);
       stopBoothBeat();
     }
@@ -2273,8 +2388,8 @@
     if (soundOn && phase !== 'playing') initAudioFromGesture();
     else if (!soundOn) {
       stopBoothBeat();
-      if (countdownPending) stopCountdownVoice();
-      else stopBoothVoice(true);
+      stopCountdownVoice();
+      stopBoothVoice(true);
     }
   });
   window.addEventListener('resize', () => {

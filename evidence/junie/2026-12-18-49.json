@@ -1,0 +1,25 @@
+{
+  "attempt": "49",
+  "exitCode": 0,
+  "taskName": "Schedule Count-In and First Cue on Audio Timeline",
+  "prompt": "M6-B attempt 1 only; working in an isolated local worktree from 29dc61b. Edit only game.js. No git, no edits to other workstreams, no tests requiring actual audio output or foreground browser. Contract: from the end of decoded Go to the first preview, 500–800ms inclusive in muted headed/headless Chrome, aim center 650ms. Keep engine.js, engine zero, default first preview at 1331 engine ms, other cue timing/90s/H/results unchanged. Current M4h observed 809/855ms, uses HTML media and JS setTimeout. Replace normal HTTP count-in with AudioContext decoded AudioBufferSourceNode scheduling on a common audio deadline: compute the existing first target's preview offset from an untouched engine state before the countdown; set audio preview deadline from a fixed round start aligned to the existing click-to-zero nominal 3000ms. Work backward: Go start = preview deadline - .650 - actual decoded Go duration (not an ended callback); earlier words are exactly .600 seconds apart. Schedule all word starts and count-in beats at these exact audio times. Ensure the first gameplay preview is scheduled with the same audio deadline exactly once (no stale duplicate); anchor audio transport to engine timing without changing score clock. Never stall engine while decoding or on broken/suspended audio; skip/cancel safely when assets miss the deadline, maintain gesture unlock, mute/reset cancellation, voice=off/music=off, hook clock immediate, existing file:// offline play and result announcements. Use local-only known asset names. Keep normal playback scheduling independent from setTimeout jitter; a pre-existing UI/rAF phase starter may use a separate wall-clock deadline. Preserve playCue exact signature and cue mutation anchor. Instrumentation should be able to identify voice AudioBufferSourceNode by AudioBuffer duration or an optional non-production test/debug trace; don't expand mirror schema. Report how test can find Go and first cue. Do not change source files other than game.js. No speculative access to network except local game assets.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 54,
+      "cost": 0.0,
+      "inputTokens": 25175,
+      "outputTokens": 30313,
+      "cacheInputTokens": 804225,
+      "cacheCreateTokens": 100762
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 960475,
+      "costCredits": 0.0
+    }
+  ]
+}
