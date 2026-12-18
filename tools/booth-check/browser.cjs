@@ -212,6 +212,16 @@ async function loadApp(page, url, hookName) {
   }, hookName);
 }
 
+async function openRoundPage(page, config, url, hookName) {
+  const selectors = config.selectors || {};
+  const start = selector(selectors, 'start');
+  const next = selector(selectors, 'next');
+  const keys = config.keys && config.keys.arrows;
+  if (!Array.isArray(keys) || keys.length !== 3) throw new Error('config.keys.arrows must map three lane keys.');
+  await loadApp(page, url, hookName);
+  return { start, next, keys };
+}
+
 async function startRound(page, seed, buttonSelector, hookName) {
   await page.evaluate(({ value, name }) => {
     const game = /** @type {BrowserGameHooks | undefined} */ (window[name]);
@@ -418,12 +428,8 @@ async function runBrowser({ browser, url, config = {} }) {
   await execute('alternate-input', (session) => runInputCheck(session, 'alternate'));
 
   await execute('leaderboard', async (session) => {
-    const page = session.page;
-    const start = selector(selectors, 'start');
-    const next = selector(selectors, 'next');
-    const keys = config.keys && config.keys.arrows;
-    if (!Array.isArray(keys) || keys.length !== 3) throw new Error('config.keys.arrows must map three lane keys.');
-    await loadApp(page, url, hookName);
+    const { page } = session;
+    const { start, next, keys } = await openRoundPage(page, config, url, hookName);
 
     const playAndFinish = async (seed, trigger, positiveRound) => {
       await startRound(page, seed, trigger, hookName);
@@ -516,12 +522,8 @@ async function runBrowser({ browser, url, config = {} }) {
   }, { trackKeys: true });
 
   await execute('reset', async (session) => {
-    const page = session.page;
-    const start = selector(selectors, 'start');
-    const next = selector(selectors, 'next');
-    const keys = config.keys && config.keys.arrows;
-    if (!Array.isArray(keys) || keys.length !== 3) throw new Error('config.keys.arrows must map three lane keys.');
-    await loadApp(page, url, hookName);
+    const { page } = session;
+    const { start, next, keys } = await openRoundPage(page, config, url, hookName);
     await startRound(page, TEST_SEED, start, hookName);
     const target = (await firstSolidTargets(page, hookName))[0];
     await inputAt(page, target, keys[target.lane], hookName);
@@ -556,13 +558,9 @@ async function runBrowser({ browser, url, config = {} }) {
   });
 
   await execute('stale-state', async (session) => {
-    const page = session.page;
-    const start = selector(selectors, 'start');
-    const next = selector(selectors, 'next');
+    const { page } = session;
     const announcer = selector(selectors, 'announcer');
-    const keys = config.keys && config.keys.arrows;
-    if (!Array.isArray(keys) || keys.length !== 3) throw new Error('config.keys.arrows must map three lane keys.');
-    await loadApp(page, url, hookName);
+    const { start, next, keys } = await openRoundPage(page, config, url, hookName);
     await startRound(page, TEST_SEED, start, hookName);
     const target = (await firstSolidTargets(page, hookName))[1];
     await inputAt(page, target, keys[target.lane], hookName);
@@ -817,13 +815,9 @@ async function runBrowser({ browser, url, config = {} }) {
   }, { captureAudio: true });
 
   await execute('result-announcement', async (session) => {
-    const page = session.page;
-    const start = selector(selectors, 'start');
-    const next = selector(selectors, 'next');
+    const { page } = session;
     const announcer = selector(selectors, 'announcer');
-    const keys = config.keys && config.keys.arrows;
-    if (!Array.isArray(keys) || keys.length !== 3) throw new Error('config.keys.arrows must map three lane keys.');
-    await loadApp(page, url, hookName);
+    const { start, next, keys } = await openRoundPage(page, config, url, hookName);
     await page.evaluate(({ announcerSelector, nextSelector }) => {
       window.__boothResultAnnouncements = [];
       window.__boothResultFocusAt = null;
@@ -979,4 +973,4 @@ async function runBrowser({ browser, url, config = {} }) {
   return results;
 }
 
-module.exports = { runBrowser };
+module.exports = { runBrowser, openRoundPage };
