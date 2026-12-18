@@ -82,7 +82,7 @@ const report={mode,status:'running',startedAt:now(),targetMs,out:path.basename(o
   warmupRound:smoke?1:5,heapGrowthLimitPct:10,cadence:'one synthetic arena keydown at first rAF at/after each non-decoy target time; trusted focused Enter at start and after results; one continuous page',
   probe:'window.__feelProbe({kind,id,tInput,tJudge|tVisual|tAudio,grade?,comboTier?}); exact KeyboardEvent.timeStamp and id join',
   percentile:'nearest rank, ms; per-round gates; visualP95 uses the first rAF callback after the actual Canvas write as the next display opportunity proxy, not physical presentation',
-  omissions:['physical keyboard transport, physical display/scanout and audible output not measured','canvas reset compares rendered first frame, not hidden FX allocations'],
+  omissions:['physical keyboard transport, physical display/scanout and audible output not measured','Booth-day check: use a recording rig for physical input, display, and headphone latency','canvas reset compares rendered first frame, not hidden FX allocations'],
   heap:'CDP collectGarbage then getHeapUsage.usedSize; same results phase, after per-round samples released'},staleResets:0,resetFailures:0,activityFailures:0};
 const error=x=>{report.errors++;if(report.errorExamples.length<12)report.errorExamples.push({at:now(),message:String(x)});};
 await (async()=>{
