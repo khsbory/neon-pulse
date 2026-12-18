@@ -90,9 +90,9 @@
     ],
     "hView": {
       "canvasHeight": 360,
-      "canvasBottom": 625.1875,
-      "historyTop": 675.1875,
-      "historyBottom": 705.1875,
+      "canvasBottom": 618.1875,
+      "historyTop": 668.1875,
+      "historyBottom": 698.1875,
       "statusPx": 36,
       "colors": [
         [
@@ -264,9 +264,9 @@
     ],
     "hView": {
       "canvasHeight": 604.796875,
-      "canvasBottom": 869.984375,
-      "historyTop": 956.984375,
-      "historyBottom": 989.984375,
+      "canvasBottom": 862.984375,
+      "historyTop": 949.984375,
+      "historyBottom": 982.984375,
       "statusPx": 36,
       "colors": [
         [

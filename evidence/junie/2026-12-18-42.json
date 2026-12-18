@@ -1,0 +1,25 @@
+{
+  "attempt": "42",
+  "exitCode": 0,
+  "taskName": "Remove the Live Booth Mirror Eyebrow from Leaderboard HTML",
+  "prompt": "M4e textual polish already committed except residual eyebrow found in visual screenshot. Edit only leaderboard.html: remove the <p class=\"eyebrow\">LIVE BOOTH MIRROR</p> and simplify its wrapper if safe; keep NOW PLAYING h2 id=mirror-title, retain status. `node tools/feel/m4e-view.cjs` currently fails case-insensitive text check, should pass muted. Do not edit anything else, doc/test/git, M4f concurrently edits game.js. Finish quickly.",
+  "result": "Removed the residual “LIVE BOOTH MIRROR” eyebrow and simplified its wrapper, preserving the `NOW PLAYING` heading and live status.\n\n### Changes\n- Updated only `leaderboard.html`.\n- Kept `h2#mirror-title` and `#mirror-mode` status semantics intact.\n\n### Verification\n- `node tools/feel/m4e-view.cjs` passed (exit code 0).",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 14,
+      "cost": 0.0,
+      "inputTokens": 4534,
+      "outputTokens": 1887,
+      "cacheInputTokens": 52610,
+      "cacheCreateTokens": 19555
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 78586,
+      "costCredits": 0.0
+    }
+  ]
+}
