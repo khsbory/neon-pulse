@@ -1,0 +1,1066 @@
+{
+  "gateMs": [
+    500,
+    800
+  ],
+  "baselineCommit": "13f08dc",
+  "baseline": [
+    {
+      "query": "",
+      "isVoice": true,
+      "isMusic": true,
+      "recordRun": true,
+      "score": 13200,
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797574832516
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574832666
+        },
+        {
+          "kind": "voice-start",
+          "detail": "three.mp3",
+          "at": 1797574832663
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "three.mp3",
+          "at": 1797574832706
+        },
+        {
+          "kind": "voice-end",
+          "detail": "three.mp3",
+          "at": 1797574833182
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574833305
+        },
+        {
+          "kind": "voice-start",
+          "detail": "two.mp3",
+          "at": 1797574833300
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "two.mp3",
+          "at": 1797574833307
+        },
+        {
+          "kind": "voice-end",
+          "detail": "two.mp3",
+          "at": 1797574833716
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574833931
+        },
+        {
+          "kind": "voice-start",
+          "detail": "one.mp3",
+          "at": 1797574833927
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "one.mp3",
+          "at": 1797574833941
+        },
+        {
+          "kind": "voice-end",
+          "detail": "one.mp3",
+          "at": 1797574834397
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574834602
+        },
+        {
+          "kind": "voice-start",
+          "detail": "go.mp3",
+          "at": 1797574834598
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "go.mp3",
+          "at": 1797574834611
+        },
+        {
+          "kind": "voice-end",
+          "detail": "go.mp3",
+          "at": 1797574835080
+        },
+        {
+          "kind": "round-start",
+          "detail": 0,
+          "at": 1797574835704
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797574837035.1667
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574837035.1667
+        },
+        {
+          "kind": "voice-start",
+          "detail": "time.mp3",
+          "at": 1797574837187
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "time.mp3",
+          "at": 1797574837195
+        },
+        {
+          "kind": "voice-end",
+          "detail": "time.mp3",
+          "at": 1797574837875
+        },
+        {
+          "kind": "voice-start",
+          "detail": "record.mp3",
+          "at": 1797574837876
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "record.mp3",
+          "at": 1797574837891
+        },
+        {
+          "kind": "voice-end",
+          "detail": "record.mp3",
+          "at": 1797574838707
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797574838713
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 13200. Rank 1 of 1. Avg timing offset 0 ms. Decoys ignored 13 of 13. Best combo 57. Press any key for next player.",
+          "at": 1797574839251
+        }
+      ]
+    },
+    {
+      "query": "?voice=on&music=off",
+      "isVoice": true,
+      "isMusic": false,
+      "recordRun": false,
+      "score": 0,
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797574839789
+        },
+        {
+          "kind": "voice-start",
+          "detail": "three.mp3",
+          "at": 1797574839792
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "three.mp3",
+          "at": 1797574839824
+        },
+        {
+          "kind": "voice-end",
+          "detail": "three.mp3",
+          "at": 1797574840298
+        },
+        {
+          "kind": "voice-start",
+          "detail": "two.mp3",
+          "at": 1797574840447
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "two.mp3",
+          "at": 1797574840451
+        },
+        {
+          "kind": "voice-end",
+          "detail": "two.mp3",
+          "at": 1797574840874
+        },
+        {
+          "kind": "voice-start",
+          "detail": "one.mp3",
+          "at": 1797574841077
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "one.mp3",
+          "at": 1797574841088
+        },
+        {
+          "kind": "voice-end",
+          "detail": "one.mp3",
+          "at": 1797574841556
+        },
+        {
+          "kind": "voice-start",
+          "detail": "go.mp3",
+          "at": 1797574841685
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "go.mp3",
+          "at": 1797574841688
+        },
+        {
+          "kind": "voice-end",
+          "detail": "go.mp3",
+          "at": 1797574842175
+        },
+        {
+          "kind": "round-start",
+          "detail": 0,
+          "at": 1797574842794
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797574844125.9
+        },
+        {
+          "kind": "voice-start",
+          "detail": "time.mp3",
+          "at": 1797574844373
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "time.mp3",
+          "at": 1797574844379
+        },
+        {
+          "kind": "voice-end",
+          "detail": "time.mp3",
+          "at": 1797574845055
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797574845064
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+          "at": 1797574845485
+        }
+      ]
+    },
+    {
+      "query": "?voice=off&music=off",
+      "isVoice": false,
+      "isMusic": false,
+      "recordRun": false,
+      "score": 0,
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797574845843
+        },
+        {
+          "kind": "round-start",
+          "detail": 0,
+          "at": 1797574845848
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797574847182.9666
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797574847273
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+          "at": 1797574847698
+        }
+      ]
+    },
+    {
+      "query": "?voice=off",
+      "isVoice": false,
+      "isMusic": true,
+      "recordRun": false,
+      "score": 0,
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797574848126
+        },
+        {
+          "kind": "round-start",
+          "detail": 0,
+          "at": 1797574848129
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797574849465.8667
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574849466.8667
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574849479
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574849480
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574849481
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797574849481
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797574849519
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 0. Rank unranked. Avg timing offset unavailable. Decoys ignored 13 of 13. Best combo 0. Press any key for next player.",
+          "at": 1797574849956
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "mode": "headless",
+      "case": "default",
+      "status": "FAIL",
+      "goToPreviewWallMs": 854.60009765625,
+      "goToPreviewMonotonicMs": 854.7000007629395,
+      "roundToPreviewMonotonicMs": 1343.5,
+      "clickToPreviewMonotonicMs": 4550.700000762939,
+      "assertion": "at test (~/project/games/g004-cloud9-booth/tools/sound-preview/m4f-lifecycle.cjs:66:128)",
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797575308414,
+          "perf": 95.19999980926514
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575309829,
+          "perf": 1509.8000001907349
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575309828,
+          "perf": 1508.6000003814697
+        },
+        {
+          "kind": "voice-start",
+          "detail": "three.mp3",
+          "at": 1797575309828,
+          "perf": 1509
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "three.mp3",
+          "at": 1797575309828,
+          "perf": 1509.4000005722046
+        },
+        {
+          "kind": "voice-end",
+          "detail": "three.mp3",
+          "at": 1797575310340,
+          "perf": 2021.1000003814697
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575310617,
+          "perf": 2297.699999809265
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575310617,
+          "perf": 2298.4000005722046
+        },
+        {
+          "kind": "voice-start",
+          "detail": "two.mp3",
+          "at": 1797575310618,
+          "perf": 2298.5
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "two.mp3",
+          "at": 1797575310618,
+          "perf": 2299.300000190735
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575311049,
+          "perf": 2729.6000003814697
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575311049,
+          "perf": 2725.1000003814697
+        },
+        {
+          "kind": "voice-start",
+          "detail": "one.mp3",
+          "at": 1797575311045,
+          "perf": 2725.699999809265
+        },
+        {
+          "kind": "voice-end",
+          "detail": "two.mp3",
+          "at": 1797575311048,
+          "perf": 2729.1000003814697
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "one.mp3",
+          "at": 1797575311048,
+          "perf": 2729.199999809265
+        },
+        {
+          "kind": "voice-end",
+          "detail": "one.mp3",
+          "at": 1797575311513,
+          "perf": 3193.5
+        },
+        {
+          "kind": "round-start",
+          "detail": {
+            "time": 0,
+            "firstTargetMs": 2531,
+            "durationMs": 90000
+          },
+          "at": 1797575311621,
+          "perf": 3302.4000005722046
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575311627,
+          "perf": 3307.800000190735
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575311627,
+          "perf": 3303.199999809265
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575311628,
+          "perf": 3303.6000003814697
+        },
+        {
+          "kind": "voice-start",
+          "detail": "go.mp3",
+          "at": 1797575311623,
+          "perf": 3303.699999809265
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "go.mp3",
+          "at": 1797575311623,
+          "perf": 3304
+        },
+        {
+          "kind": "voice-end",
+          "detail": "go.mp3",
+          "at": 1797575312110,
+          "perf": 3791.199999809265
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797575312964.6,
+          "perf": 4645.900000572205
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575312964.6,
+          "perf": 4646.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312965.6,
+          "perf": 4603.300000190735
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575312982,
+          "perf": 5835.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312983,
+          "perf": 5830.10000038147
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575312983,
+          "perf": 5835.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312983,
+          "perf": 5830.10000038147
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575312996,
+          "perf": 7368.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312996,
+          "perf": 7363.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575312996,
+          "perf": 7363.10000038147
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575312996,
+          "perf": 7368.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312996,
+          "perf": 7363.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312997,
+          "perf": 7363.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312998,
+          "perf": 8888.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312998,
+          "perf": 8888.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575312998,
+          "perf": 8888.10000038147
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575312998,
+          "perf": 8888.10000038147
+        },
+        {
+          "kind": "voice-start",
+          "detail": "time.mp3",
+          "at": 1797575313049,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "time.mp3",
+          "at": 1797575313055,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "voice-end",
+          "detail": "time.mp3",
+          "at": 1797575313734,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "voice-start",
+          "detail": "record.mp3",
+          "at": 1797575313734,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "record.mp3",
+          "at": 1797575313754,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "voice-end",
+          "detail": "record.mp3",
+          "at": 1797575314584,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797575314595,
+          "perf": 93449.10000038147
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 13200. Rank 1 of 1. Avg timing offset 0 ms. Decoys ignored 13 of 13. Best combo 57. Press any key for next player.",
+          "at": 1797575315068,
+          "perf": 93449.10000038147
+        }
+      ]
+    },
+    {
+      "mode": "headed",
+      "case": "default",
+      "status": "FAIL",
+      "goToPreviewWallMs": 808.60009765625,
+      "goToPreviewMonotonicMs": 808.7000003814701,
+      "roundToPreviewMonotonicMs": 1327.6000000000004,
+      "clickToPreviewMonotonicMs": 4515.999999618531,
+      "assertion": "at test (~/project/games/g004-cloud9-booth/tools/sound-preview/m4f-lifecycle.cjs:66:128)",
+      "trace": [
+        {
+          "kind": "start-click",
+          "detail": "trusted",
+          "at": 1797575348717,
+          "perf": 135.5
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575350148,
+          "perf": 1566.2999992370605
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575350152,
+          "perf": 1570.3999996185303
+        },
+        {
+          "kind": "voice-start",
+          "detail": "three.mp3",
+          "at": 1797575350152,
+          "perf": 1570.5999994277954
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "three.mp3",
+          "at": 1797575350153,
+          "perf": 1571.8999996185303
+        },
+        {
+          "kind": "voice-end",
+          "detail": "three.mp3",
+          "at": 1797575350654,
+          "perf": 2072.5999994277954
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575350752,
+          "perf": 2170.7999992370605
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575350753,
+          "perf": 2166.2999992370605
+        },
+        {
+          "kind": "voice-start",
+          "detail": "two.mp3",
+          "at": 1797575350748,
+          "perf": 2166.2999992370605
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "two.mp3",
+          "at": 1797575350748,
+          "perf": 2166.699999809265
+        },
+        {
+          "kind": "voice-end",
+          "detail": "two.mp3",
+          "at": 1797575351166,
+          "perf": 2584.2999992370605
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575351347,
+          "perf": 2765.3999996185303
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575351347,
+          "perf": 2765.8999996185303
+        },
+        {
+          "kind": "voice-start",
+          "detail": "one.mp3",
+          "at": 1797575351348,
+          "perf": 2766.0999994277954
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "one.mp3",
+          "at": 1797575351348,
+          "perf": 2766.7999992370605
+        },
+        {
+          "kind": "voice-end",
+          "detail": "one.mp3",
+          "at": 1797575351808,
+          "perf": 3226.5
+        },
+        {
+          "kind": "round-start",
+          "detail": {
+            "time": 0,
+            "firstTargetMs": 2531,
+            "durationMs": 90000
+          },
+          "at": 1797575351905,
+          "perf": 3323.8999996185303
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575351943,
+          "perf": 3361.0999994277954
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575351943,
+          "perf": 3356.199999809265
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575351943,
+          "perf": 3356.3999996185303
+        },
+        {
+          "kind": "voice-start",
+          "detail": "go.mp3",
+          "at": 1797575351938,
+          "perf": 3356.3999996185303
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "go.mp3",
+          "at": 1797575351938,
+          "perf": 3356.5999994277954
+        },
+        {
+          "kind": "voice-end",
+          "detail": "go.mp3",
+          "at": 1797575352424,
+          "perf": 3842.7999992370605
+        },
+        {
+          "kind": "first-tone",
+          "detail": "sine",
+          "at": 1797575353232.6,
+          "perf": 4651.499999618531
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575353232.6,
+          "perf": 4651.699999427796
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353233.6,
+          "perf": 4598.299999237061
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575353259,
+          "perf": 5855.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353259,
+          "perf": 5850.5
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575353260,
+          "perf": 5855.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353260,
+          "perf": 5850.5
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575353271,
+          "perf": 7388.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353272,
+          "perf": 7383.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575353269.3333,
+          "perf": 7383.5
+        },
+        {
+          "kind": "beat-kick",
+          "detail": 72,
+          "at": 1797575353272,
+          "perf": 7388.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353272,
+          "perf": 7383.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353272,
+          "perf": 7383.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353274,
+          "perf": 8908.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353274,
+          "perf": 8908.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 2200,
+            "duration": 0.045
+          },
+          "at": 1797575353274,
+          "perf": 8908.5
+        },
+        {
+          "kind": "beat-noise",
+          "detail": {
+            "hz": 3400,
+            "duration": 0.032
+          },
+          "at": 1797575353274,
+          "perf": 8908.5
+        },
+        {
+          "kind": "voice-start",
+          "detail": "time.mp3",
+          "at": 1797575353322,
+          "perf": 93469.5
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "time.mp3",
+          "at": 1797575353330,
+          "perf": 93469.5
+        },
+        {
+          "kind": "voice-end",
+          "detail": "time.mp3",
+          "at": 1797575354003,
+          "perf": 93469.5
+        },
+        {
+          "kind": "voice-start",
+          "detail": "record.mp3",
+          "at": 1797575354004,
+          "perf": 93469.5
+        },
+        {
+          "kind": "voice-playing",
+          "detail": "record.mp3",
+          "at": 1797575354017,
+          "perf": 93469.5
+        },
+        {
+          "kind": "voice-end",
+          "detail": "record.mp3",
+          "at": 1797575354835,
+          "perf": 93469.5
+        },
+        {
+          "kind": "results-focus",
+          "detail": "next-button",
+          "at": 1797575354849,
+          "perf": 93469.5
+        },
+        {
+          "kind": "results-live",
+          "detail": "Score 13200. Rank 1 of 1. Avg timing offset 0 ms. Decoys ignored 13 of 13. Best combo 57. Press any key for next player.",
+          "at": 1797575355277,
+          "perf": 93469.5
+        }
+      ]
+    }
+  ]
+}

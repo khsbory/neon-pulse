@@ -1,0 +1,23 @@
+[
+  {
+    "file": "07-deterministic-engine-round.wav",
+    "seconds": 19.31,
+    "peakDbFS": -7.9715329726494035,
+    "clips": 0,
+    "sha256": "04d4a630269c4f1607f246c49430f1d92cf58c416fbd22988246b39923e56c9a"
+  },
+  {
+    "file": "08-countdown-first-10s.wav",
+    "seconds": 11.532416666666666,
+    "peakDbFS": -8.606042456656269,
+    "clips": 0,
+    "sha256": "a4f059576146b99892f05231ec17684d3208126e1f538792c7bae0a40a0cb266"
+  },
+  {
+    "file": "09-last-10s-results-record.wav",
+    "seconds": 12.36,
+    "peakDbFS": -3.644891246687477,
+    "clips": 0,
+    "sha256": "c1c3f1204b424ade69fb1bb5a053aa2e4b0a9517f7342597960b56c42754a1ea"
+  }
+]

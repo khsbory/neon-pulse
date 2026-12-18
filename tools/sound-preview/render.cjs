@@ -103,27 +103,29 @@ function injectBridge(source) {
           if (event.type === 'cue') {
             playCue(event.target, event.time, event.judgement);
             if (spec.beat) {
-              if (!spec.duckTelemetry) playBoothBeat(event.target, event.time, event.judgement);
+              if (!spec.duckTelemetry) playBoothBeat(event.target, event.time, event.judgement, false, event.beatIndex);
               else {
                 const proto = AudioParam.prototype;
                 const actions = [];
                 const originals = {};
-                for (const method of ['setValueAtTime','linearRampToValueAtTime']) {
+                for (const method of ['setValueAtTime','linearRampToValueAtTime','exponentialRampToValueAtTime']) {
                   originals[method] = proto[method];
                   proto[method] = function(value, time) { actions.push({param:this, method, value, time}); return originals[method].call(this,value,time); };
                 }
                 try {
-                  const made = playBoothBeat(event.target, event.time, event.judgement);
+                  const made = playBoothBeat(event.target, event.time, event.judgement, false, event.beatIndex);
                   if (!made || !made.duck) throw new Error('Missing scheduled ducking control');
                   const duckParam = made.duck.gain;
-                  beatTelemetry.push({judgement:event.judgement, lane:event.target.lane, commands:actions.filter(x=>x.param===duckParam).map(({method,value,time})=>({method,value,time}))});
+                  const read=param=>actions.filter(x=>x.param===param).map(({method,value,time})=>({method,value,time}));
+                  beatTelemetry.push({judgement:event.judgement, lane:event.target.lane, commands:read(duckParam),kickGain:read(made.kickGain?.gain),hatGain:read(made.hatGain?.gain),snare:!!made.snare,snareFilter:made.snareFilter?.type??made.snareHighpass?.type??null,snareCutoff:read((made.snareFilter??made.snareHighpass)?.frequency),snareGain:read(made.snareGain?.gain)});
                 } finally {
                   for (const [method,fn] of Object.entries(originals)) proto[method]=fn;
                 }
               }
             }
           } else if (event.type === 'count-beat') {
-            playBoothBeat({lane:1,decoy:false}, event.time, 'tick', true);
+            const indexed=event.beatIndex!=null;
+            playBoothBeat({id:indexed?'countdown-'+event.beatIndex:undefined,lane:1,decoy:false}, event.time, indexed?'countdown':'tick', true, event.beatIndex);
           } else if (event.type === 'voice') {
             if (!['countdown', 'three', 'two', 'one', 'go', 'time', 'record'].includes(event.clip)) throw new Error('Unexpected voice clip');
             const response = await fetch('/assets/announcer/' + event.clip + '.mp3');
