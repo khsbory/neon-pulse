@@ -14,6 +14,38 @@ function readGameState(name) {
 }
 
 /**
+ * @param {string} name
+ * @returns {import('../../types').Recording}
+ */
+function readGameRecording(name) {
+  /** @type {Record<string, unknown>} */
+  const namedHooks = /** @type {unknown} */ (window);
+  const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+  return game.getRecording();
+}
+
+/**
+ * @param {string} name
+ * @returns {{ state: import('../../types').GameState, recording: import('../../types').Recording }}
+ */
+function readGameSnapshot(name) {
+  /** @type {Record<string, unknown>} */
+  const namedHooks = /** @type {unknown} */ (window);
+  const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+  return { state: game.getState(), recording: game.getRecording() };
+}
+
+/**
+ * @param {{ name: string, phase: import('../../types').GameState['phase'] }} input
+ */
+function isGameInPhase({ name, phase }) {
+  /** @type {Record<string, unknown>} */
+  const namedHooks = /** @type {unknown} */ (window);
+  const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+  return game.getState().phase === phase;
+}
+
+/**
  * @param {{ name: string, value: unknown }} input
  */
 function setGameSeed({ name, value }) {
@@ -34,4 +66,4 @@ function advanceGameTo({ name, time }) {
   return game.advanceTo(time);
 }
 
-module.exports = { readGameState, setGameSeed, advanceGameTo };
+module.exports = { readGameState, readGameRecording, readGameSnapshot, isGameInPhase, setGameSeed, advanceGameTo };

@@ -222,7 +222,12 @@ async function firstSolidTargets(page, hookName) {
   return [0, 1, 2].map((lane) => targets.find((target) => target.lane === lane));
 }
 
-/** @param {import('playwright').Page} page @param {Target} target @param {string} key @param {string} hookName */
+/**
+ * @param {import('playwright').Page} page
+ * @param {Target} target
+ * @param {string} key
+ * @param {string} hookName
+ */
 async function inputAt(page, target, key, hookName) {
   await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: target.time });
   await page.keyboard.press(key);
@@ -316,7 +321,7 @@ async function runBrowser({ browser, url, config = {} }) {
       await page.goto(url, { waitUntil: 'load' });
       await page.waitForFunction((name) => Boolean(window[name] && window[name].getState), hookName);
       await startRound(page, TEST_SEED, selector(selectors, 'start'), hookName);
-      await page.evaluate((name) => window[name].advanceTo(1000), hookName);
+      await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 1000 });
       const arena = await page.evaluate(({ arenaSelector, wrapSelector, width, height }) => {
         const canvas = document.querySelector(arenaSelector);
         const wrap = document.querySelector(wrapSelector);
@@ -342,7 +347,7 @@ async function runBrowser({ browser, url, config = {} }) {
       if (!arena.marker || arena.marker.y <= arena.canvas.top || arena.marker.y >= Math.min(arena.canvas.bottom, viewport[1])) {
         throw new Error(`Judgement stripe is not inside the visible arena at ${viewport.join('x')}.`);
       }
-      await page.evaluate((name) => window[name].advanceTo(90000), hookName);
+      await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
       const next = await page.locator(selector(selectors, 'next')).evaluate((element) => {
         const rect = element.getBoundingClientRect();
         return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, scrollHeight: document.documentElement.scrollHeight };
@@ -370,11 +375,9 @@ async function runBrowser({ browser, url, config = {} }) {
     const targets = await firstSolidTargets(page, hookName);
     if (targets.some((target) => !target)) throw new Error('Seeded schedule did not provide a solid target in every lane.');
     for (const target of targets.slice().sort((a, b) => a.time - b.time)) await inputAt(page, target, keys[target.lane], hookName);
-    const evidence = await page.evaluate((name) => ({
-      recording: window[name].getRecording(),
-      score: window[name].getState().score,
-      keys: window.__boothTrustedKeys,
-    }), hookName);
+    const snapshot = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
+    const keysAtInput = await page.evaluate(() => window.__boothTrustedKeys);
+    const evidence = { recording: snapshot.recording, score: snapshot.state.score, keys: keysAtInput };
     const lanes = evidence.recording.map((item) => item.lane).sort();
     if (JSON.stringify(lanes) !== JSON.stringify([0, 1, 2])) {
       throw new Error(`Expected one recorded input per lane; received ${JSON.stringify(evidence.recording)}.`);
@@ -408,18 +411,16 @@ async function runBrowser({ browser, url, config = {} }) {
 
     const playAndFinish = async (seed, trigger, positiveRound) => {
       await startRound(page, seed, trigger, hookName);
-      const targets = positiveRound ? await page.evaluate((name) => window[name].getState().targets
-        .filter((target) => !target.decoy).sort((a, b) => a.time - b.time), hookName) : [];
+      const targets = positiveRound ? (await page.evaluate(pageGameHooks.readGameState, hookName)).targets
+        .filter((target) => !target.decoy).sort((a, b) => a.time - b.time) : [];
       const keyOffset = await page.evaluate(() => window.__boothTrustedKeys.length);
       if (positiveRound) {
         if (targets.length < 28) throw new Error(`Seed ${seed} provided only ${targets.length} solid targets; at least 28 are required.`);
         for (const target of targets) await inputAt(page, target, keys[target.lane], hookName);
       }
-      const played = await page.evaluate(({ name, offset }) => ({
-        score: window[name].getState().score,
-        recording: window[name].getRecording(),
-        trustedKeys: window.__boothTrustedKeys.slice(offset),
-      }), { name: hookName, offset: keyOffset });
+      const playedSnapshot = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
+      const trustedKeys = await page.evaluate((offset) => window.__boothTrustedKeys.slice(offset), keyOffset);
+      const played = { score: playedSnapshot.state.score, recording: playedSnapshot.recording, trustedKeys };
       if (positiveRound && (played.score <= 0 || played.recording.length !== targets.length
         || played.trustedKeys.length !== targets.length
         || played.trustedKeys.some((event, index) => !event.trusted || event.key !== keys[targets[index].lane]))) {
@@ -428,9 +429,9 @@ async function runBrowser({ browser, url, config = {} }) {
       if (!positiveRound && (played.score !== 0 || played.recording.length !== 0 || played.trustedKeys.length !== 0)) {
         throw new Error(`Seed ${seed} zero-score audit round unexpectedly recorded input or score: ${JSON.stringify(played)}.`);
       }
-      await page.evaluate((name) => window[name].advanceTo(90000), hookName);
-      await page.waitForFunction((name) => window[name].getState().phase === 'results', hookName);
-      const finalScore = await page.evaluate((name) => window[name].getState().score, hookName);
+      await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
+      await page.waitForFunction(pageGameHooks.isGameInPhase, { name: hookName, phase: 'results' });
+      const finalScore = (await page.evaluate(pageGameHooks.readGameState, hookName)).score;
       if (positiveRound ? finalScore <= 0 : finalScore !== 0) {
         throw new Error(`Seed ${seed} finalized with score ${finalScore}; expected ${positiveRound ? 'a positive' : 'zero'} stored score.`);
       }
@@ -507,26 +508,26 @@ async function runBrowser({ browser, url, config = {} }) {
     await startRound(page, TEST_SEED, start, hookName);
     const target = (await firstSolidTargets(page, hookName))[0];
     await inputAt(page, target, keys[target.lane], hookName);
-    const before = await page.evaluate((name) => ({ state: window[name].getState(), recording: window[name].getRecording() }), hookName);
+    const before = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
     if (before.state.score <= 0 || before.recording.length === 0) throw new Error('Reset precondition failed: the first round had no recorded positive hit.');
-    await page.evaluate((name) => window[name].advanceTo(90000), hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     await page.locator(next).click();
-    const afterNext = await page.evaluate((name) => ({ state: window[name].getState(), recording: window[name].getRecording() }), hookName);
+    const afterNext = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
     if (afterNext.state.phase !== 'playing' || afterNext.state.score !== 0 || afterNext.state.combo !== 0
       || afterNext.state.bestCombo !== 0 || afterNext.recording.length !== 0) {
       throw new Error(`Immediate Next did not reset live gameplay state: ${JSON.stringify({ phase: afterNext.state.phase, score: afterNext.state.score, combo: afterNext.state.combo, bestCombo: afterNext.state.bestCombo, recording: afterNext.recording.length })}.`);
     }
 
-    await page.evaluate((name) => window[name].advanceTo(90000), hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     await page.waitForFunction((s) => /^Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(document.querySelector(s)?.textContent || ''), selector(selectors, 'announcer'), { timeout: 2000 });
-    await page.evaluate((name) => window[name].advanceTo(104999), hookName);
-    const beforeWarning = await page.evaluate((name) => window[name].getState().phase, hookName);
-    await page.evaluate((name) => window[name].advanceTo(105000), hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 104999 });
+    const beforeWarning = (await page.evaluate(pageGameHooks.readGameState, hookName)).phase;
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 105000 });
     const warning = await page.locator(selector(selectors, 'announcer')).textContent();
-    await page.evaluate((name) => window[name].advanceTo(109999), hookName);
-    const beforeReset = await page.evaluate((name) => window[name].getState().phase, hookName);
-    await page.evaluate((name) => window[name].advanceTo(110000), hookName);
-    const atReset = await page.evaluate((name) => window[name].getState().phase, hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 109999 });
+    const beforeReset = (await page.evaluate(pageGameHooks.readGameState, hookName)).phase;
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 110000 });
+    const atReset = (await page.evaluate(pageGameHooks.readGameState, hookName)).phase;
     if (beforeWarning !== 'results' || beforeReset !== 'results' || atReset !== 'ready') {
       throw new Error(`20-second idle boundary was incorrect: 14.999s=${beforeWarning}, 19.999s=${beforeReset}, 20.000s=${atReset}.`);
     }
@@ -548,9 +549,10 @@ async function runBrowser({ browser, url, config = {} }) {
     await startRound(page, TEST_SEED, start, hookName);
     const target = (await firstSolidTargets(page, hookName))[1];
     await inputAt(page, target, keys[target.lane], hookName);
-    const passedHit = await page.evaluate((name) => ({score:window[name].getState().score,recording:window[name].getRecording().length}),hookName);
+    const hitSnapshot = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
+    const passedHit = { score: hitSnapshot.state.score, recording: hitSnapshot.recording.length };
     if(passedHit.score<=0||passedHit.recording<1)throw new Error('Stale-state precondition did not record positive input.');
-    await page.evaluate((name) => window[name].advanceTo(90000), hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     const oldDescription = await page.locator(next).evaluate((button) => {
       const ids = (button.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       return { ids, text: ids.map((id) => document.getElementById(id)?.textContent || '').join(' ').trim() };
@@ -561,13 +563,16 @@ async function runBrowser({ browser, url, config = {} }) {
     await page.locator(next).click({timeout:350});
     await page.waitForTimeout(475);
     const after = await page.evaluate(({ announcerSelector, ids, name }) => {
-      const state = window[name].getState();
+      /** @type {Record<string, unknown>} */
+      const namedHooks = /** @type {unknown} */ (window);
+      const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+      const state = game.getState();
       return {
         phase: state.phase,
         score: state.score,
         combo: state.combo,
         bestCombo: state.bestCombo,
-        recording: window[name].getRecording(),
+        recording: game.getRecording(),
         live: document.querySelector(announcerSelector)?.textContent || '',
         descriptions: ids.map((id) => document.getElementById(id)?.textContent || ''),
       };
@@ -814,31 +819,39 @@ async function runBrowser({ browser, url, config = {} }) {
       }).observe(region, { subtree: true, childList: true, characterData: true });
     }, { announcerSelector: announcer, nextSelector: next });
     await startRound(page, TEST_SEED, start, hookName);
-    const targets = await page.evaluate((name) => window[name].getState().targets
-      .filter((target) => !target.decoy).sort((a, b) => a.time - b.time), hookName);
+    const targets = (await page.evaluate(pageGameHooks.readGameState, hookName)).targets
+      .filter((target) => !target.decoy).sort((a, b) => a.time - b.time);
     if (targets.length < 28) throw new Error(`Seed ${TEST_SEED} provided only ${targets.length} solid targets; at least 28 are required.`);
     const keyOffset = await page.evaluate(() => window.__boothTrustedKeys.length);
     for (const target of targets) await inputAt(page, target, keys[target.lane], hookName);
-    const played = await page.evaluate(({ name, offset }) => ({
-      phase: window[name].getState().phase,
-      score: window[name].getState().score,
-      recording: window[name].getRecording(),
-      trustedKeys: window.__boothTrustedKeys.slice(offset),
-    }), { name: hookName, offset: keyOffset });
+    const played = await page.evaluate(({ name, offset }) => {
+      /** @type {Record<string, unknown>} */
+      const namedHooks = /** @type {unknown} */ (window);
+      const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+      const state = game.getState();
+      return {
+        phase: state.phase,
+        score: state.score,
+        recording: game.getRecording(),
+        trustedKeys: window.__boothTrustedKeys.slice(offset),
+      };
+    }, { name: hookName, offset: keyOffset });
     if (played.phase !== 'playing' || played.score <= 0 || played.recording.length !== targets.length
       || played.trustedKeys.length !== targets.length
       || played.trustedKeys.some((event, index) => !event.trusted || event.key !== keys[targets[index].lane])) {
       throw new Error(`Result announcement round did not earn a positive score from every expected trusted hit before finishing: ${JSON.stringify({ targets: targets.length, ...played })}.`);
     }
-    await page.evaluate((name) => {
-      window[name].advanceTo(90000);
-    }, hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     const result = await page.locator(next).evaluate((button, name) => {
       const ids = (button.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       const references = ids.map((id) => document.getElementById(id)).filter(Boolean);
+      /** @type {Record<string, unknown>} */
+      const namedHooks = /** @type {unknown} */ (window);
+      const game = /** @type {BrowserGameHooks} */ (namedHooks[name]);
+      const state = game.getState();
       return {
-        phase: window[name].getState().phase,
-        score: window[name].getState().score,
+        phase: state.phase,
+        score: state.score,
         focused: document.activeElement === button,
         ids,
         description: references.map((node) => node.textContent.trim()).join(' ').trim(),
@@ -877,18 +890,19 @@ async function runBrowser({ browser, url, config = {} }) {
     await loadApp(page, url, hookName);
 
     const playToFirstDecoy = async (pressDecoy) => {
-      await page.evaluate(({ seed, name }) => window[name].setSeed(seed), { seed: TEST_SEED, name: hookName });
+      await page.evaluate(pageGameHooks.setGameSeed, { name: hookName, value: TEST_SEED });
       await page.locator(start).click();
-      await page.waitForFunction((name) => window[name].getState().phase === 'playing', hookName);
-      const targets = await page.evaluate((name) => window[name].getState().targets, hookName);
+      await page.waitForFunction(pageGameHooks.isGameInPhase, { name: hookName, phase: 'playing' });
+      const targets = (await page.evaluate(pageGameHooks.readGameState, hookName)).targets;
       const decoy = targets.find((target) => target.decoy);
       if (!decoy) throw new Error('The deterministic seed contains no decoy target.');
       const sequence = targets.filter((target) => target.time <= decoy.time && (!target.decoy || target.id === decoy.id)).sort((a, b) => a.time - b.time);
       for (const target of sequence) {
-        await page.evaluate(({ time, name }) => window[name].advanceTo(time), { time: target.time, name: hookName });
+        await page.evaluate(pageGameHooks.advanceGameTo, { time: target.time, name: hookName });
         if (!target.decoy || pressDecoy) await page.keyboard.press(keys[target.lane]);
       }
-      return page.evaluate((name) => ({ score: window[name].getState().score, recording: window[name].getRecording() }), hookName);
+      const snapshot = await page.evaluate(pageGameHooks.readGameSnapshot, hookName);
+      return { score: snapshot.state.score, recording: snapshot.recording };
     };
 
     const skipped = await playToFirstDecoy(false);
@@ -922,7 +936,7 @@ async function runBrowser({ browser, url, config = {} }) {
     if (application.role !== 'application' || !application.name || !application.focused || namedApplicationCount !== 1) {
       throw new Error(`Playing focus did not move to a uniquely named application region: ${JSON.stringify({ application, namedApplicationCount })}.`);
     }
-    await page.evaluate((name) => window[name].advanceTo(90000), hookName);
+    await page.evaluate(pageGameHooks.advanceGameTo, { name: hookName, time: 90000 });
     const nextFocused = await page.locator(next).evaluate((element) => document.activeElement === element && element.tagName === 'BUTTON');
     const namedNextCount = await page.getByRole('button', { name: /next player/i }).count();
     if (!nextFocused || namedNextCount !== 1) throw new Error(`Results focus did not move to the named Next player button (focused=${nextFocused}, roleCount=${namedNextCount}).`);

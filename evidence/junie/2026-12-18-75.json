@@ -1,0 +1,25 @@
+{
+  "attempt": "75",
+  "exitCode": 0,
+  "taskName": "Clean Up Scope B Diagnostics and Duplicate Helpers",
+  "prompt": "Scope B cleanup pass 1 on isolated d84ca35, with current WebStorm raw report at evidence/inspect/m6-scope-b-h-main-d84ca35.json. Use unchanged Scope A/B/profile and don't edit engine/game/assets or tests' thresholds. Prioritize concrete work: (1) fix all four JSCommentMatchesSignature diagnostics in booth-check cli.cjs:297 and browser.cjs:226 by real multiline individual @param declarations; use actual types rather than any or suppressions. (2) address duplicated portions in m4b-view.cjs/m4e-view.cjs using a single local tool helper where genuinely equivalent; keep each CLI's screenshot files/dimensions/mode/side effects/exports and independently verify wrapper behavior. (3) if feasible, fix only the concrete highest-frequency unresolved properties in booth-check/browser.cjs via accurate Playwright page hook/DTO types; never move unrelated Node into browser, weaken assertions, broaden scope, or annotate everything blindly. Preserve browser/layout composites, working 6 network/audio checks and all 10 fixture detections. Full booth-check, long performance, IDE and commit are controller only. Run node --check on changed scripts and local noninteractive unit tests; do not drive a native desktop, perform network beyond loopback, or touch files outside this clone. Preserve useful notes about which raw locations changed and what remains. No production code, other worktrees, IDE scopes/rules, or commits.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 86,
+      "cost": 0.0,
+      "inputTokens": 31711,
+      "outputTokens": 34274,
+      "cacheInputTokens": 1415599,
+      "cacheCreateTokens": 212375
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1693959,
+      "costCredits": 0.0
+    }
+  ]
+}

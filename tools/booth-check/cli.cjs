@@ -293,7 +293,10 @@ function contentType(file) {
 
 async function startServer(overlays = new Map()) {
   const server = http.createServer(
-    /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */
+    /**
+     * @param {import('node:http').IncomingMessage} request
+     * @param {import('node:http').ServerResponse} response
+     */
     (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' }).end();
