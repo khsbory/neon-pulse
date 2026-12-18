@@ -12,8 +12,6 @@
   const LEAD_TIME_MS = 1200;
   const HIT_WINDOW_MS = 180;
   const LANE_COUNT = 3;
-  const OPENING_DURATION_MS = 10000;
-  const OPENING_INTERVAL_FACTOR = 1.25;
 
   function seedToUint32(seed) {
     if (typeof seed === 'number' && Number.isFinite(seed)) {
@@ -59,17 +57,16 @@
         }
       }
 
-      const decoyRoll = index === 11 ? 1 : random();
       targets.push({
         id: index,
         time: Math.round(time),
         lane: laneOrder[index % LANE_COUNT],
-        decoy: index === 11 || (index >= 3 && decoyRoll < 0.16),
+        decoy: index === 11 || random() < 0.16,
         judged: false,
       });
 
       const interval = Math.max(760, initialInterval - index * intervalStep);
-      time += time < OPENING_DURATION_MS ? Math.round(interval * OPENING_INTERVAL_FACTOR) : interval;
+      time += interval;
     }
 
     return targets;
