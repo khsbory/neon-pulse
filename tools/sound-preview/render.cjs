@@ -122,8 +122,10 @@ function injectBridge(source) {
                 }
               }
             }
+          } else if (event.type === 'count-beat') {
+            playBoothBeat({lane:1,decoy:false}, event.time, 'tick', true);
           } else if (event.type === 'voice') {
-            if (!['countdown', 'time', 'record'].includes(event.clip)) throw new Error('Unexpected voice clip');
+            if (!['countdown', 'three', 'two', 'one', 'go', 'time', 'record'].includes(event.clip)) throw new Error('Unexpected voice clip');
             const response = await fetch('/assets/announcer/' + event.clip + '.mp3');
             if (!response.ok) throw new Error('Missing voice clip: ' + event.clip);
             const voice = context.createBufferSource();
@@ -228,6 +230,10 @@ async function createServer(source) {
       '/game.js': [null, 'text/javascript; charset=utf-8'],
       '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
       '/assets/announcer/countdown.mp3': ['assets/announcer/countdown.mp3', 'audio/mpeg'],
+      '/assets/announcer/three.mp3': ['assets/announcer/three.mp3', 'audio/mpeg'],
+      '/assets/announcer/two.mp3': ['assets/announcer/two.mp3', 'audio/mpeg'],
+      '/assets/announcer/one.mp3': ['assets/announcer/one.mp3', 'audio/mpeg'],
+      '/assets/announcer/go.mp3': ['assets/announcer/go.mp3', 'audio/mpeg'],
       '/assets/announcer/time.mp3': ['assets/announcer/time.mp3', 'audio/mpeg'],
       '/assets/announcer/record.mp3': ['assets/announcer/record.mp3', 'audio/mpeg'],
     };
