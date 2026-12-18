@@ -18,7 +18,7 @@ for(const mirror of [false,true,true,false,false,true]){
  result.inputs>0||a.fail('no matched input exercised');const after=await proof.sample();a.ok(after.visible&&after.focused&&after.nativeFrontmost);
  let board=null;
  if(mirror){
-  a.ok(q,'mirror popup required');
+  if (!q) throw new Error('mirror popup required');
   board=await q.locator('#spectator-mirror').evaluate(e=>({phase:e.dataset.phase,score:e.dataset.score,age:performance.timeOrigin+performance.now()-Number(e.dataset.renderedAt),visible:document.visibilityState}));
   a.ok(board.phase==='playing'&&board.age<1000,JSON.stringify(board));
  }

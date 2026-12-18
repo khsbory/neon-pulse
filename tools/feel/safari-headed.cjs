@@ -14,6 +14,7 @@ const assets={}, sha256={};
 for(const [f,type] of Object.entries({'index.html':'text/html','game.js':'application/javascript','engine.js':'application/javascript','styles.css':'text/css'})){
  const body=fs.readFileSync(path.join(root,f));assets['/'+f]={body,type};sha256[f]=createHash('sha256').update(byteView(body)).digest('hex');
 }
+/** @returns {Pick<import('../types').NativeAppFocusSample, 'nativeFrontmost'>} */
 const state=()=>JSON.parse(execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',`ObjC.import('AppKit'); const a=$.NSWorkspace.sharedWorkspace.frontmostApplication; JSON.stringify({nativeFrontmost:ObjC.unwrap(a.bundleIdentifier)==='com.apple.Safari'});`],{encoding:'utf8',timeout:5000}));
 
 const script=`(${install.toString()})({compareCanvas:false});
@@ -62,6 +63,7 @@ const server=http.createServer(
    const nativeEnd=state();reply(200,'text/plain','ok');
    if(x.error){console.error(String(x.error));return end(1);}
    const {data}=x, frame=stats(data.frames), nextFrame=stats(data.inputs.map(i=>i.nextRaf).filter(Number.isFinite));
+   /** @type {Record<'start' | 'end', {visible: boolean, focused: boolean, nativeFrontmost: boolean}>} */
    const focus={start:{...x.start,...nativeStart},end:{...x.end,...nativeEnd}};
    const valid=Object.values(focus).every(f=>f.visible&&f.focused&&f.nativeFrontmost)&&x.mute&&!x.errors.length&&!data.invalid&&data.recorded===data.planned&&nextFrame.n===data.planned&&data.phase==='results'&&data.engineMs===90000&&data.elapsedMs>=90000&&data.elapsedMs<=91000&&x.wallMs>=88000&&x.wallMs<=105000;
    const gates={frameP95:frame.p95<=limits.frameP95,frameP99:frame.p99<=limits.frameP99,nextFrameP95:nextFrame.p95<=limits.visualP95};

@@ -122,6 +122,11 @@ export interface BrowserGameHooks {
 export type PageGameHooks = Pick<BrowserGameHooks, 'getState' | 'setSeed' | 'advanceTo' | 'getRecording'>;
 export type NamedPageGameHooks = Record<string, PageGameHooks>;
 
+export interface NativeAppFocusSample {
+  nativeFrontmost: boolean;
+  pid: number;
+}
+
 export interface FeelProbe {
   kind: 'judge' | 'visual' | 'audio';
   id: number | string;

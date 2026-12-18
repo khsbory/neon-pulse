@@ -74,9 +74,7 @@ function measure({ canvas, background, wrap, text }) {
   const computedStyleFor = (element) => (element === wrap
     ? { backgroundColor: 'rgb(8, 15, 29)', overflowX: 'visible', overflowY: 'visible', opacity: '1', display: 'block', visibility: 'visible' }
     : element.style);
-  const loadMeasure = vm.compileFunction(measureSource, ['getComputedStyle'], {
-    parsingContext: vm.createContext(sandbox),
-  });
+  const loadMeasure = vm.runInNewContext(`(getComputedStyle) => {\n${measureSource}\n}`, sandbox);
   loadMeasure(computedStyleFor);
   return sandbox.module.exports({
     arenaSelector: '#arena',

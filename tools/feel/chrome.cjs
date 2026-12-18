@@ -153,6 +153,7 @@ await (async()=>{
 // Playwright supplies these defaults unless explicitly removed; keep real foreground policy.
 const noThrottleOverrides=['--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-features=CalculateNativeWinOcclusion'];
 const samplePage=()=>({visible:document.visibilityState==='visible',visibilityState:document.visibilityState,focused:document.hasFocus(),inner:[innerWidth,innerHeight],outer:[outerWidth,outerHeight],position:[screenX,screenY],screen:[screen.width,screen.height],dpr:devicePixelRatio});
+/** @returns {import('../types').NativeAppFocusSample} */
 function macApp(pid,activate=false){return JSON.parse(execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',`ObjC.import('AppKit'); const a=$.NSRunningApplication.runningApplicationWithProcessIdentifier(${Number(pid)}); if(${activate}) a.activateWithOptions(2); const f=$.NSWorkspace.sharedWorkspace.frontmostApplication; JSON.stringify({nativeFrontmost:Number(f.processIdentifier)===${Number(pid)},pid:${Number(pid)}});`],{encoding:'utf8',timeout:5000}));}
 async function foregroundChrome(browser,page,session){
  const global=await browser.newBrowserCDPSession();

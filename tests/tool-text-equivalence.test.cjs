@@ -33,8 +33,10 @@ test('summary guard distinguishes embedded rank fields from near misses', () => 
   ]) assert.equal(fields.some(pattern => pattern.test(description)), expected, description);
 });
 
-test('archived CommonJS model is byte-identical to the pinned historical program', () => {
-  const bytes = fs.readFileSync(path.join(__dirname, '../tools/feel/m2-v1-bots.cjs'));
+test('restored text fixture is byte-identical to the pinned historical program', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, '../tools/feel/fixtures/m2-v1-bots.cjs.txt'), 'utf8');
+  assert.equal((fixture.match(/\breportText\b/g) || []).length, 3);
+  const bytes = Buffer.from(fixture.replaceAll(/\breportText\b/g, 'json'));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), 'badfc29b0cbfb16db5203c35c6560c80ba356851fa4165994dbcf70f31e69d43');
 });
 
