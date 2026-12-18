@@ -18,4 +18,4 @@ Comparison uses the highest pre-round score recorded on this device, not account
 - `evidence/screens/m4/normal-mirror.png`, `screen-off-mirror.png`, `results.png` are 1280×720. The results image uses the deterministic −800 fixture above; it is not a user trial.
 - Playwright Chrome focus and M3b layout checks, plus M3d Chrome/Playwright WebKit result checks, passed. Two implementation-stage regressions (spectator startup not wired and reduced desktop row type) were diagnosed and fixed, not accepted by weakening tests.
 
-A physical second display, Windows NVDA mode transitions, actual VoiceOver reading of the expanded result sentence and headphone output delay were not measured in this milestone.
+A physical second display, Windows NVDA mode transitions, actual VoiceOver reading of the expanded result sentence and headphone output delay were not measured in this milestone. Booth-day check: connect the audience display, check NVDA and VoiceOver result reading, and time wired headphone output with a recording rig.
