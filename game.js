@@ -616,9 +616,7 @@
     hearInstructionsButton.disabled = instructionSpeaking || resultVoicePending || waitingToStart;
   }
 
-  function stopCountdownVoice() {
-    countdownToken += 1;
-    countdownPending = false;
+  function clearCountdownVoiceState() {
     countdownPlan = null;
     countdownVoiceSources.forEach((source) => {
       source.onended = null;
@@ -642,6 +640,12 @@
     updateCountdownControls();
   }
 
+  function stopCountdownVoice() {
+    countdownToken += 1;
+    countdownPending = false;
+    clearCountdownVoiceState();
+  }
+
   function cancelCountdown(startRound = false) {
     const wasPending = countdownPending;
     const hadRoundDeadline = countdownRoundTimer !== null;
@@ -651,27 +655,7 @@
     countdownRoundTimer = null;
     countdownPending = false;
     if (wasPending) stopBoothVoice();
-    countdownPlan = null;
-    countdownVoiceSources.forEach((source) => {
-      source.onended = null;
-      try {
-        source.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
-      } catch (error) {
-        // A scheduled voice may already have ended.
-      }
-    });
-    countdownVoiceSources.clear();
-    if (countdownPreviewSource) {
-      countdownPreviewSource.onended = null;
-      try {
-        countdownPreviewSource.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
-      } catch (error) {
-        // A scheduled preview may already have ended.
-      }
-      countdownPreviewSource = null;
-    }
-    countdownPreviewEvent = null;
-    updateCountdownControls();
+    clearCountdownVoiceState();
     if (startRound && (wasPending || hadRoundDeadline) && phase !== 'playing' && !instructionSpeaking) startRoundImmediately();
   }
 
