@@ -1,0 +1,25 @@
+{
+  "attempt": "10",
+  "exitCode": 0,
+  "taskName": "Improve Accessible Instructions and Playing-State Layout",
+  "prompt": "M3b design followup. Modify only index.html/game.js/styles.css as needed. Previous design hides detailed .panel-rule and .panel-help visually but Hear instructions still speaks only 9 words. Speak that exact concise line followed by screen-reader-only detailed instructions, via the same single local voice with existing guarded start/end. Use readable punctuation and spoken arrow names. Keep 9-word start announcement and no autoplay; if no voice, honest fallback. Ensure the concise ready instruction has adjacent explicit key diagrams at the ready panel (existing bottom key row fine only if in panel too). Actually collapse the intro during playing: keep the Neon Pulse brand and HUD, remove 'Own the moment.' and intro block from playing, leaving existing compact start/results treatment. Keep arena fully visible, and colors/engine/timing/audio gameplay unmodified, no external assets/calls/git. Preserve H behavior. Our QA updates fake-speech exact-text assertion separately.",
+  "result": "Updated the ready-screen instructions and playing layout while keeping gameplay, audio, timing, and H behavior unchanged.\n\n### Changes\n- Hear instructions now speaks the unchanged concise line followed by detailed screen-reader-only instructions, using the existing single local voice and guarded speech lifecycle.\n- Added a labeled arrow-key diagram in the ready panel and hide the intro only while playing, preserving the Neon Pulse brand and HUD.\n\n### Verification\n- `node --check game.js`, `node tests/engine.test.cjs`, and static accessibility/layout assertions passed.\n\n### Notes\n- Browser interaction tests were unavailable because Playwright is not installed; no dependencies were installed.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 55,
+      "cost": 0.0,
+      "inputTokens": 19114,
+      "outputTokens": 12921,
+      "cacheInputTokens": 547187,
+      "cacheCreateTokens": 95783
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 675005,
+      "costCredits": 0.0
+    }
+  ]
+}

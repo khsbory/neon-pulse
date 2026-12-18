@@ -44,8 +44,13 @@
               <h2 id="panel-title">Lock in your focus.</h2>
               <div id="ready-content">
                 <p class="start-instruction" id="start-instruction">Press matching arrows at the line; ignore crossed decoys.</p>
-                <p class="panel-rule sr-only">Press <b>←</b>, <b>↓</b>, or <b>→</b> when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold—do not press.</strong></p>
+                <p class="panel-rule sr-only">Press the left arrow key, down arrow key, or right arrow key when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold; do not press.</strong></p>
                 <p class="panel-help sr-only">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start.</p>
+                <div class="lane-guide ready-lane-guide" aria-label="Lane keys">
+                  <span class="guide-item"><kbd>←</kbd><span>LEFT</span></span>
+                  <span class="guide-item"><kbd>↓</kbd><span>CENTER</span></span>
+                  <span class="guide-item"><kbd>→</kbd><span>RIGHT</span></span>
+                </div>
                 <button class="instruction-button" id="hear-instructions-button" type="button" aria-describedby="instruction-status">Hear instructions</button>
                 <p class="instruction-status" id="instruction-status" role="status" aria-live="polite" aria-atomic="true"></p>
                 <button class="start-button" id="start-button" type="button">START RUN <span aria-hidden="true">↗</span></button>

@@ -4,6 +4,7 @@
   const engineApi = window.GameEngine;
   const canvas = document.getElementById('arena');
   const context = canvas && canvas.getContext('2d');
+  const main = document.querySelector('main');
   const panel = document.getElementById('screen-panel');
   const title = document.getElementById('panel-title');
   const kicker = document.getElementById('panel-kicker');
@@ -12,6 +13,10 @@
   const startButton = document.getElementById('start-button');
   const hearInstructionsButton = document.getElementById('hear-instructions-button');
   const startInstruction = document.getElementById('start-instruction').textContent.trim();
+  const instructionDetails = [
+    document.querySelector('.panel-rule').textContent.trim(),
+    document.querySelector('.panel-help').textContent.trim(),
+  ].join(' ');
   const instructionStatus = document.getElementById('instruction-status');
   const nextButton = document.getElementById('next-button');
   const soundButton = document.getElementById('sound-button');
@@ -280,7 +285,7 @@
       return;
     }
 
-    const utterance = new Utterance(startInstruction);
+    const utterance = new Utterance(`${startInstruction} ${instructionDetails}`);
     utterance.voice = voice;
     utterance.onstart = () => {
       if (instructionUtterance === utterance) instructionStatus.textContent = 'Speaking instructions. Starting is paused.';
@@ -433,6 +438,7 @@
   }
 
   function showPanel(mode) {
+    main.classList.toggle('is-playing', mode === 'playing');
     panel.hidden = mode === 'playing';
     panel.classList.toggle('is-ready', mode === 'ready');
     panel.classList.toggle('is-results', mode === 'results');
