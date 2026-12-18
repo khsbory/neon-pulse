@@ -1010,6 +1010,21 @@
         limiter.oversample = '4x';
         compressor.connect(limiter);
         output = limiter;
+        try {
+          const sampleGuard = context.createWaveShaper();
+          const guardCeiling = ceiling - (2 ** -23);
+          const guardCurve = new Float32Array(4096);
+          for (let index = 0; index < guardCurve.length; index += 1) {
+            const input = (index * 2) / (guardCurve.length - 1) - 1;
+            guardCurve[index] = Math.sign(input) * Math.min(Math.abs(input), guardCeiling);
+          }
+          sampleGuard.curve = guardCurve;
+          sampleGuard.oversample = 'none';
+          output.connect(sampleGuard);
+          output = sampleGuard;
+        } catch (error) {
+          // Keep the existing output path when a final sample guard is unavailable.
+        }
       }
       output.connect(context.destination);
       masterAudioContext = context;
@@ -1063,7 +1078,7 @@
       const decoy = Boolean(target.decoy);
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      const filter = decoy ? createLowpassFilter(start, 1500) : null;
+      const filter = decoy ? createLowpassFilter(start, frequency * 4.5) : null;
       oscillator.type = decoy ? 'sawtooth' : 'sine';
       const cueFrequency = isJudgement ? frequency : frequency * 0.5;
       oscillator.frequency.setValueAtTime(cueFrequency, start);
@@ -1096,6 +1111,7 @@
       let snare = null;
       let snareHighpass = null;
       let snareGain = null;
+      const fillHits = [];
       const duck = context.createGain();
       duck.gain.setValueAtTime(1, now);
       if (start - 0.008 > now) duck.gain.setValueAtTime(1, start - 0.008);
@@ -1148,6 +1164,53 @@
       hat.start(start);
       hat.stop(start + 0.032);
 
+      if (Number.isInteger(beatIndex) && beatIndex >= 0 && beatIndex % 16 === 15) {
+        const fillOffsets = [0, 0.15, 0.3, 0.45];
+        for (let hitIndex = 0; hitIndex < fillOffsets.length; hitIndex += 1) {
+          const fillStart = start + fillOffsets[hitIndex];
+          const fillDuration = 0.032;
+          const fillSeedText = `fill:${beatIndex}:${target.id == null ? '' : target.id}:${target.lane}:${judgement}:${hitIndex}`;
+          let fillSeed = 2166136261;
+          for (let index = 0; index < fillSeedText.length; index += 1) {
+            fillSeed = Math.imul(fillSeed ^ fillSeedText.charCodeAt(index), 16777619);
+          }
+          fillSeed >>>= 0;
+          const fillBufferLength = Math.max(1, Math.floor((context.sampleRate || 44100) * fillDuration));
+          const fillBuffer = context.createBuffer(1, fillBufferLength, context.sampleRate || 44100);
+          const fillSamples = fillBuffer.getChannelData(0);
+          for (let index = 0; index < fillSamples.length; index += 1) {
+            fillSeed = (Math.imul(fillSeed, 1664525) + 1013904223) >>> 0;
+            fillSamples[index] = (fillSeed / 2147483648) - 1;
+          }
+          const fillHat = context.createBufferSource();
+          const fillHighpass = context.createBiquadFilter();
+          const fillGain = context.createGain();
+          const overlapsCueDuck = audioEvents.some((event, eventIndex) => {
+            if (eventIndex === beatIndex) return false;
+            const cueStart = context.currentTime + Math.max(0, event.time - roundElapsed) / 1000;
+            const cueDuration = event.judgement === true ? 0.12 : event.judgement === 'tick' ? 0.03 : event.target.decoy ? 0.09 : 0.05;
+            return fillStart <= cueStart + cueDuration + 0.035
+              && fillStart + fillDuration >= cueStart - 0.008;
+          });
+          const fillPeak = 0.0025 * (overlapsCueDuck ? duckLevel : 1);
+          fillHat.buffer = fillBuffer;
+          fillHighpass.type = 'highpass';
+          fillHighpass.frequency.setValueAtTime(3400, fillStart);
+          fillHighpass.Q.setValueAtTime(0.707, fillStart);
+          fillGain.gain.setValueAtTime(0.0001, fillStart);
+          fillGain.gain.exponentialRampToValueAtTime(fillPeak, fillStart + 0.002);
+          fillGain.gain.exponentialRampToValueAtTime(0.0001, fillStart + 0.028);
+          fillHat.connect(fillHighpass);
+          fillHighpass.connect(fillGain);
+          fillGain.connect(duck);
+          activeBeatSources.add(fillHat);
+          fillHat.onended = () => activeBeatSources.delete(fillHat);
+          fillHat.start(fillStart);
+          fillHat.stop(fillStart + fillDuration);
+          fillHits.push({ source: fillHat, atTime: fillStart });
+        }
+      }
+
       if (Number.isInteger(beatIndex) && beatIndex >= 0 && beatIndex % 4 === 3) {
         const snareDuration = 0.045;
         const snareBufferLength = Math.max(1, Math.floor((context.sampleRate || 44100) * snareDuration));
@@ -1181,7 +1244,7 @@
         snare.start(start);
         snare.stop(start + snareDuration);
       }
-      return { kick, kickGain, hat, highpass, hatGain, duck, snare, snareHighpass, snareGain };
+      return { kick, kickGain, hat, highpass, hatGain, duck, snare, snareHighpass, snareGain, start, fillHits };
     } catch (error) {
       return null;
     }
@@ -1209,32 +1272,46 @@
       const start = audioContext.currentTime + 0.005;
       const comboPitch = comboTier === 5 ? 988 : comboTier === 10 ? 1109 : comboTier === 20 ? 1319 : null;
       const nearCue = audioEvents.some((event) => Math.abs(event.time - roundElapsed) <= 165);
-      const peak = (nearCue ? 0.22 : 0.28) * feelScale * (comboTier ? 1.25 : 1);
+      const peak = (nearCue ? 0.22 : 0.28) * feelScale * (comboTier ? 1.15 : 1);
       const voices = grade === 'perfect'
         ? comboTier === 20 ? [1319] : [comboPitch || 880, 1319]
         : [grade === 'hit' ? 880 : 196];
       const duration = grade === 'perfect' ? 0.095 : grade === 'hit' ? 0.07 : 0.11;
       const attack = grade === 'perfect' ? 0.003 : grade === 'hit' ? 0.004 : 0.003;
-      for (const frequency of voices) {
+      const notes = grade === 'hit'
+        ? [
+          { frequency: 880, offset: 0, duration: 0.035, gainScale: 1 },
+          { frequency: 1047, offset: 0.035, duration: 0.035, gainScale: 1 },
+        ]
+        : grade === 'fail'
+          ? [
+            { frequency: 196, endFrequency: 130, type: 'square', gainScale: 1 },
+            { frequency: 392, endFrequency: 260, type: 'sine', gainScale: 10 ** (-6 / 20) },
+          ]
+          : voices.map((frequency) => ({ frequency, gainScale: 1 / voices.length }));
+      for (const note of notes) {
+        const noteStart = start + (note.offset || 0);
+        const noteDuration = note.duration || duration;
+        const notePeak = peak * note.gainScale;
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();
-        oscillator.type = grade === 'fail' ? 'square' : grade === 'hit' ? 'triangle' : 'sine';
-        oscillator.frequency.setValueAtTime(frequency, start);
-        if (grade === 'fail') {
-          oscillator.frequency.linearRampToValueAtTime(130, start + duration);
+        oscillator.type = note.type || (grade === 'hit' ? 'triangle' : 'sine');
+        oscillator.frequency.setValueAtTime(note.frequency, noteStart);
+        if (note.endFrequency) {
+          oscillator.frequency.linearRampToValueAtTime(note.endFrequency, noteStart + noteDuration);
         }
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.linearRampToValueAtTime(peak / voices.length, start + attack);
+        gain.gain.setValueAtTime(0.0001, noteStart);
+        gain.gain.linearRampToValueAtTime(notePeak, noteStart + attack);
         if (grade === 'fail') {
-          gain.gain.setValueAtTime(peak / voices.length, start + duration - 0.01);
-          gain.gain.linearRampToValueAtTime(0.0001, start + duration);
+          gain.gain.setValueAtTime(notePeak, noteStart + noteDuration - 0.01);
+          gain.gain.linearRampToValueAtTime(0.0001, noteStart + noteDuration);
         } else {
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+          gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + noteDuration);
         }
-        const filter = grade === 'fail' ? createLowpassFilter(start, 900) : null;
+        const filter = grade === 'fail' ? createLowpassFilter(noteStart, 900) : null;
         connectAudioVoice(oscillator, gain, lane, filter, master);
-        oscillator.start(start);
-        oscillator.stop(start + duration + 0.005);
+        oscillator.start(noteStart);
+        oscillator.stop(noteStart + noteDuration + 0.005);
       }
       if (Number.isFinite(tInput)) probeFeel({ kind: 'audio', id, tInput, tAudio: performance.now() });
       return true;
