@@ -1,0 +1,25 @@
+{
+  "attempt": "06",
+  "exitCode": 0,
+  "taskName": "Add Leaderboard Operations, Metrics, Dark Mode, and Timing Fix",
+  "prompt": "M3-02. Read notes/design-board-v3.md and notes/inspect-triage.md. Implement only booth ops, result metrics and H dark mode, and reproduced V1 timing-line flash bug in existing production game. Add leaderboard.html (and separate JS/CSS as useful), same-origin localStorage + BroadcastChannel, 10 rendered rows max, unique immutable run IDs, preserve automatically assigned public numbers, optional ASCII 3-letter initials default blank; no network; automated test hook getState().leaderboard length 10 remains, expose read-only getState().storedRunCount or persistent count to verify 100. Link same-origin scoreboard from game. On operator leaderboard only implement guarded simultaneous Shift+Delete keydown held overlapping (require both real modifiers, reject repeats, wrong modifiers and sequential nonoverlapping actions; no unguarded button; prompt not necessary if shortcut clearly labeled). Reset propagates across pages, never from gameplay, and clears numbering/records. Results display #timing-mae and #decoy-inhibition; mean absolute timing error across accurate hits only, decoy suppression count denominator all decoys, undefined when no hits/no decoys; never call reaction time. Expose metrics in getState if helpful. H on player page only toggles blackout of the game visuals (not spoken/start/results accessibility), preserves cues/inputs/clock/score, does not add a separate board or badge; ready/results aria-live reports screen on/off. Avoid stealing H when typing initials. Fix V1 target line flash using real elapsed clock for actionable markers not decorative clock. Retain existing speech and engine timing restored after M3-01. Do not run Git writes or alter tests, no network, no other projects. Write files early, avoid lengthy inspection. Run engine tests + syntax checks.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 71,
+      "cost": 0.0,
+      "inputTokens": 25169,
+      "outputTokens": 39438,
+      "cacheInputTokens": 1831812,
+      "cacheCreateTokens": 143947
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 2040366,
+      "costCredits": 0.0
+    }
+  ]
+}

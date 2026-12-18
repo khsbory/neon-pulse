@@ -17,7 +17,7 @@
           <span class="brand-mark" aria-hidden="true">N</span>
           <span>NEON<span class="brand-divider">/</span>PULSE</span>
         </a>
-        <div class="topbar-meta"><span class="live-dot" aria-hidden="true"></span> TRAINING ARENA <span class="meta-separator">·</span> SOLO RUN</div>
+        <div class="topbar-meta"><span class="live-dot" aria-hidden="true"></span> TRAINING ARENA <span class="meta-separator">·</span> SOLO RUN <span class="meta-separator">·</span> <a class="topbar-link" href="leaderboard.html">BOOTH LEADERBOARD</a></div>
       </header>
 
       <main id="main">
@@ -56,9 +56,14 @@
                   <div><span class="stat-label">FINAL SCORE</span><strong id="final-score">0</strong></div>
                   <div><span class="stat-label">BEST COMBO</span><strong id="final-combo">0</strong></div>
                 </div>
+                <div class="results-metrics">
+                  <div><span class="stat-label">TIMING MAE · MS</span><strong id="timing-mae">—</strong></div>
+                  <div><span class="stat-label">DECOY INHIBITION</span><strong id="decoy-inhibition">—</strong></div>
+                </div>
                 <div class="leaderboard-heading"><h3>LOCAL LEADERBOARD</h3><span>TOP 10</span></div>
                 <ol class="leaderboard" id="leaderboard"></ol>
                 <p class="storage-note" id="storage-note">Scores are saved on this device when browser storage is available.</p>
+                <p class="storage-note"><a href="leaderboard.html">Open the booth leaderboard</a></p>
                 <p class="restart-countdown" id="restart-countdown">Next player in 10 seconds</p>
                 <button class="start-button" id="next-button" type="button">NEXT PLAYER <span aria-hidden="true">↗</span></button>
               </div>

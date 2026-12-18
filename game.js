@@ -22,6 +22,8 @@
   const clockValue = document.getElementById('clock-value');
   const finalScore = document.getElementById('final-score');
   const finalCombo = document.getElementById('final-combo');
+  const timingMae = document.getElementById('timing-mae');
+  const decoyInhibition = document.getElementById('decoy-inhibition');
   const leaderboardElement = document.getElementById('leaderboard');
   const restartCountdown = document.getElementById('restart-countdown');
   const announcer = document.getElementById('game-announcer');
@@ -30,6 +32,8 @@
   const RESULT_IDLE_MS = 10000;
   const STORAGE_KEY = 'neon-pulse-leaderboard-v1';
   const PLAYER_NUMBER_KEY = 'neon-pulse-next-player-v1';
+  const RUN_KEY_PREFIX = 'neon-pulse-run-v1:';
+  const CHANNEL_NAME = 'neon-pulse-booth-v1';
   const DEFAULT_SEED = 0x4e50554c;
   const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 });
   const KEY_GLYPHS = Object.freeze(['←', '↓', '→']);
@@ -52,7 +56,8 @@
   let hookClockMode = false;
   let animationFrame = 0;
   let recording = [];
-  let leaderboard = readLeaderboard();
+  let storedRuns = readStoredRuns();
+  let leaderboard = topLeaderboard(storedRuns);
   let nextPlayerNumber = readNextPlayerNumber();
   let currentPlayerNumber = 1;
   let storageAvailable = canUseStorage();
@@ -66,8 +71,17 @@
   let completedFreezeMs = 0;
   let feelEffects = [];
   let resolvedTargetIds = new Set();
+  let accurateTimingErrors = [];
+  let visualScreenOn = true;
   let instructionSpeaking = false;
   let instructionUtterance = null;
+  let boothChannel = null;
+
+  try {
+    if (typeof window.BroadcastChannel === 'function') boothChannel = new window.BroadcastChannel(CHANNEL_NAME);
+  } catch (error) {
+    boothChannel = null;
+  }
 
   if (reducedMotionQuery && reducedMotionQuery.matches) reduceShakeCheckbox.checked = true;
 
@@ -134,28 +148,67 @@
     }
   }
 
-  function readLeaderboard() {
+  function isRunRecord(row) {
+    return row && typeof row.runId === 'string' && row.runId.length > 0
+      && Number.isFinite(row.score) && Number.isFinite(row.bestCombo)
+      && Number.isSafeInteger(row.playerNumber) && row.playerNumber > 0;
+  }
+
+  function topLeaderboard(runs) {
+    return runs.slice().sort((a, b) => b.score - a.score || b.bestCombo - a.bestCombo || a.playedAt.localeCompare(b.playedAt))
+      .slice(0, 10);
+  }
+
+  function readStoredRuns() {
+    const runs = [];
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (!saved) return [];
-      const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter((row) => row && Number.isFinite(row.score) && Number.isFinite(row.bestCombo))
-        .map((row, index) => ({
-          score: Math.max(0, Math.floor(row.score)),
-          bestCombo: Math.max(0, Math.floor(row.bestCombo)),
-          playerNumber: Number.isSafeInteger(row.playerNumber) && row.playerNumber > 0 ? row.playerNumber : index + 1,
-          playedAt: String(row.playedAt || ''),
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10);
+      const storage = window.localStorage;
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+        if (!key || !key.startsWith(RUN_KEY_PREFIX)) continue;
+        try {
+          const row = JSON.parse(storage.getItem(key));
+          if (isRunRecord(row)) runs.push({
+            runId: row.runId,
+            score: Math.max(0, Math.floor(row.score)),
+            bestCombo: Math.max(0, Math.floor(row.bestCombo)),
+            playerNumber: row.playerNumber,
+            playedAt: String(row.playedAt || ''),
+            initials: /^[A-Z]{3}$/.test(row.initials) ? row.initials : '',
+          });
+        } catch (error) {
+          // Ignore a malformed individual record and keep the remaining runs.
+        }
+      }
+
+      const legacy = JSON.parse(storage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(legacy)) {
+        legacy.forEach((row, index) => {
+          if (!row || !Number.isFinite(row.score) || !Number.isFinite(row.bestCombo)) return;
+          const playerNumber = Number.isSafeInteger(row.playerNumber) && row.playerNumber > 0 ? row.playerNumber : index + 1;
+          const playedAt = String(row.playedAt || '');
+          const runId = `legacy-${playerNumber}-${Math.floor(row.score)}-${index}`;
+          if (runs.some((run) => run.runId === runId)) return;
+          const migrated = {
+            runId,
+            score: Math.max(0, Math.floor(row.score)),
+            bestCombo: Math.max(0, Math.floor(row.bestCombo)),
+            playerNumber,
+            playedAt,
+            initials: /^[A-Z]{3}$/.test(row.initials) ? row.initials : '',
+          };
+          runs.push(migrated);
+          storage.setItem(`${RUN_KEY_PREFIX}${runId}`, JSON.stringify(migrated));
+        });
+      }
+      return runs;
     } catch (error) {
-      return [];
+      return runs;
     }
   }
 
   function readNextPlayerNumber() {
-    const firstUnused = leaderboard.reduce((highest, row) => Math.max(highest, row.playerNumber), 0) + 1;
+    const firstUnused = storedRuns.reduce((highest, row) => Math.max(highest, row.playerNumber), 0) + 1;
     try {
       const saved = Number(window.localStorage.getItem(PLAYER_NUMBER_KEY));
       return Number.isSafeInteger(saved) && saved > 0 ? Math.max(saved, firstUnused) : firstUnused;
@@ -164,14 +217,17 @@
     }
   }
 
-  function saveLeaderboard() {
+  function saveRun(run) {
+    storedRuns = storedRuns.filter((entry) => entry.runId !== run.runId);
+    storedRuns.push(run);
+    leaderboard = topLeaderboard(storedRuns);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
-      window.localStorage.setItem(PLAYER_NUMBER_KEY, String(nextPlayerNumber));
+      window.localStorage.setItem(`${RUN_KEY_PREFIX}${run.runId}`, JSON.stringify(run));
       storageAvailable = true;
     } catch (error) {
       storageAvailable = false;
     }
+    postBoothMessage({ type: 'run-added', runId: run.runId });
   }
 
   function saveNextPlayerNumber() {
@@ -257,13 +313,14 @@
 
   function updateLeaderboardView() {
     leaderboardElement.replaceChildren();
+    leaderboard = topLeaderboard(storedRuns);
     leaderboard.forEach((entry, index) => {
       const item = document.createElement('li');
       const rank = document.createElement('span');
       rank.className = 'rank';
       rank.textContent = `#${index + 1}`;
       const score = document.createElement('span');
-      score.textContent = `PLAYER ${formatPlayerNumber(entry.playerNumber)} · ${entry.score.toLocaleString()} points`;
+      score.textContent = `${entry.initials ? `${entry.initials} · ` : ''}PLAYER ${formatPlayerNumber(entry.playerNumber)} · ${entry.score.toLocaleString()} points`;
       const combo = document.createElement('span');
       combo.className = 'entry-combo';
       combo.textContent = `BEST ×${entry.bestCombo}`;
@@ -421,6 +478,7 @@
     saveNextPlayerNumber();
     gameEngine = engineApi.createEngine(roundSeed);
     recording = [];
+    accurateTimingErrors = [];
     resetFeelState();
     roundElapsed = 0;
     virtualClock = 0;
@@ -439,10 +497,15 @@
   }
 
   function addRunToLeaderboard(state) {
-    leaderboard.push({ score: state.score, bestCombo: state.bestCombo, playerNumber: currentPlayerNumber, playedAt: new Date().toISOString() });
-    leaderboard.sort((a, b) => b.score - a.score);
-    leaderboard = leaderboard.slice(0, 10);
-    saveLeaderboard();
+    const run = {
+      runId: createRunId(),
+      score: state.score,
+      bestCombo: state.bestCombo,
+      playerNumber: currentPlayerNumber,
+      playedAt: new Date().toISOString(),
+      initials: '',
+    };
+    saveRun(run);
   }
 
   function enterResults(state) {
@@ -452,6 +515,11 @@
     addRunToLeaderboard(state);
     finalScore.textContent = state.score.toLocaleString();
     finalCombo.textContent = String(state.bestCombo);
+    const metrics = calculateMetrics(state);
+    timingMae.textContent = metrics.timingMaeMs === null ? '—' : `${Math.round(metrics.timingMaeMs)} ms`;
+    decoyInhibition.textContent = metrics.decoyInhibitionRate === null
+      ? '—'
+      : `${metrics.decoysSuppressed}/${metrics.decoyCount} · ${Math.round(metrics.decoyInhibitionRate * 100)}%`;
     updateLeaderboardView();
     updateHud(state, DURATION_MS);
     showPanel('results');
@@ -511,6 +579,7 @@
     const state = gameEngine.input(lane, time);
     const tJudge = performance.now();
     const feedback = state.lastFeedback;
+    if (feedback && feedback.type === 'hit') accurateTimingErrors.push(feedback.timingErrorMs);
     const grade = feedback && feedback.type === 'hit'
       ? feedback.timingErrorMs <= 35 ? 'perfect' : 'hit'
       : 'fail';
@@ -540,6 +609,14 @@
     if (isInteractiveTarget(event.target)) return;
     if (event.repeat) {
       if (phase === 'playing' && (event.key === ' ' || event.key === 'Enter')) event.preventDefault();
+      return;
+    }
+
+    if (event.key.toLowerCase() === 'h' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      visualScreenOn = !visualScreenOn;
+      document.body.classList.toggle('screen-blackout', !visualScreenOn);
+      setAnnouncer(`Screen ${visualScreenOn ? 'on' : 'off'}.`);
       return;
     }
 
@@ -697,8 +774,8 @@
     ctx.strokeStyle = 'rgba(116, 153, 196, .2)';
     ctx.beginPath(); ctx.moveTo(width - pad, top); ctx.lineTo(width - pad, bottom); ctx.stroke();
 
-    const pulse = state && state.targets.some((target) => Math.abs(fxElapsed - target.time) < 150)
-      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(fxElapsed - target.time))) / 150)
+    const pulse = state && state.targets.some((target) => Math.abs(elapsed - target.time) < 150)
+      ? Math.max(0, 1 - Math.min(...state.targets.map((target) => Math.abs(elapsed - target.time))) / 150)
       : 0;
     ctx.save();
     ctx.shadowColor = '#f1f7ff';
@@ -722,7 +799,7 @@
         const y = top + 36 + (judgeY - top - 48) * progress;
         const radius = Math.max(18, Math.min(25, laneWidth * .12));
         const isNearJudge = Math.abs(elapsed - target.time) <= 165;
-        const judgementPulse = Math.max(0, 1 - Math.abs(fxElapsed - target.time) / 140);
+        const judgementPulse = Math.max(0, 1 - Math.abs(elapsed - target.time) / 140);
         if (judgementPulse > 0) {
           ctx.save();
           ctx.globalAlpha = judgementPulse * .8;
@@ -785,10 +862,80 @@
   function cloneLeaderboard() {
     return leaderboard.map((row, index) => ({
       rank: index + 1,
+      runId: row.runId,
       score: row.score,
       bestCombo: row.bestCombo,
+      playerNumber: row.playerNumber,
+      initials: row.initials,
       playedAt: row.playedAt,
     }));
+  }
+
+  function calculateMetrics(state) {
+    const timingMaeMs = accurateTimingErrors.length
+      ? accurateTimingErrors.reduce((sum, error) => sum + error, 0) / accurateTimingErrors.length
+      : null;
+    const decoyCount = state.targets.filter((target) => target.decoy).length;
+    const decoysCaught = Number.isFinite(state.decoys) ? state.decoys : 0;
+    const decoysSuppressed = decoyCount - decoysCaught;
+    return {
+      timingMaeMs,
+      decoyCount,
+      decoysSuppressed,
+      decoyInhibitionRate: decoyCount ? decoysSuppressed / decoyCount : null,
+    };
+  }
+
+  function createRunId() {
+    let id;
+    do {
+      try {
+        id = typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID()
+          : `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+      } catch (error) {
+        id = `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+      }
+    } while (storedRuns.some((run) => run.runId === id));
+    return id;
+  }
+
+  function postBoothMessage(message) {
+    if (!boothChannel) return;
+    try {
+      boothChannel.postMessage(message);
+    } catch (error) {
+      // Storage events remain the fallback when the channel is unavailable.
+    }
+  }
+
+  function refreshStoredRuns() {
+    if (storageAvailable) storedRuns = readStoredRuns();
+    leaderboard = topLeaderboard(storedRuns);
+    nextPlayerNumber = readNextPlayerNumber();
+    updateLeaderboardView();
+    if (phase === 'ready') kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
+  }
+
+  function syncReset() {
+    storedRuns = [];
+    leaderboard = [];
+    nextPlayerNumber = 1;
+    currentPlayerNumber = 1;
+    try {
+      const storage = window.localStorage;
+      const keys = [];
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+        if (key && (key.startsWith(RUN_KEY_PREFIX) || key === STORAGE_KEY || key === PLAYER_NUMBER_KEY)) keys.push(key);
+      }
+      keys.forEach((key) => storage.removeItem(key));
+      storageAvailable = true;
+    } catch (error) {
+      storageAvailable = false;
+    }
+    updateLeaderboardView();
+    if (phase === 'ready') kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
   }
 
   function getState() {
@@ -800,6 +947,8 @@
       combo: state.combo,
       bestCombo: state.bestCombo,
       leaderboard: cloneLeaderboard(),
+      storedRunCount: storedRuns.length,
+      metrics: calculateMetrics(state),
       time: gameEngine ? state.time : 0,
       elapsedMs: roundElapsed,
       roundDurationMs: DURATION_MS,
@@ -855,6 +1004,15 @@
   }
 
   document.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === PLAYER_NUMBER_KEY || event.key === STORAGE_KEY || (event.key && event.key.startsWith(RUN_KEY_PREFIX))) {
+      refreshStoredRuns();
+    }
+  });
+  if (boothChannel) boothChannel.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'reset') syncReset();
+    else if (event.data && (event.data.type === 'run-added' || event.data.type === 'run-updated')) refreshStoredRuns();
+  });
   startButton.addEventListener('click', startRound);
   hearInstructionsButton.addEventListener('click', speakStartInstruction);
   nextButton.addEventListener('click', startRound);
@@ -876,6 +1034,10 @@
     advanceTo,
     getRecording,
     replay,
+    resetLeaderboard: () => {
+      syncReset();
+      postBoothMessage({ type: 'reset' });
+    },
   };
 
   updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);

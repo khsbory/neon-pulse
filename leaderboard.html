@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b17">
+    <meta name="description" content="Offline Neon Pulse booth leaderboard.">
+    <title>Booth Leaderboard — Neon Pulse</title>
+    <link rel="stylesheet" href="leaderboard.css">
+    <script src="leaderboard.js" defer></script>
+  </head>
+  <body>
+    <main class="board-shell">
+      <header class="board-header">
+        <a class="board-brand" href="index.html">NEON<span>/</span>PULSE</a>
+        <a class="back-link" href="index.html">Back to game</a>
+      </header>
+      <section class="board-panel" aria-labelledby="page-title">
+        <p class="eyebrow">LOCAL BOOTH OPS <span>·</span> OFFLINE</p>
+        <h1 id="page-title">Leaderboard</h1>
+        <p class="board-copy">Scores and automatic player numbers stay on this device. Initials are optional; leave blank or save three ASCII letters.</p>
+        <p class="operator-shortcut"><strong>Operator reset:</strong> hold Shift and press Delete simultaneously.</p>
+        <p class="run-count" id="run-count">Saved runs: 0</p>
+        <p class="board-status" id="board-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="table-scroll">
+          <table>
+            <caption>Top ten scores on this device</caption>
+            <thead>
+              <tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Best combo</th><th scope="col">Optional initials</th></tr>
+            </thead>
+            <tbody id="leaderboard-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>Same-origin localStorage and BroadcastChannel · No network sync</footer>
+    </main>
+  </body>
+</html>
