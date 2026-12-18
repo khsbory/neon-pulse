@@ -52,7 +52,7 @@
                   <span class="guide-item"><span class="guide-keys"><kbd>→</kbd><kbd>L</kbd></span><span>RIGHT</span></span>
                 </div>
                 <button class="instruction-button" id="hear-instructions-button" type="button" aria-describedby="instruction-status">Hear instructions</button>
-                <p class="instruction-status" id="instruction-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                <p class="instruction-status" id="instruction-status"></p>
                 <button class="start-button" id="start-button" type="button">START RUN <span aria-hidden="true">↗</span></button>
                 <p class="run-length sr-only">90 SECOND RUN <span aria-hidden="true">·</span> NO TUTORIAL NEEDED</p>
               </div>
@@ -90,6 +90,7 @@
       </main>
     </div>
 
+    <div class="sr-only" id="instruction-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="sr-only" id="game-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

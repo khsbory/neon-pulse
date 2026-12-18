@@ -19,6 +19,7 @@
   ].join(' ');
   const fullInstruction = `${startInstruction} ${instructionDetails}`;
   const instructionStatus = document.getElementById('instruction-status');
+  const instructionAnnouncement = document.getElementById('instruction-announcement');
   const nextButton = document.getElementById('next-button');
   const soundButton = document.getElementById('sound-button');
   const reduceShakeCheckbox = document.getElementById('reduce-shake');
@@ -280,6 +281,11 @@
     return `${message} ${fullInstruction}`;
   }
 
+  function setInstructionStatus(message, announceInstructions = false) {
+    instructionStatus.textContent = message;
+    instructionAnnouncement.textContent = announceInstructions ? instructionFallback(message) : '';
+  }
+
   function finishInstructionRequest(requestId, message) {
     if (instructionRequestId !== requestId) return;
     clearInstructionWait();
@@ -288,7 +294,7 @@
     instructionSpeaking = false;
     hearInstructionsButton.disabled = false;
     startButton.disabled = false;
-    instructionStatus.textContent = instructionFallback(message);
+    setInstructionStatus(message, true);
   }
 
   function finishInstructionSpeech(utterance, message, failed) {
@@ -299,7 +305,7 @@
     instructionSpeaking = false;
     hearInstructionsButton.disabled = false;
     startButton.disabled = false;
-    instructionStatus.textContent = failed ? instructionFallback(message) : message;
+    setInstructionStatus(message, failed);
   }
 
   function speakInstructionWithVoice(synthesis, Utterance, voice, requestId) {
@@ -313,13 +319,13 @@
     }
     utterance.onstart = () => {
       if (instructionRequestId === requestId && instructionUtterance === utterance) {
-        instructionStatus.textContent = 'Speaking instructions. Starting is paused.';
+        setInstructionStatus('Speaking instructions. Starting is paused.');
       }
     };
     utterance.onend = () => finishInstructionSpeech(utterance, 'Instructions finished. Start when ready.', false);
     utterance.onerror = () => finishInstructionSpeech(utterance, 'Speech could not be played. Read the instructions below.', true);
     instructionUtterance = utterance;
-    instructionStatus.textContent = 'Starting local speech...';
+    setInstructionStatus('Starting local speech...');
     try {
       synthesis.speak(utterance);
     } catch (error) {
@@ -334,7 +340,7 @@
     instructionRequestId = requestId;
     hearInstructionsButton.disabled = true;
     startButton.disabled = true;
-    instructionStatus.textContent = 'Starting local speech...';
+    setInstructionStatus('Starting local speech...');
     const synthesis = window.speechSynthesis;
     const Utterance = window.SpeechSynthesisUtterance;
     if (!synthesis || typeof Utterance !== 'function') {
@@ -740,7 +746,8 @@
       return;
     }
 
-    if (phase === 'results' && event.target === nextButton && event.key !== ' ' && event.key.length === 1 && isOrdinaryKey(event)) {
+    if (phase === 'results' && event.target === nextButton && event.key !== ' '
+      && (event.key.length === 1 || (lane !== undefined && !event.shiftKey)) && isOrdinaryKey(event)) {
       event.preventDefault();
       startRound();
       return;

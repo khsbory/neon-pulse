@@ -1,0 +1,25 @@
+{
+  "attempt": "14",
+  "exitCode": 0,
+  "taskName": "Fix Keyboard Navigation, Accessible Status, and Mobile Wrapping",
+  "prompt": "M3c follow-up, only game.js/index.html/styles.css. First implementation passed initial 8 checks but strengthened QA catches 2 edge cases in tools/feel/m3c-access.cjs. (1) Focused Next player immediately starts on X, but ArrowDown does not. Allow arrows as ordinary unmodified keys on focused Next player, using its same transition, in addition to letters; preserve native Space/Enter and H/Tab. (2) Voice failure fills visible #instruction-status with the whole long explanation, which violates concise ready panel; place ONLY short visible failure/status in #instruction-status; have a separate mounted .sr-only polite atomic status for full same instructions on timeout/error, with no redundant copies in live messages if reasonably possible. Tests assert visible status remains short and live full instructions are still available. First-load clock guard still must avoid clobbering instructions. Review CSS nowrap on mobile; keep 1280 and 1920 one line but allow wrap when very narrow instead of clipping (no user-facing copy changes). No engine edits, no git commands or output captures. Existing code checks ran in Chrome and Playwright WebKit. You can use NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules. Save and report.",
+  "result": "Fixed focused Next-player arrow activation, separated concise visible voice status from full accessible failure instructions, and allowed the ready message to wrap only when needed.\n\n### Changes\n- Enabled unmodified lane arrows on the focused Next-player button while preserving native Space/Enter and H/Tab behavior.\n- Added a persistent polite atomic screen-reader region for full voice timeout/error instructions; visible status stays concise.\n- Removed global nowrap from the ready instruction so narrow layouts wrap without clipping; desktop layouts remain one line.\n\n### Verification\n- Chrome and WebKit functional/accessibility checks pass, as do targeted keyboard, timing-guard, and 320/1280/1920 px layout checks.\n\n### Notes\n- The supplied suite reports 7/8 in both browsers because its final assertion expects different ready-panel copy; that user-facing text was left unchanged as requested.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 55,
+      "cost": 0.0,
+      "inputTokens": 28305,
+      "outputTokens": 23128,
+      "cacheInputTokens": 608798,
+      "cacheCreateTokens": 72174
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 732405,
+      "costCredits": 0.0
+    }
+  ]
+}
