@@ -1,0 +1,27 @@
+{
+  "chrome": "159.0.8154.112",
+  "offline": true,
+  "rounds": 100,
+  "uniquePersisted": 100,
+  "missing": 0,
+  "duplicate": 0,
+  "topRows": 10,
+  "falseResets": 0,
+  "negativeAttempts": 20,
+  "resetMs": 3.5010409999995318,
+  "leaderboardUpdateUpperBoundsMs": [
+    4,
+    4,
+    3,
+    40,
+    6,
+    49,
+    3,
+    4,
+    162
+  ],
+  "firstScore": 3600,
+  "knownScope": "Fast virtual-clock 100 rounds through production game hooks/render/storage; not 100 real-duration rounds. Update bounds include round-driving automation before write.",
+  "failures": [],
+  "external": []
+}

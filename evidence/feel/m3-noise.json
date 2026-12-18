@@ -1,0 +1,300 @@
+{
+  "chrome": "159.0.8154.112",
+  "mode": "installed Chrome, headless, --mute-audio; OfflineAudioContext only",
+  "source": "game.js:playCue verbatim; test-only running-state facade",
+  "cueSha256": "00d1e7c0ffbfd9f4d8c4f1c2931871edb9e1df9674be7af84b45c271fa1711ca",
+  "rate": 24000,
+  "frames": 4800,
+  "labels": [
+    "left-target",
+    "left-decoy",
+    "center-target",
+    "center-decoy",
+    "right-target",
+    "right-decoy"
+  ],
+  "axes": "rows actual, columns predicted; lane left/center/right; decoy target/decoy",
+  "sceneSeeds": {
+    "first": 1295187968,
+    "count": 64
+  },
+  "cleanHashes": [
+    "ca8a771d07287b6ab74b186b2597d2d80abb6abfa25ce0740636cffed933256a",
+    "77c0b58ee7e196c019fe018bc6adbadac2a2f9969b3b9a0e2982239db6505ec3",
+    "a8608a74ea1ee8a19e3548a9a0871ae9ed7042dea4d2b08cd6ea915297950b71",
+    "252e670176932f2f6142ae1f17d462efcb64f5ab126152af62b1950015f68202",
+    "26212c9414e18ed22593f9822ee636d889855a077abfd179db85397895e5ef6a",
+    "a956cb014cda4eb96dbaaa4533f33b076ce21d7a6e0c85947dd9948e167a3845",
+    "02c93eb1864062f9382778fb84cfc520f9c9b074471bea1507dd1a3a455e4925",
+    "e095582f716e6f103922319071a3fdc4e70a1870cdea0159de3f1f3a44e1d680",
+    "485f27918c01b9138a117804bec7ccaa437242eb0dea374a27a0de1dca267f04",
+    "9278c72e43a54d58144bf9e5bfe609b687944fc8a0c4f78517fff6a02a83d7a6",
+    "10311b6c05008945f64392a0ace099d57fe6cfba124cf7fa3ef1c9ef213eeb5c",
+    "0c6aafa15fb96c55f164ad1438277a007147ca49d80e7a8e27e696d4b1d77e7f"
+  ],
+  "renderOrder": "label order, non-judgement then judgement for each label; planar float32 SHA-256",
+  "method": "SNR = 10 log10(stereo signal energy / added noise energy), scheduled onset through oscillator stop. Eight synthetic panned harmonic voices plus independent filtered hiss. The same 64 scenes are paired across classes and SNRs. Fixed-onset isolated cue detector: windowed quadrature fundamental/third harmonic on expected pan projection. Labels used for generating clips and scoring only; classifier sees mixed PCM only.",
+  "limits": "Synthetic digital SNR only, not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection or device playback.",
+  "results": [
+    {
+      "snrDb": 12,
+      "joint": [
+        [
+          128,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          384,
+          0
+        ],
+        [
+          0,
+          384
+        ]
+      ],
+      "maxSnrErrorDb": 5.1892774521888896e-8,
+      "trials": 768,
+      "jointAccuracy": 1,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 1
+    },
+    {
+      "snrDb": 6,
+      "joint": [
+        [
+          126,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          382,
+          2
+        ],
+        [
+          0,
+          384
+        ]
+      ],
+      "maxSnrErrorDb": 3.6498009059471315e-8,
+      "trials": 768,
+      "jointAccuracy": 0.9973958333333334,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 0.9973958333333334
+    },
+    {
+      "snrDb": 0,
+      "joint": [
+        [
+          117,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          127,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          121,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          366,
+          18
+        ],
+        [
+          1,
+          383
+        ]
+      ],
+      "maxSnrErrorDb": 2.8126437871497383e-8,
+      "trials": 768,
+      "jointAccuracy": 0.9752604166666666,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 0.9752604166666666
+    }
+  ],
+  "gate": {
+    "snrDb": 6,
+    "minJointAccuracy": 0.95,
+    "passed": true
+  }
+}

@@ -1,0 +1,576 @@
+{
+  "mode": "performance",
+  "status": "failed",
+  "startedAt": "2026-12-18T01:18:30.118Z",
+  "targetMs": 270000,
+  "out": "m2-headed-chrome.json",
+  "progress": "m2-headed-chrome.86576.progress.json",
+  "rounds": [
+    {
+      "round": 1,
+      "startedAt": "2026-12-18T01:18:31.736Z",
+      "endedAt": "2026-12-18T01:20:02.003Z",
+      "wallMs": 90267.4135,
+      "reset": {
+        "phase": "playing",
+        "trusted": true,
+        "button": "start-button",
+        "enterToStartedMs": 175.0999994277954,
+        "score": 0,
+        "combo": 0,
+        "best": 0,
+        "inputs": 0,
+        "canvasMatchesFirst": null,
+        "feel": {
+          "intensity": "mid",
+          "reducedShake": false,
+          "grade": null,
+          "freezeRemainingMs": 0
+        },
+        "shake": false,
+        "start": 617.3000001907349,
+        "roundDurationMs": 90000
+      },
+      "full": true,
+      "phase": "results",
+      "gameMs": 90010.8999994278,
+      "score": 13059,
+      "bestCombo": 57,
+      "planned": 57,
+      "dispatched": 57,
+      "recorded": 57,
+      "invalidProbes": 0,
+      "frame": {
+        "n": 5387,
+        "p50": 16.69999999999709,
+        "p95": 19,
+        "p99": 20.600000000002183,
+        "max": 44.5
+      },
+      "missing": {
+        "judge": 0,
+        "visual": 0,
+        "audio": 0,
+        "nextRaf": 0
+      },
+      "metrics": {
+        "judge": {
+          "n": 57,
+          "p50": 0.39999961853027344,
+          "p95": 1,
+          "p99": 1.2999992370605469,
+          "max": 1.2999992370605469
+        },
+        "visual": {
+          "n": 57,
+          "p50": 0.8999996185302734,
+          "p95": 2.40000057220459,
+          "p99": 5.699999809265137,
+          "max": 5.699999809265137
+        },
+        "audio": {
+          "n": 57,
+          "p50": 1,
+          "p95": 2.40000057220459,
+          "p99": 6,
+          "max": 6
+        },
+        "nextRaf": {
+          "n": 57,
+          "p50": 16.300000190734863,
+          "p95": 19.200000762939453,
+          "p99": 22,
+          "max": 22
+        }
+      },
+      "grades": {
+        "perfect": 57
+      },
+      "comboTiers": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      },
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        }
+      },
+      "medianRafHz": 59.880239520968516,
+      "gates": {
+        "frameP95": false,
+        "frameP99": true,
+        "judgeP95": true,
+        "visualP95": true,
+        "audioP95": true
+      },
+      "coverageOK": true,
+      "activityOK": true,
+      "nextReset": {
+        "phase": "playing",
+        "trusted": true,
+        "button": "next-button",
+        "enterToStartedMs": 1.5999994277954102,
+        "score": 0,
+        "combo": 0,
+        "best": 0,
+        "inputs": 0,
+        "canvasMatchesFirst": null,
+        "feel": {
+          "intensity": "mid",
+          "reducedShake": false,
+          "grade": null,
+          "freezeRemainingMs": 0
+        },
+        "shake": false,
+        "start": 90978.5,
+        "roundDurationMs": 90000
+      }
+    },
+    {
+      "round": 2,
+      "startedAt": "2026-12-18T01:20:02.095Z",
+      "endedAt": "2026-12-18T01:21:32.322Z",
+      "wallMs": 90226.307,
+      "reset": {
+        "phase": "playing",
+        "trusted": true,
+        "button": "next-button",
+        "enterToStartedMs": 1.5999994277954102,
+        "score": 0,
+        "combo": 0,
+        "best": 0,
+        "inputs": 0,
+        "canvasMatchesFirst": null,
+        "feel": {
+          "intensity": "mid",
+          "reducedShake": false,
+          "grade": null,
+          "freezeRemainingMs": 0
+        },
+        "shake": false,
+        "start": 90978.5,
+        "roundDurationMs": 90000
+      },
+      "full": true,
+      "phase": "results",
+      "gameMs": 90015.7999994278,
+      "score": 13063,
+      "bestCombo": 57,
+      "planned": 57,
+      "dispatched": 57,
+      "recorded": 57,
+      "invalidProbes": 0,
+      "frame": {
+        "n": 5392,
+        "p50": 16.69999999999709,
+        "p95": 18.89999999999418,
+        "p99": 20.89999999999418,
+        "max": 38
+      },
+      "missing": {
+        "judge": 0,
+        "visual": 0,
+        "audio": 0,
+        "nextRaf": 0
+      },
+      "metrics": {
+        "judge": {
+          "n": 57,
+          "p50": 0.3000001907348633,
+          "p95": 1.4000005722045898,
+          "p99": 3.09999942779541,
+          "max": 3.09999942779541
+        },
+        "visual": {
+          "n": 57,
+          "p50": 0.8000001907348633,
+          "p95": 2.3000001907348633,
+          "p99": 3.59999942779541,
+          "max": 3.59999942779541
+        },
+        "audio": {
+          "n": 57,
+          "p50": 0.9000005722045898,
+          "p95": 2.5,
+          "p99": 3.6999998092651367,
+          "max": 3.6999998092651367
+        },
+        "nextRaf": {
+          "n": 57,
+          "p50": 16.199999809265137,
+          "p95": 19.199999809265137,
+          "p99": 20.800000190734863,
+          "max": 20.800000190734863
+        }
+      },
+      "grades": {
+        "perfect": 57
+      },
+      "comboTiers": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      },
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        }
+      },
+      "medianRafHz": 59.880239520968516,
+      "gates": {
+        "frameP95": false,
+        "frameP99": true,
+        "judgeP95": true,
+        "visualP95": true,
+        "audioP95": true
+      },
+      "coverageOK": true,
+      "activityOK": true,
+      "nextReset": {
+        "phase": "playing",
+        "trusted": true,
+        "button": "next-button",
+        "enterToStartedMs": 1.4000005722045898,
+        "score": 0,
+        "combo": 0,
+        "best": 0,
+        "inputs": 0,
+        "canvasMatchesFirst": null,
+        "feel": {
+          "intensity": "mid",
+          "reducedShake": false,
+          "grade": null,
+          "freezeRemainingMs": 0
+        },
+        "shake": false,
+        "start": 181298.9000005722,
+        "roundDurationMs": 90000
+      }
+    },
+    {
+      "round": 3,
+      "startedAt": "2026-12-18T01:21:32.417Z",
+      "endedAt": "2026-12-18T01:23:02.651Z",
+      "wallMs": 90233.88691699997,
+      "reset": {
+        "phase": "playing",
+        "trusted": true,
+        "button": "next-button",
+        "enterToStartedMs": 1.4000005722045898,
+        "score": 0,
+        "combo": 0,
+        "best": 0,
+        "inputs": 0,
+        "canvasMatchesFirst": null,
+        "feel": {
+          "intensity": "mid",
+          "reducedShake": false,
+          "grade": null,
+          "freezeRemainingMs": 0
+        },
+        "shake": false,
+        "start": 181298.9000005722,
+        "roundDurationMs": 90000
+      },
+      "full": true,
+      "phase": "results",
+      "gameMs": 90012.5,
+      "score": 13065,
+      "bestCombo": 57,
+      "planned": 57,
+      "dispatched": 57,
+      "recorded": 57,
+      "invalidProbes": 0,
+      "frame": {
+        "n": 5393,
+        "p50": 16.699999999982538,
+        "p95": 18.800000000017462,
+        "p99": 20.800000000017462,
+        "max": 44.80000000001746
+      },
+      "missing": {
+        "judge": 0,
+        "visual": 0,
+        "audio": 0,
+        "nextRaf": 0
+      },
+      "metrics": {
+        "judge": {
+          "n": 57,
+          "p50": 0.5,
+          "p95": 1.1000003814697266,
+          "p99": 1.8999996185302734,
+          "max": 1.8999996185302734
+        },
+        "visual": {
+          "n": 57,
+          "p50": 1.0999994277954102,
+          "p95": 2.1999998092651367,
+          "p99": 2.59999942779541,
+          "max": 2.59999942779541
+        },
+        "audio": {
+          "n": 57,
+          "p50": 1.2000007629394531,
+          "p95": 2.3999996185302734,
+          "p99": 2.6999998092651367,
+          "max": 2.6999998092651367
+        },
+        "nextRaf": {
+          "n": 57,
+          "p50": 15.300000190734863,
+          "p95": 19.5,
+          "p99": 26.600000381469727,
+          "max": 26.600000381469727
+        }
+      },
+      "grades": {
+        "perfect": 57
+      },
+      "comboTiers": {
+        "5": 1,
+        "10": 1,
+        "20": 1
+      },
+      "focus": {
+        "start": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        },
+        "end": {
+          "visible": true,
+          "visibilityState": "visible",
+          "focused": true,
+          "inner": [
+            1280,
+            633
+          ],
+          "outer": [
+            1280,
+            720
+          ],
+          "position": [
+            120,
+            85
+          ],
+          "screen": [
+            1728,
+            1117
+          ],
+          "dpr": 2,
+          "nativeFrontmost": true,
+          "pid": 86577
+        }
+      },
+      "medianRafHz": 59.8802395210207,
+      "gates": {
+        "frameP95": false,
+        "frameP99": true,
+        "judgeP95": true,
+        "visualP95": true,
+        "audioP95": true
+      },
+      "coverageOK": true,
+      "activityOK": true
+    }
+  ],
+  "errors": 0,
+  "errorExamples": [],
+  "crashes": 0,
+  "config": {
+    "channel": "chrome",
+    "headless": false,
+    "args": [
+      "--mute-audio",
+      "--window-size=1280,720",
+      "--window-position=120,85"
+    ],
+    "viewport": null,
+    "scaleFactor": null,
+    "limits": {
+      "frameP95": 16.7,
+      "frameP99": 33,
+      "judgeP95": 10,
+      "visualP95": 33,
+      "audioP95": 10
+    },
+    "warmupRound": 5,
+    "heapGrowthLimitPct": 10,
+    "cadence": "one synthetic arena keydown at first rAF at/after each non-decoy target time; trusted focused Enter at start and after results; one continuous page",
+    "probe": "window.__feelProbe({kind,id,tInput,tJudge|tVisual|tAudio,grade?,comboTier?}); exact KeyboardEvent.timeStamp and id join",
+    "percentile": "nearest rank, ms; per-round gates; visualP95 uses the first rAF callback after the actual Canvas write as the next display opportunity proxy, not physical presentation",
+    "omissions": [
+      "physical keyboard transport, physical display/scanout and audible output not measured",
+      "canvas reset compares rendered first frame, not hidden FX allocations"
+    ],
+    "heap": "CDP collectGarbage then getHeapUsage.usedSize; same results phase, after per-round samples released"
+  },
+  "staleResets": 0,
+  "resetFailures": 0,
+  "activityFailures": 0,
+  "sha256": {
+    "index.html": "eabcdd5bb205b1347257a5fd78d7094aa90dd52ffb0bdd64ed5600c8728aeeae",
+    "styles.css": "48b4f710cce941b1a45277bdb3909837c75a3ecf51b00a8cdb35f2cf2bb3e4bc",
+    "engine.js": "f913b9c04ae2ae81779882bd015fb889e3f88cb916c2ded7c142d51b47a43f66",
+    "game.js": "57be67bb095413399cf1f3c230624f5349eb867624a66fbb4619d2be61474798",
+    "runner": "6212f85e34cd918959afa93c7b39d49093b3b5cfee5e3c5d1ffd57c4b7a76e15"
+  },
+  "playwright": "1.66.0",
+  "chrome": "159.0.8154.112",
+  "window": {
+    "visible": true,
+    "visibilityState": "visible",
+    "focused": true,
+    "inner": [
+      1280,
+      633
+    ],
+    "outer": [
+      1280,
+      720
+    ],
+    "position": [
+      120,
+      85
+    ],
+    "screen": [
+      1728,
+      1117
+    ],
+    "dpr": 2,
+    "nativeFrontmost": true,
+    "pid": 86577
+  },
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "product": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/159.0.8154.112",
+    "revision": "@320e043c27115e490236803d38a3bac84239eff5",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "jsVersion": "15.9.128.73"
+  },
+  "playStartedAt": "2026-12-18T01:18:31.541Z",
+  "wallMs": 271189.548292,
+  "endedAt": "2026-12-18T01:23:02.888Z",
+  "displayTest": {
+    "source": "31256ca",
+    "beforeLabel": "ProMotion",
+    "duringLabel": "60 Hertz",
+    "afterLabel": "ProMotion",
+    "beforeHz": 120.0,
+    "duringHz": 60.0,
+    "afterHz": 120.0,
+    "runnerExit": 1
+  }
+}
