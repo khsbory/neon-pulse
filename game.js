@@ -10,6 +10,9 @@
   const readyContent = document.getElementById('ready-content');
   const resultsContent = document.getElementById('results-content');
   const startButton = document.getElementById('start-button');
+  const hearInstructionsButton = document.getElementById('hear-instructions-button');
+  const startInstruction = document.getElementById('start-instruction').textContent.trim();
+  const instructionStatus = document.getElementById('instruction-status');
   const nextButton = document.getElementById('next-button');
   const soundButton = document.getElementById('sound-button');
   const reduceShakeCheckbox = document.getElementById('reduce-shake');
@@ -63,6 +66,8 @@
   let completedFreezeMs = 0;
   let feelEffects = [];
   let resolvedTargetIds = new Set();
+  let instructionSpeaking = false;
+  let instructionUtterance = null;
 
   if (reducedMotionQuery && reducedMotionQuery.matches) reduceShakeCheckbox.checked = true;
 
@@ -179,6 +184,59 @@
 
   function setAnnouncer(message) {
     announcer.textContent = message;
+  }
+
+  function finishInstructionSpeech(utterance, message) {
+    if (instructionUtterance !== utterance) return;
+    instructionUtterance = null;
+    instructionSpeaking = false;
+    hearInstructionsButton.disabled = false;
+    startButton.disabled = false;
+    instructionStatus.textContent = message;
+  }
+
+  function speakStartInstruction() {
+    if (phase !== 'ready' || instructionSpeaking) return;
+    const synthesis = window.speechSynthesis;
+    const Utterance = window.SpeechSynthesisUtterance;
+    if (!synthesis || typeof Utterance !== 'function') {
+      instructionStatus.textContent = 'Local speech is unavailable in this browser. Read the instruction above.';
+      return;
+    }
+
+    if (typeof synthesis.getVoices !== 'function') {
+      instructionStatus.textContent = 'Local voices cannot be checked in this browser. Read the instruction above.';
+      return;
+    }
+    let voice;
+    try {
+      voice = synthesis.getVoices().find((candidate) => candidate.localService === true);
+    } catch (error) {
+      instructionStatus.textContent = 'Could not check for a local voice. Read the instruction above.';
+      return;
+    }
+    if (!voice) {
+      instructionStatus.textContent = 'No local voice is available right now. Read the instruction above.';
+      return;
+    }
+
+    const utterance = new Utterance(startInstruction);
+    utterance.voice = voice;
+    utterance.onstart = () => {
+      if (instructionUtterance === utterance) instructionStatus.textContent = 'Speaking instructions. Starting is paused.';
+    };
+    utterance.onend = () => finishInstructionSpeech(utterance, 'Instructions finished. Start when ready.');
+    utterance.onerror = () => finishInstructionSpeech(utterance, 'Speech could not be played. Read the instruction above.');
+    instructionUtterance = utterance;
+    instructionSpeaking = true;
+    hearInstructionsButton.disabled = true;
+    startButton.disabled = true;
+    instructionStatus.textContent = 'Starting local speech...';
+    try {
+      synthesis.speak(utterance);
+    } catch (error) {
+      finishInstructionSpeech(utterance, 'Speech could not be played. Read the instruction above.');
+    }
   }
 
   function formatScore(score) {
@@ -349,7 +407,7 @@
   }
 
   function startRound() {
-    if (phase === 'playing') return;
+    if (phase === 'playing' || instructionSpeaking) return;
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
@@ -798,6 +856,7 @@
 
   document.addEventListener('keydown', onKeyDown, true);
   startButton.addEventListener('click', startRound);
+  hearInstructionsButton.addEventListener('click', speakStartInstruction);
   nextButton.addEventListener('click', startRound);
   document.addEventListener('click', (event) => {
     if (phase !== 'playing' && !isInteractiveTarget(event.target)) startRound();

@@ -1,0 +1,25 @@
+{
+  "attempt": "05",
+  "exitCode": 0,
+  "taskName": "Add M3 Onboarding Pacing and Accessible Instructions",
+  "prompt": "M3-01 onboarding only. Read notes/design-board-v3.md, tests/m3-opening.test.cjs. Modify engine.js for a slower first 10s with first three targets never decoys, no global judgment window/scoring change. Keep preexisting default behavior after 10s as close as possible (do not permanently slow subsequent tempo). Add a single English start instruction <=12 words in index.html and an accessible opt-in Hear instructions button using browser-local speech only (voice.localService true; no network), with start disabled or deferred during speech and no game audio overlap; same literal content as visible sentence. Existing keyboard shortcuts/ARIA remain, handle missing voices honestly. Separate engine-only changes from instructions so supervisor can revert only failed pacing. README include recommended foreground Chrome booth, unknown cause of headless lag, Safari p95 18ms reference fail, physical headphone latency unmeasured. Only engine.js/index.html/game.js/styles.css/README as needed. No network, no commits, no unrelated files. Run node tests. Keep concise and make edits early.",
+  "result": "Implemented M3-01 opening pacing and accessible opt-in instructions while keeping the pacing change isolated in `engine.js`.\n\n### Changes\n- Slowed target intervals only during the opening 10 seconds; preserved the existing tempo formula afterward, excluded decoys from the first three targets, and left scoring/judgment unchanged.\n- Added a 9-word visible instruction and Hear instructions control using only local voices; start is disabled and guarded during speech, with honest fallback status messages.\n- Documented foreground Chrome booth guidance and the headless, Safari p95, and headphone latency caveats.\n\n### Verification\n- Targeted engine/M3 tests passed: 4/4; JavaScript syntax and diff checks passed.\n\n### Notes\n- Full `node --test` is blocked by the unrelated `tools/feel/feel.test.cjs` requiring unavailable `playwright`.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 49,
+      "cost": 0.0,
+      "inputTokens": 23585,
+      "outputTokens": 16476,
+      "cacheInputTokens": 421047,
+      "cacheCreateTokens": 68773
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 529881,
+      "costCredits": 0.0
+    }
+  ]
+}

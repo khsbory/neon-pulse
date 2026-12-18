@@ -67,13 +67,18 @@ h1 span { color: var(--cyan); }
 .screen-panel h2 { margin: 9px 0 10px; font-size: 24px; letter-spacing: -.04em; }
 .panel-rule { margin: 0 auto; max-width: 350px; color: #d3ddf0; font-size: 13px; line-height: 1.55; }
 .panel-rule b { color: #fff; font-size: 17px; }
+.start-instruction { margin: 0 auto 8px; max-width: 350px; color: var(--cyan); font-size: 13px; font-weight: 750; line-height: 1.5; }
 .panel-rule strong { color: var(--gold); }
 .panel-help { margin: 10px 0 15px; color: #a9b6cc; font-size: 11px; line-height: 1.55; }
+.instruction-button { min-height: 32px; margin: 0 0 8px; padding: 0 12px; border: 1px solid #71849f; color: var(--ink); background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; }
+.instruction-button:hover { border-color: var(--cyan); color: var(--cyan); }
+.instruction-button:disabled { cursor: wait; opacity: .7; }
+.instruction-status { min-height: 1em; margin: 0 0 8px; color: var(--muted); font-size: 10px; }
 .start-button { min-height: 43px; padding: 0 22px; border: 1px solid var(--cyan); color: #07151b; background: var(--cyan); cursor: pointer; font-size: 11px; font-weight: 850; letter-spacing: .14em; transition: background .16s ease, box-shadow .16s ease, transform .16s ease; }
 .start-button span { margin-left: 17px; font-size: 16px; }
 .start-button:hover { background: #a0fff4; box-shadow: 0 0 25px rgba(77, 244, 225, .28); transform: translateY(-1px); }
 .start-button:active { transform: translateY(0); }
-.start-button:focus-visible, .sound-button:focus-visible, .brand:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.start-button:focus-visible, .instruction-button:focus-visible, .sound-button:focus-visible, .brand:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .run-length { margin: 12px 0 0; color: #7e8da8; font-size: 8px; }
 .run-length span { padding: 0 5px; color: var(--cyan); }
 

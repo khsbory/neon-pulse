@@ -43,8 +43,11 @@
               <div class="panel-kicker" id="panel-kicker">SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01</div>
               <h2 id="panel-title">Lock in your focus.</h2>
               <div id="ready-content">
+                <p class="start-instruction" id="start-instruction">Press matching arrows at the line; ignore crossed decoys.</p>
                 <p class="panel-rule">Press <b>←</b>, <b>↓</b>, or <b>→</b> when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold—do not press.</strong></p>
                 <p class="panel-help">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start.</p>
+                <button class="instruction-button" id="hear-instructions-button" type="button" aria-describedby="instruction-status">Hear instructions</button>
+                <p class="instruction-status" id="instruction-status" role="status" aria-live="polite" aria-atomic="true"></p>
                 <button class="start-button" id="start-button" type="button">START RUN <span aria-hidden="true">↗</span></button>
                 <p class="run-length">90 SECOND RUN <span aria-hidden="true">·</span> NO TUTORIAL NEEDED</p>
               </div>
