@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');const fs=require('node:fs');
 const {foregroundChrome,noThrottleOverrides}=require('./chrome.cjs');
-const headed=argv.includes('--headed');
+const headed=argv.some(value=>value==='--headed');
 const root=path.resolve(__dirname,'../..');
 const app=pathToFileURL(path.join(root,'index.html')).href;
 const q=(s,p)=>s[Math.ceil(s.length*p)-1];

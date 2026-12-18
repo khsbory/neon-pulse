@@ -71,8 +71,10 @@ async function main(){
       const renderCue = window.renderCue;
       if (!renderCue) throw new Error('offline cue instrumentation did not load');
       const clips=[];
-      for(let id=0;id<6;id++) for(const judgement of [false,true]) {
-        clips.push(await renderCue({lane:id>>1,decoy:Boolean(id%2)},0.012,judgement,frames,rate));
+      /** @type {import('../types').Lane[]} */
+      const lanes = [0, 1, 2];
+      for (const lane of lanes) for (const decoy of [false, true]) for (const judgement of [false, true]) {
+        clips.push(await renderCue({lane,decoy},0.012,judgement,frames,rate));
       } return clips;
     },{frames,rate});
   } finally { await browser.close(); }

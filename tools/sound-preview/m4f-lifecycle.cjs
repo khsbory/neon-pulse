@@ -3,10 +3,10 @@ const { argv } = require('node:process');
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),{createServer}=require('./render.cjs');
 /** @type {new (message: string, options: {cause: unknown}) => Error} */
 const DiagnosticError = Error;
-const m4h=argv.includes('--m4h'),m4g=m4h||argv.includes('--m4g');
+const m4h=argv.some(value=>value==='--m4h'),m4g=m4h||argv.some(value=>value==='--m4g');
 (async()=>{
  const rng=path.resolve(__dirname,'../..'),sourceArg=process.argv.find(x=>x.startsWith('--source=')),server=await createServer(fs.readFileSync(sourceArg?sourceArg.slice(9):path.join(rng,'game.js'),'utf8'));
- try{const b=await chromium.launch({channel:'chrome',headless:!argv.includes('--headed'),args:['--mute-audio']});
+ try{const b=await chromium.launch({channel:'chrome',headless:!argv.some(value=>value==='--headed'),args:['--mute-audio']});
  try{
   async function test(query,isVoice,recordRun,isMusic){
    const p=await b.newPage();const errors=[];p.on('pageerror',err=>errors.push(err.message));

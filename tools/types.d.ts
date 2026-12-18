@@ -1,5 +1,3 @@
-/// <reference lib="es2023" />
-
 export type Lane = 0 | 1 | 2;
 
 export interface Target {
@@ -187,11 +185,36 @@ export interface MirrorPacket {
   targets?: Array<{ lane: Lane; decoy: boolean; progress: number }>;
 }
 
+export interface SoundPreviewResult {
+  pcm: string;
+  float32?: string;
+  prerenderPeak: number;
+  atOrAboveFullScale: number;
+  postPeak: number;
+  beatTelemetry: {
+    judgement: boolean | 'tick' | 'countdown';
+    lane: number;
+    commands: AudioParameterCommand[];
+    kickGain: AudioParameterCommand[];
+    hatGain: AudioParameterCommand[];
+    snare: boolean;
+    snareFilter: string | null;
+    snareCutoff: AudioParameterCommand[];
+    snareGain: AudioParameterCommand[];
+  }[];
+}
+
+interface AudioParameterCommand {
+  type: 'setValueAtTime' | 'linearRampToValueAtTime' | 'exponentialRampToValueAtTime';
+  value: number;
+  time: number;
+}
+
 export interface BrowserWindowHooks {
   /** Installed by the M3 offline cue harness, not by the game. */
   renderCue?: (target: Pick<Target, 'lane' | 'decoy'>, at: number, judgement: boolean, frames: number, rate: number) => Promise<number[][]>;
   /** Installed by sound-preview/render.cjs in the instrumented game only. */
-  __soundPreview?: import('./sound-preview/render.cjs').SoundPreviewBridge;
+  __soundPreview?: { render(spec: Record<string, unknown>): Promise<SoundPreviewResult> };
   GameEngine: GameEngineApi;
   __game?: BrowserGameHooks;
   __feelProbe?: (probe: FeelProbe) => void;

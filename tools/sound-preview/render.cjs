@@ -9,11 +9,8 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const noise = require('./noise.cjs');
 
-/** @typedef {{ type: 'setValueAtTime' | 'linearRampToValueAtTime' | 'exponentialRampToValueAtTime', value: number, time: number }} AudioParameterCommand */
-/** @typedef {{ judgement: boolean | 'tick' | 'countdown', lane: number, commands: AudioParameterCommand[], kickGain: AudioParameterCommand[], hatGain: AudioParameterCommand[], snare: boolean, snareFilter: string | null, snareCutoff: AudioParameterCommand[], snareGain: AudioParameterCommand[] }} BeatTelemetry */
-/** @typedef {{ pcm: string, float32?: string, prerenderPeak: number, atOrAboveFullScale: number, postPeak: number, beatTelemetry: BeatTelemetry[] }} SoundPreviewResult */
-/** @typedef {{ render(spec: Record<string, unknown>): Promise<SoundPreviewResult> }} SoundPreviewBridge */
-/** @typedef {Window & { __soundPreview?: SoundPreviewBridge }} SoundPreviewWindow */
+/** @typedef {import('../types').SoundPreviewResult} SoundPreviewResult */
+/** @typedef {Window & Pick<import('../types').BrowserWindowHooks, '__soundPreview'>} SoundPreviewWindow */
 
 const ROOT = path.resolve(__dirname, '../..');
 const BASELINE_REF = '08a67c529ef885515d1aee9fde2f2cd54a30e587';

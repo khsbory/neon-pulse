@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'../..'), src=fs.readFileSync(path.join(root,'
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cue=(time,target,judgement)=>({type:'cue',time,target:{lane:target.lane,decoy:target.decoy},judgement});
 const voice=(time,clip)=>({type:'voice',time,clip});
-const m4h=argv.includes('--m4h'), seed=m4h?0x4e50554c:0x4c0ffee, state=engine.createEngine(seed).state();
+const m4h=argv.some(value=>value==='--m4h'), seed=m4h?0x4e50554c:0x4c0ffee, state=engine.createEngine(seed).state();
 function indexedCues(s){
  return s.targets.flatMap(t=>[[t.time-s.leadTimeMs,false],[t.time-600,'tick'],[t.time,true]].map(([ms,stage])=>({...cue(ms/1000,t,stage),id:t.id}))).sort((a,b)=>a.time-b.time).map((c,i)=>({...c,target:{...c.target,id:c.id},beatIndex:i}));
 }
@@ -25,7 +25,7 @@ function roundEvents(first,last,offset){
 }
 async function main(){
  const out=path.resolve(process.argv[2]||'');a.ok(process.argv[2],'specify output root');
- const m4g=m4h||argv.includes('--m4g'),label=m4h?'m4h':m4g?'m4g':'m4f';
+ const m4g=m4h||argv.some(value=>value==='--m4g'),label=m4h?'m4h':m4g?'m4g':'m4f';
  const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
  try{
   const fixtures=makeFixtures(engine);
