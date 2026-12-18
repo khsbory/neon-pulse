@@ -37,7 +37,6 @@
     headRow.append(header);
     document.querySelector('.board-copy').textContent = 'Operator view · initials and reset are enabled for shared local records.';
     const shortcut = document.createElement('p');
-    shortcut.className = 'operator-shortcut';
     const description = document.createElement('strong');
     description.textContent = 'Operator reset: ';
     shortcut.append(description, 'hold Shift and press Delete simultaneously.');
@@ -95,19 +94,6 @@
       && Number.isSafeInteger(run.playerNumber) && run.playerNumber > 0;
   }
 
-  function readScoreTimeline(value) {
-    if (!Array.isArray(value) || value.length === 0 || value.length > 1000) return null;
-    const timeline = [];
-    let previousTime = -1;
-    for (const point of value) {
-      if (!point || !Number.isSafeInteger(point.time) || point.time < 0 || point.time > DURATION_MS
-        || !Number.isSafeInteger(point.score) || point.score < 0 || point.time <= previousTime) return null;
-      timeline.push({ time: point.time, score: point.score });
-      previousTime = point.time;
-    }
-    return timeline[0].time === 0 && timeline[0].score === 0 ? timeline : null;
-  }
-
   function readRuns() {
     const runs = [];
     if (!storageAvailable) return memoryRuns.slice();
@@ -125,7 +111,7 @@
             playerNumber: run.playerNumber,
             playedAt: String(run.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(run.initials) ? run.initials : '',
-            scoreTimeline: readScoreTimeline(run.scoreTimeline),
+            scoreTimeline: window.BoothValidation.readScoreTimeline(run.scoreTimeline, DURATION_MS),
           });
         } catch (error) {
           // Ignore malformed records without hiding the rest of the board.
@@ -146,7 +132,7 @@
             playerNumber,
             playedAt: String(entry.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(entry.initials) ? entry.initials : '',
-            scoreTimeline: readScoreTimeline(entry.scoreTimeline),
+            scoreTimeline: window.BoothValidation.readScoreTimeline(entry.scoreTimeline, DURATION_MS),
           };
           runs.push(run);
           storage.setItem(`${RUN_KEY_PREFIX}${runId}`, JSON.stringify(run));

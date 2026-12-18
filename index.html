@@ -8,6 +8,7 @@
     <title>Neon Pulse — Reaction Arena</title>
     <link rel="stylesheet" href="styles.css">
     <script src="engine.js" defer></script>
+    <script src="shared-validate.js" defer></script>
     <script src="game.js" defer></script>
   </head>
   <body>
@@ -26,7 +27,7 @@
             <p class="eyebrow">REACTION PROTOCOL <span>01</span></p>
             <h1 id="page-title">Own the <span>moment.</span></h1>
           </div>
-          <p class="intro-note">Three lanes. One judgement line.<br>Stay sharp when the signal turns.</p>
+          <p class="intro-note">Three lanes. One judgment line.<br>Stay sharp when the signal turns.</p>
         </section>
 
         <section class="game-frame" aria-label="Neon Pulse game">
@@ -37,16 +38,16 @@
             <div class="round-clock" aria-label="Round duration"><span class="clock-indicator" aria-hidden="true"></span><span id="clock-value">01:30</span></div>
           </div>
 
-          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys or J, K, and L to play. A preview cue begins target motion; the judgement cue sounds at the line.">
+          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys or J, K, and L to play. A preview cue begins target motion; the judgment cue sounds at the line.">
             <canvas id="arena-background" width="1200" height="650" aria-hidden="true"></canvas>
-            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. The preview cue begins target motion and a matching lane cue sounds at the judgement line. Left arrow or J is left, down arrow or K is center, and right arrow or L is right."></canvas>
+            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgment line; crossed diamond decoys should be ignored. The preview cue begins target motion and a matching lane cue sounds at the judgment line. Left arrow or J is left, down arrow or K is center, and right arrow or L is right."></canvas>
             <section class="screen-panel is-ready" id="screen-panel" aria-labelledby="panel-title">
               <div class="panel-kicker" id="panel-kicker">SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01</div>
               <h2 id="panel-title">Lock in your focus.</h2>
               <div id="ready-content">
                 <p class="start-instruction" id="start-instruction">Press matching arrows at the line; ignore crossed decoys.</p>
                 <p class="panel-rule sr-only">Press left arrow or J for the left lane, down arrow or K for the center, and right arrow or L for the right lane when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold; do not press.</strong></p>
-                <p class="panel-help sr-only">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start. VoiceOver users: turn Quick Nav off (Left+Right arrows together), or play with J, K, L. NVDA users: if keys do not respond, press NVDA+Space.</p>
+                <p class="panel-help sr-only">Two cues per target: a preview as motion begins, then a precise cue at the judgment line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start. VoiceOver users: turn Quick Nav off (Left+Right arrows together), or play with J, K, L. NVDA users: if keys do not respond, press NVDA+Space.</p>
                 <div class="lane-guide ready-lane-guide" aria-label="Lane keys">
                   <span class="guide-item"><span class="guide-keys"><kbd>←</kbd><kbd>J</kbd></span><span>LEFT</span></span>
                   <span class="guide-item"><span class="guide-keys"><kbd>↓</kbd><kbd>K</kbd></span><span>CENTER</span></span>

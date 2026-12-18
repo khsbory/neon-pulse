@@ -1,0 +1,25 @@
+{
+  "attempt": "61",
+  "exitCode": 0,
+  "taskName": "Finalize Browser-Only Shared Validator Corrections",
+  "prompt": "Supervisor-approved final corrections on existing isolated Junie 60 candidate (102eff6 base plus uncommitted cleanup). Do not revert existing edits. 1) Change the two visible/AX instances of `judgement` in index.html to American `judgment`; do not rename IDs, storage keys, public test hooks/protocol, or change game timing or logic. Remove only judgement from the staged project dictionary (remove the candidate dictionary file if empty). 2) Make `shared-validate.js` browser-only: keep frozen `window.BoothValidation` and exact validations/call signatures; remove CommonJS runtime branch so there is no `module` reference in browser code. Under `tools/` create a tiny local Node VM loader using a fixed trusted repository-relative path and no arbitrary code/path from callers. Update tests/shared-validate.test.cjs to use loader (account for VM arrays being from another realm, without weakening semantic or identity assertions). Keep deployment scope 8 files and leave all rule profiles unchanged. Do not edit mirror harness (controller handles it), execute browser/GUI/inspect/tests (controller will execute in specified order), use internet/credentials, or commit. Run only node syntax and git diff --check. Write concise rationale in notes/m6-scope-a-shared-validator.md or a separate small note. No zero-claim.",
+  "result": "Completed the isolated validator corrections while preserving pre-existing cleanup and deployment configuration.\n\n### Changes\n- Updated active UI/accessibility spelling to “judgment” and removed the now-empty candidate dictionary file.\n- Made `shared-validate.js` browser-only and added a fixed-path local Node VM loader for tests.\n- Adapted tests for VM realm arrays while preserving value, ordering, and identity assertions; clarified rationale and validation scope in the note.\n\n### Verification\n- `node --check` passed for the validator, loader, and test file; `git diff --check` passed.\n- Browser, GUI, inspection, and behavior tests were not run per instruction.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 32,
+      "cost": 0.0,
+      "inputTokens": 12789,
+      "outputTokens": 19824,
+      "cacheInputTokens": 333002,
+      "cacheCreateTokens": 61192
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 426807,
+      "costCredits": 0.0
+    }
+  ]
+}

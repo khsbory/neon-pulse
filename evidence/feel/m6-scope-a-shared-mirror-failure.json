@@ -1,0 +1,28 @@
+{
+  "process": "proc_273a9f162f0d",
+  "baseline": "102eff6",
+  "candidate": "shared-validate.js scope-A candidate",
+  "exitCode": 1,
+  "unitChecksPassed": 7,
+  "replaysAttempted": 1000,
+  "replaysExact": 1000,
+  "replaySha256": "4edf179eb291396e9261a7283e511d92e7dcc138273bae9a8317e149afea3f8b",
+  "mirror": {
+    "verdict": "FAIL",
+    "round": 35,
+    "screenOff": false,
+    "expectedGrade": "fail",
+    "observedGrade": "fail",
+    "score": 0,
+    "combo": 0,
+    "sameCurrentRun": true,
+    "observedCurrentRunPacketOrder": ["playing / no judgment", "playing / fail / judgment 1"],
+    "inputTimestampMs": 1797584788811,
+    "spectatorRenderedTimestampMs": 1797584788810.9001,
+    "differenceMs": -0.099853515625,
+    "failedCheck": "Number.isFinite(received) && received >= v.at",
+    "interpretation": "The matching judgment was present. The cross-page timestamp guard failed. Clock precision or offset is plausible, not proven."
+  },
+  "staticInspectionProcess": "proc_103a292174aa",
+  "staticReport": "evidence/inspect/m6-scope-a-shared-102eff6-candidate.json"
+}

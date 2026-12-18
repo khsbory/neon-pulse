@@ -1,4 +1,5 @@
 (function (root, factory) {
+  /* global module */
   const api = factory();
 
   if (typeof module === 'object' && module.exports) {

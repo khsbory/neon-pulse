@@ -184,7 +184,7 @@ kbd { min-width: 25px; height: 25px; display: inline-grid; place-items: center; 
 
 html, body { height: 100%; }
 body { min-height: 0; overflow: hidden; }
-.page-shell { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+.page-shell { height: 100vh; min-height: 0; display: flex; flex-direction: column; }
 .topbar { height: auto; min-height: 52px; flex: 0 0 52px; }
 main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 main.is-playing .intro { display: none; }
@@ -228,9 +228,13 @@ kbd { min-width: 29px; height: 29px; border-color: #70829f; background: #16243b;
 .guide-item > span { color: #d3def2; font-size: 9px; }
 .footer-note { flex: 0 0 auto; margin: 6px 0 7px; color: #8795ad; font-size: 8px; line-height: 1.2; }
 
+@supports (height: 100dvh) {
+  .page-shell { height: 100dvh; }
+}
+
 @media (max-width: 680px) {
-  body { min-height: 100vh; min-height: 100dvh; height: auto; overflow: auto; }
-  .page-shell { width: min(100% - 24px, 560px); height: auto; min-height: 100vh; min-height: 100dvh; }
+  body { min-height: 100vh; height: auto; overflow: auto; }
+  .page-shell { width: min(100% - 24px, 560px); height: auto; min-height: 100vh; }
   .topbar { min-height: 61px; flex: 0 0 61px; }
   main { flex: 0 0 auto; min-height: 0; }
   .intro { min-height: 0; padding: 17px 0 13px; }
@@ -248,6 +252,13 @@ kbd { min-width: 29px; height: 29px; border-color: #70829f; background: #16243b;
   .sound-button { padding: 0 7px; font-size: 8px; }
   .sound-icon { margin-left: 4px; }
   .footer-note { margin: 10px 0 14px; }
+}
+
+@supports (height: 100dvh) {
+  @media (max-width: 680px) {
+    body { min-height: 100dvh; }
+    .page-shell { min-height: 100dvh; }
+  }
 }
 
 @media (max-height: 600px) and (min-width: 681px) {

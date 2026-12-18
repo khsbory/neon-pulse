@@ -261,19 +261,6 @@
     return sortRuns(runs.filter((run) => run.score > 0)).slice(0, 10);
   }
 
-  function readScoreTimeline(value) {
-    if (!Array.isArray(value) || value.length === 0 || value.length > 1000) return null;
-    const timeline = [];
-    let previousTime = -1;
-    for (const point of value) {
-      if (!point || !Number.isSafeInteger(point.time) || point.time < 0 || point.time > DURATION_MS
-        || !Number.isSafeInteger(point.score) || point.score < 0 || point.time <= previousTime) return null;
-      timeline.push({ time: point.time, score: point.score });
-      previousTime = point.time;
-    }
-    return timeline[0].time === 0 && timeline[0].score === 0 ? timeline : null;
-  }
-
   function scoreAtTimeline(timeline, elapsed) {
     if (!timeline || timeline.length === 0) return null;
     const time = Math.max(0, Math.min(DURATION_MS, elapsed));
@@ -374,7 +361,8 @@
     return packet;
   }
 
-  function publishMirrorState(state = mirrorGameState, elapsed = roundElapsed, force = false, replyTo = '') {
+  function publishMirrorState(state, elapsed = roundElapsed, force = false, replyTo = '') {
+    if (state === undefined) state = mirrorGameState;
     if (!mirrorChannel) return;
     const now = performance.now();
     if (!replyTo && !mirrorHasViewers(now)) return;
@@ -424,7 +412,7 @@
             playerNumber: row.playerNumber,
             playedAt: String(row.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(row.initials) ? row.initials : '',
-            scoreTimeline: readScoreTimeline(row.scoreTimeline),
+            scoreTimeline: window.BoothValidation.readScoreTimeline(row.scoreTimeline, DURATION_MS),
           });
         } catch (error) {
           // Ignore a malformed individual record and keep the remaining runs.
@@ -900,7 +888,7 @@
 
   function initAudioFromGesture() {
     if (!soundOn || audioContext) return;
-    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    const AudioContextType = window.AudioContext || window['webkitAudioContext'];
     if (!AudioContextType) return;
     try {
       audioContext = new AudioContextType();
@@ -1611,7 +1599,7 @@
   function armDprChangeListener() {
     if (dprMediaQuery && dprMediaListener) {
       if (dprMediaUsesEventListener) dprMediaQuery.removeEventListener('change', dprMediaListener);
-      else if (typeof dprMediaQuery.removeListener === 'function') dprMediaQuery.removeListener(dprMediaListener);
+      else if (typeof dprMediaQuery['removeListener'] === 'function') dprMediaQuery['removeListener'](dprMediaListener);
     }
     if (typeof window.matchMedia !== 'function') return;
     dprMediaQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
@@ -1623,7 +1611,7 @@
     };
     dprMediaUsesEventListener = typeof dprMediaQuery.addEventListener === 'function';
     if (dprMediaUsesEventListener) dprMediaQuery.addEventListener('change', dprMediaListener);
-    else if (typeof dprMediaQuery.addListener === 'function') dprMediaQuery.addListener(dprMediaListener);
+    else if (typeof dprMediaQuery['addListener'] === 'function') dprMediaQuery['addListener'](dprMediaListener);
   }
 
   function initializeCanvasSizing() {
