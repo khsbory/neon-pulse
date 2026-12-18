@@ -14,7 +14,7 @@ const atomic = (file,obj) => { fs.mkdirSync(path.dirname(file),{recursive:true})
 const stats = a => {const s=a.slice().sort((x,y)=>x-y), q=p=>s.length?s[Math.ceil(s.length*p)-1]:null;return {n:s.length,p50:q(.50),p95:q(.95),p99:q(.99),max:q(1)};};
 
 function install({compareCanvas}) {
-  let r, firstCanvas, active=false, frame=0, index=0, plan=[], origin=0, last=null;
+  let r, firstCanvas, active=false, frame=0, origin=0, last=null;
   let byInput=new Map(), byId=new Map(), reset, enter=null;
   const btn=e=>e.target.id==='start-button'||e.target.id==='next-button';
   window.addEventListener('keydown',e=>{if(e.key==='Enter'&&btn(e))enter={trusted:e.isTrusted,t:e.timeStamp,id:e.target.id};},true);
@@ -40,26 +40,28 @@ function install({compareCanvas}) {
     if(p.kind==='judge'){row.grade=p.grade;row.comboTier=p.comboTier;}
     if(p.kind==='visual')requestAnimationFrame(()=>{row.nextRaf=performance.now()-p.tInput;});
   };
-  function tick(ts){
-    if(!active)return;
-    if(!document.querySelector('#results-content').hidden){active=false;return;}
-    if(last===null){const s=window.__game.getState();if(s.elapsedMs>0)origin=ts-s.elapsedMs;}
-    if(last!==null && r.frames.length<30000)r.frames.push(ts-last);last=ts;
-    const elapsed=performance.now()-origin;
-    while(index<plan.length && plan[index].time<=elapsed){const a=plan[index++];
-      const key=['ArrowLeft','ArrowDown','ArrowRight'][a.lane];
-      const event=new KeyboardEvent('keydown',{key,code:key,bubbles:true,cancelable:true});
-      const row={target:a.id,tInput:event.timeStamp};byInput.set(event.timeStamp,row);r.inputs.push(row);
-      document.querySelector('#arena').dispatchEvent(event);
-    }
-    frame=requestAnimationFrame(tick);
-  }
   window.__m2={reset:()=>reset,start(){
-    const s=window.__game.getState(); plan=s.targets.filter(a=>!a.decoy);index=0;byInput.clear();byId.clear();
+    const plan=window.__game.getState().targets.filter(a=>!a.decoy);
+    let index=0;
+    function tick(ts){
+      if(!active)return;
+      if(!document.querySelector('#results-content').hidden){active=false;return;}
+      if(last===null){const s=window.__game.getState();if(s.elapsedMs>0)origin=ts-s.elapsedMs;}
+      if(last!==null && r.frames.length<30000)r.frames.push(ts-last);last=ts;
+      const elapsed=performance.now()-origin;
+      while(index<plan.length && plan[index].time<=elapsed){const a=plan[index++];
+        const key=['ArrowLeft','ArrowDown','ArrowRight'][a.lane];
+        const event=new KeyboardEvent('keydown',{key,code:key,bubbles:true,cancelable:true});
+        const row={target:a.id,tInput:event.timeStamp};byInput.set(event.timeStamp,row);r.inputs.push(row);
+        document.querySelector('#arena').dispatchEvent(event);
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    byInput.clear();byId.clear();
     last=null;active=true;r={frames:[],inputs:[],invalid:0,planned:plan.length};frame=requestAnimationFrame(tick);
   },take(){active=false;cancelAnimationFrame(frame);const s=window.__game.getState();
     const ret={...r,score:s.score,best:s.bestCombo,phase:s.phase,elapsedMs:s.elapsedMs,recorded:window.__game.getRecording().length};
-    byInput.clear();byId.clear();plan=[];r=null;return ret;
+    byInput.clear();byId.clear();r=null;return ret;
   }};
 }
 const limits={frameP95:16.7,frameP99:33,judgeP95:10,visualP95:33,audioP95:10};

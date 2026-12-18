@@ -2,8 +2,8 @@
 const { argv } = require('node:process');
 const a=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), {createHash}=require('node:crypto');
 const { chromium }=require('playwright'), n=require('./noise.cjs');
-/** @type {import('../types').GameEngineApi} */
-const engine = require('../../engine.js');
+// The UMD factory exports the same API in Node and the browser.
+const engine = /** @type {import('../types').GameEngineApi} */ (/** @type {unknown} */ (require('../../engine.js')));
 const {makeFixtures,createServer,renderSpec,renderSource,floatsFromBase64}=require('./render.cjs');
 const root=path.resolve(__dirname,'../..'), src=fs.readFileSync(path.join(root,'game.js'),'utf8');
 const hash=b=>createHash('sha256').update(b).digest('hex');
