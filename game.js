@@ -558,7 +558,7 @@
     preloadedCountdownVoices.clear();
   }
 
-  function playBoothVoice(clip, durationSeconds, onComplete, timeoutMs, timeoutIsSuccess = false) {
+  function playBoothVoice(clip, durationSeconds, onComplete, timeoutMs = undefined, timeoutIsSuccess = false) {
     const AudioType = window.Audio;
     if (typeof AudioType !== 'function') {
       onComplete(false);
@@ -868,8 +868,7 @@
 
   function updateBestDelta(score, elapsed, atResults) {
     const delta = scoreDelta(score, elapsed, atResults);
-    const value = formatSignedScore(delta);
-    bestDeltaResult.textContent = value;
+    bestDeltaResult.textContent = formatSignedScore(delta);
     document.getElementById('best-delta-panel').hidden = delta === null;
   }
 
@@ -1408,8 +1407,7 @@
 
   function updateAt(time) {
     if (phase !== 'playing' || !gameEngine) return;
-    const nextTime = Math.max(roundElapsed, Math.max(0, Number.isFinite(time) ? time : 0));
-    roundElapsed = nextTime;
+    roundElapsed = Math.max(roundElapsed, Math.max(0, Number.isFinite(time) ? time : 0));
     const state = gameEngine.advance(Math.min(DURATION_MS, roundElapsed));
     for (const target of state.targets) {
       const expired = state.time >= DURATION_MS || target.time + 180 < state.time;
@@ -1960,7 +1958,7 @@
       && actor.y <= region.y + region.height && actor.y + actor.height >= region.y;
   }
 
-  function drawArenaTarget(ctx, actor, pad, laneWidth, judgeY) {
+  function drawArenaTarget(ctx, actor) {
     const target = actor.reference;
     const radius = actor.radius;
     ctx.save();
@@ -2026,7 +2024,7 @@
         ctx.stroke();
         ctx.restore();
       } else if (actor.type === 'target') {
-        drawArenaTarget(ctx, actor, pad, laneWidth, judgeY);
+        drawArenaTarget(ctx, actor);
       }
     }
     drawFeelEffects(ctx, pad, laneWidth, judgeY, fxElapsed);

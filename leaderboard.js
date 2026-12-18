@@ -561,9 +561,12 @@
       try {
         const key = `${RUN_KEY_PREFIX}${runId}`;
         const storedRun = JSON.parse(window.localStorage.getItem(key));
-        if (!isRunRecord(storedRun) || storedRun.runId !== runId) throw new Error('Stored run is unavailable.');
-        storedRun.initials = run.initials;
-        window.localStorage.setItem(key, JSON.stringify(storedRun));
+        if (isRunRecord(storedRun) && storedRun.runId === runId) {
+          storedRun.initials = run.initials;
+          window.localStorage.setItem(key, JSON.stringify(storedRun));
+        } else {
+          storageAvailable = false;
+        }
       } catch (error) {
         storageAvailable = false;
       }

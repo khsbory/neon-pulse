@@ -75,7 +75,7 @@
   /**
    * Create a deterministic, 90-second game engine.
    *
-   * Target `time` values are the judgement-line timestamps. The complete
+   * Target `time` values are the judgment-line timestamps. The complete
    * seeded schedule is available immediately, and `leadTimeMs` indicates how
    * early visuals may begin; audio can be scheduled against each target time.
    * `advance(timestamp)` processes expired targets and ends the run at 90,000ms.

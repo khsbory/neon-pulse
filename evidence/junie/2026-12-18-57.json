@@ -1,0 +1,25 @@
+{
+  "attempt": "57",
+  "exitCode": 0,
+  "taskName": "Fix Confirmed Findings in M6 Scope A",
+  "prompt": "M6 E-12 scope A, isolated snapshot of exact inspected main working source (A3, not A4/Sarah). Read evidence/inspect/m6-scope-a.json, 24 file findings plus one duplicate aggregate. Fix confirmed findings only within index.html, game.js, engine.js, leaderboard.html, leaderboard.js, leaderboard.css, styles.css. Preserve all behavior, exported test hook names/contracts, pixel appearance, layout, exact engine behavior and timing, sound and accessibility. Use real corrections, no broad suppressions or disabling inspections, no thresholds changes, no dependencies, no IDE/browser or internet, no commit. Individually document any remaining justified finding in notes/m6-scope-a-exceptions.md with rule/path/line/why no safe behavior-preserving change. If uncertain, leave an explicit entry, not a blanket suppression. Run node syntax and engine tests; report exactly what changed and don't claim final zero until scoped rescan.",
+  "result": "Applied behavior-preserving corrections to confirmed scope-A findings and documented every remaining justified finding individually. No scoped rescan was performed, so no zero-findings claim is made.\n\n### Changes\n- Removed the unused `drawArenaTarget` parameters and two redundant local variables; made the existing optional voice timeout explicit.\n- Replaced initials persistence’s local control-flow throw with an equivalent validity branch; retained exception handling for storage failures.\n- Corrected the non-user-facing engine documentation spelling only.\n- Added `notes/m6-scope-a-exceptions.md` with 16 individually located findings and reasons for leaving them unchanged.\n\n### Verification\n- `node --check` passed for `engine.js`, `game.js`, `leaderboard.js`, and `tests/engine.test.cjs`.\n- `node --test tests/engine.test.cjs`: 3 passed; `git diff --check` passed.\n\n### Notes\n- No scoped inspection rescan was run; remaining findings are not claimed to be zero.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 69,
+      "cost": 0.0,
+      "inputTokens": 32482,
+      "outputTokens": 20478,
+      "cacheInputTokens": 925615,
+      "cacheCreateTokens": 118105
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1096680,
+      "costCredits": 0.0
+    }
+  ]
+}

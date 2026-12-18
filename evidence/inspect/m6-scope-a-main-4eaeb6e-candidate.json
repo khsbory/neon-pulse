@@ -1,0 +1,676 @@
+{
+  "scope": "G004 A Deployment",
+  "mode": "candidate",
+  "baseRevision": "4eaeb6e3e0931b6991dda81be4cc518ec32082b7",
+  "freshSystemPathVerified": true,
+  "scannedFiles": [
+    "engine.js",
+    "game.js",
+    "index.html",
+    "leaderboard.css",
+    "leaderboard.html",
+    "leaderboard.js",
+    "styles.css"
+  ],
+  "fileSHA256": {
+    "engine.js": "d6ffe6f1d8bf16f0c821a06b4569114618568d6dda5836f3e8e4f12905f63327",
+    "game.js": "fab035c4412000e9844a3196dfad81d0d64c2b109c05e684d2d2e27e9fbc28a7",
+    "index.html": "25a5813c95af30e711688090a5c216ea2b9df93b4680432ce7941e73a6fb54ce",
+    "leaderboard.css": "47efd75777bc8940b13724d5836346ff84ae1455938f93660271e40d640aebf9",
+    "leaderboard.html": "18f3284c67d29a3f357cd5ba5b385e8d723056bd42a882828b2493f780b734a2",
+    "leaderboard.js": "4f35119ebc96bc392394a9d6e7f19f58368bbada0554f3fb5753ccfe640f4f22",
+    "styles.css": "e5a53f474d8ec7e65b4fdc63349856a15d9c31fce58350745115638bba6a211c"
+  },
+  "profileSHA256": "f961a336d4e95e93f8e9593ca0a2279fdb46b34846ebee61f8694c2a498045bb",
+  "scopeSHA256": "eaaa2458e2c0d45624fcefd1b5802516ea10324fbf1f38a853b3184c616ff21c",
+  "fileFindings": 29,
+  "aggregateGroups": 1,
+  "counts": {
+    "CssOverwrittenProperties.json": 6,
+    "CssUnusedSymbol.json": 10,
+    "DuplicatedCode_aggregate.json": 1,
+    "JSCheckFunctionSignatures.json": 1,
+    "GrazieStyle.json": 2,
+    "JSUnresolvedReference.json": 4,
+    "DuplicatedCode.json": 2,
+    "JSDeprecatedSymbols.json": 4
+  },
+  "reports": {
+    "CssOverwrittenProperties.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 187,
+          "offset": 14,
+          "length": 13,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "height: 100vh",
+          "language": "CSS",
+          "description": "Property height is overwritten"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 187,
+          "offset": 29,
+          "length": 14,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "height: 100dvh",
+          "language": "CSS",
+          "description": "Property height overwrites property height"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 232,
+          "offset": 9,
+          "length": 17,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "min-height: 100vh",
+          "language": "CSS",
+          "description": "Property min-height is overwritten"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 232,
+          "offset": 28,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "min-height: 100dvh",
+          "language": "CSS",
+          "description": "Property min-height overwrites property min-height"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 233,
+          "offset": 62,
+          "length": 17,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "min-height: 100vh",
+          "language": "CSS",
+          "description": "Property min-height is overwritten"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/styles.css",
+          "line": 233,
+          "offset": 81,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Overwritten property",
+            "id": "CssOverwrittenProperties",
+            "severity": "WARNING",
+            "attribute_key": "WARNING_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/styles.css"
+          },
+          "highlighted_element": "min-height: 100dvh",
+          "language": "CSS",
+          "description": "Property min-height overwrites property min-height"
+        }
+      ]
+    },
+    "CssUnusedSymbol.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 30,
+          "offset": 13,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 32,
+          "offset": 0,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 71,
+          "offset": 20,
+          "length": 12,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".is-flashing",
+          "language": "CSS",
+          "description": "Selector is-flashing is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 104,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 106,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 108,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 110,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 112,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 114,
+          "offset": 67,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".operator-shortcut",
+          "language": "CSS",
+          "description": "Selector operator-shortcut is never used"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.css",
+          "line": 174,
+          "offset": 22,
+          "length": 12,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unused selector",
+            "id": "CssUnusedSymbol",
+            "severity": "WARNING",
+            "attribute_key": "NOT_USED_ELEMENT_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.css"
+          },
+          "hints": [],
+          "highlighted_element": ".is-flashing",
+          "language": "CSS",
+          "description": "Selector is-flashing is never used"
+        }
+      ]
+    },
+    "DuplicatedCode_aggregate.json": {
+      "problems": [
+        [
+          {
+            "file": "file://$PROJECT_DIR$/game.js",
+            "line": 264,
+            "start": 10051,
+            "end": 10655
+          },
+          {
+            "file": "file://$PROJECT_DIR$/leaderboard.js",
+            "line": 98,
+            "start": 3965,
+            "end": 4569
+          }
+        ]
+      ]
+    },
+    "JSCheckFunctionSignatures.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 1328,
+          "offset": 23,
+          "length": 7,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Signature mismatch",
+            "id": "JSCheckFunctionSignatures",
+            "severity": "WEAK WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "initial",
+          "language": "ECMAScript 6",
+          "description": "<html>Argument type <pre><code><span style=\"\">{<br></span><span style=\"\">&#32;&#32;&#32;&#32;targets:&#32;{<br></span><span style=\"\">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;id:&#32;</span><span style=\"color:#000080;\">any</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;time:&#32;</span><span style=\"color:#000080;\">any</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;lane:&#32;</span><span style=\"color:#000080;\">any</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;decoy:&#32;</span><span style=\"color:#000080;\">any<br></span><span style=\"color:#000080;\">&#32;&#32;&#32;&#32;</span><span style=\"\">}[],<br></span><span style=\"\">&#32;&#32;&#32;&#32;score:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;combo:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;bestCombo:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;finished:&#32;</span><span style=\"color:#000080;\">boolean</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;time:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;leadTimeMs:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;hits:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;misses:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;wrongLanes:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;decoys:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;processed:&#32;</span><span style=\"color:#000080;\">number</span><span style=\"\">,<br></span><span style=\"\">&#32;&#32;&#32;&#32;lastFeedback:&#32;{}&#32;|&#32;</span><span style=\"color:#000080;\">null<br></span><span style=\"\">}</span></code></pre> is not assignable to parameter type <code><span style=\"color:#000080;\">null</span></code></html>"
+        }
+      ]
+    },
+    "GrazieStyle.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/index.html",
+          "line": 29,
+          "offset": 49,
+          "length": 9,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Style",
+            "id": "GrazieStyle",
+            "severity": "STYLE_SUGGESTION",
+            "attribute_key": "TEXT_STYLE_SUGGESTION"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/index.html"
+          },
+          "highlighted_element": "judgement",
+          "language": "HTML",
+          "description": "American English uses 'judgment'"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/index.html",
+          "line": 49,
+          "offset": 121,
+          "length": 9,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Style",
+            "id": "GrazieStyle",
+            "severity": "STYLE_SUGGESTION",
+            "attribute_key": "TEXT_STYLE_SUGGESTION"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/index.html"
+          },
+          "highlighted_element": "judgement",
+          "language": "HTML",
+          "description": "American English uses 'judgment'"
+        }
+      ]
+    },
+    "JSUnresolvedReference.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/engine.js",
+          "line": 4,
+          "offset": 13,
+          "length": 6,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unresolved reference",
+            "id": "JSUnresolvedReference",
+            "severity": "WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/engine.js"
+          },
+          "highlighted_element": "module",
+          "language": "JavaScript",
+          "description": "Unresolved variable or type module"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/engine.js",
+          "line": 4,
+          "offset": 36,
+          "length": 6,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unresolved reference",
+            "id": "JSUnresolvedReference",
+            "severity": "WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/engine.js"
+          },
+          "highlighted_element": "module",
+          "language": "JavaScript",
+          "description": "Unresolved variable or type module"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/engine.js",
+          "line": 5,
+          "offset": 4,
+          "length": 6,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unresolved reference",
+            "id": "JSUnresolvedReference",
+            "severity": "WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/engine.js"
+          },
+          "highlighted_element": "module",
+          "language": "JavaScript",
+          "description": "Unresolved variable or type module"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 903,
+          "offset": 59,
+          "length": 18,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Unresolved reference",
+            "id": "JSUnresolvedReference",
+            "severity": "WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "webkitAudioContext",
+          "language": "JavaScript",
+          "description": "Unresolved variable webkitAudioContext"
+        }
+      ]
+    },
+    "DuplicatedCode.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 264,
+          "offset": 2,
+          "length": 35,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Duplicated code fragment",
+            "id": "DuplicatedCode",
+            "severity": "WEAK WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "function readScoreTimeline(value) {",
+          "language": "ECMAScript 6",
+          "description": "Duplicate code: lines 264-275"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/leaderboard.js",
+          "line": 98,
+          "offset": 2,
+          "length": 35,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Duplicated code fragment",
+            "id": "DuplicatedCode",
+            "severity": "WEAK WARNING",
+            "attribute_key": "INFO_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/leaderboard.js"
+          },
+          "highlighted_element": "function readScoreTimeline(value) {",
+          "language": "ECMAScript 6",
+          "description": "Duplicate code: lines 98-109"
+        }
+      ]
+    },
+    "JSDeprecatedSymbols.json": {
+      "problems": [
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 1614,
+          "offset": 36,
+          "length": 14,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Deprecated symbol used",
+            "id": "JSDeprecatedSymbols",
+            "severity": "WEAK WARNING",
+            "attribute_key": "DEPRECATED_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "removeListener",
+          "language": "JavaScript",
+          "description": "Deprecated symbol used, consult docs for better alternative"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 1614,
+          "offset": 81,
+          "length": 14,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Deprecated symbol used",
+            "id": "JSDeprecatedSymbols",
+            "severity": "WEAK WARNING",
+            "attribute_key": "DEPRECATED_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "removeListener",
+          "language": "JavaScript",
+          "description": "Deprecated symbol used, consult docs for better alternative"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 1626,
+          "offset": 34,
+          "length": 11,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Deprecated symbol used",
+            "id": "JSDeprecatedSymbols",
+            "severity": "WEAK WARNING",
+            "attribute_key": "DEPRECATED_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "addListener",
+          "language": "JavaScript",
+          "description": "Deprecated symbol used, consult docs for better alternative"
+        },
+        {
+          "file": "file://$PROJECT_DIR$/game.js",
+          "line": 1626,
+          "offset": 76,
+          "length": 11,
+          "module": "g004-cloud9-booth",
+          "problem_class": {
+            "name": "Deprecated symbol used",
+            "id": "JSDeprecatedSymbols",
+            "severity": "WEAK WARNING",
+            "attribute_key": "DEPRECATED_ATTRIBUTES"
+          },
+          "entry_point": {
+            "TYPE": "file",
+            "FQNAME": "file://$PROJECT_DIR$/game.js"
+          },
+          "highlighted_element": "addListener",
+          "language": "JavaScript",
+          "description": "Deprecated symbol used, consult docs for better alternative"
+        }
+      ]
+    }
+  }
+}
