@@ -1,0 +1,25 @@
+{
+  "attempt": "15",
+  "exitCode": 1,
+  "taskName": "Update M3c Start Instruction Text Only",
+  "prompt": "M3c final copy regression: the supervisor explicitly required the visible one-line instruction stay unchanged from ed87020. In index.html change only #start-instruction text from 'Press arrows or J/K/L; ignore decoys.' to exactly 'Press matching arrows at the line; ignore crossed decoys.' Keep J/K/L in key diagrams and long/VoiceOver explanation. If needed CSS may allow wrap on mobile but it must fit one line at 1280/1920. The exact-text red test is in tools/feel/m3c-access.cjs. Do not change other functionality, game engine, or git. No external operations. Return after checking diff.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 10,
+      "cost": 0.0,
+      "inputTokens": 3911,
+      "outputTokens": 849,
+      "cacheInputTokens": 22909,
+      "cacheCreateTokens": 16742
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 44411,
+      "costCredits": 0.0
+    }
+  ]
+}
