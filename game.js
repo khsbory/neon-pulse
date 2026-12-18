@@ -354,7 +354,7 @@
       const lead = state.leadTimeMs;
       for (const target of state.targets) {
         const cueTime = target.time - lead;
-        if (elapsed < cueTime || elapsed > target.time + 180) continue;
+        if (elapsed < cueTime || elapsed > target.time + targetHitWindowMs(target)) continue;
         packet.targets.push({
           lane: target.lane,
           decoy: Boolean(target.decoy),
@@ -363,6 +363,10 @@
       }
     }
     return packet;
+  }
+
+  function targetHitWindowMs(target) {
+    return Number.isFinite(target.hitWindowMs) ? target.hitWindowMs : 180;
   }
 
   function publishMirrorState(state, elapsed = roundElapsed, force = false, replyTo = '') {
@@ -1568,12 +1572,13 @@
     roundElapsed = Math.max(roundElapsed, Math.max(0, Number.isFinite(time) ? time : 0));
     const state = gameEngine.advance(Math.min(DURATION_MS, roundElapsed));
     for (const target of state.targets) {
-      const expired = state.time >= DURATION_MS || target.time + 180 < state.time;
+      const hitWindowMs = targetHitWindowMs(target);
+      const expired = state.time >= DURATION_MS || target.time + hitWindowMs < state.time;
       if (target.decoy || !expired || resolvedTargetIds.has(target.id)) continue;
       resolvedTargetIds.add(target.id);
       setFeelResult('fail', target.id, target.lane, roundElapsed, null, false);
       recordMirrorJudgment('MISS', target.lane);
-      if (state.time - target.time - 180 <= 50) playResultSound('fail', target.lane, null, target.id, null);
+      if (state.time - target.time - hitWindowMs <= 50) playResultSound('fail', target.lane, null, target.id, null);
     }
     mirrorGameState = state;
     recordScoreChange(state, roundElapsed);
@@ -2009,7 +2014,7 @@
       const lead = state.leadTimeMs;
       for (const target of state.targets) {
         const cueTime = target.time - lead;
-        if (elapsed < cueTime || elapsed > target.time + 180) continue;
+        if (elapsed < cueTime || elapsed > target.time + targetHitWindowMs(target)) continue;
         const centerX = pad + laneWidth * (target.lane + .5);
         const progress = Math.max(0, Math.min(1, (elapsed - cueTime) / lead));
         const centerY = top + 36 + (judgeY - (top + 36)) * progress;

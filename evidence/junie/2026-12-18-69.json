@@ -1,0 +1,25 @@
+{
+  "attempt": "69",
+  "exitCode": 0,
+  "taskName": "M6-G Iteration 2 Timing Sweep Candidates",
+  "prompt": "M6-G iteration 2: one predeclared sweep of 270, 285, 300ms, all three required. Start in a private scratch clone of e6a7263 with the verified M6-G attempt-1 worktree overlaid by controller. Preserve no decoys and no consecutive same lane within targets 1–10. Restore the original target interval schedule (original decreasing seeded interval and first target time; no fixed opening cadence). For each variant: positions 1–4 use W; positions 5–10 linearly interpolate from W at 5 to 180ms at 10 (document fractional-ms choice consistently without reshaping); later use 180. Keep per-target expiry/matching/bonus/render consistency, 90,000ms and the remaining rules. Before behavioral change, adapt the scratch opening tests to enforce original timing/seed behavior and widths, and capture RED. Produce exactly three separate candidate engine snapshots in sibling sweep folders (engine.js standalone; reconstruct by an exact patch or save candidate game.js and tests too), plus compact metadata with SHA-256 and explain diffs. Do not introduce a player-selectable setting, a runtime configuration switch, a fourth width, change bot model/thresholds, or change main. Don't use the third seed until the controller has chosen the smallest qualifying variant from existing + heldout. Use only authorized local tooling. Controller will run unmodified bot harness independently and select; old replay assets must remain untouched. No commit/integration, self-test, GUI or external publication. Leave legacy rules/replay artifacts intact. Return output paths and tests. The original project's engine/game code for timing baseline is available from git show e6a7263:engine.js.",
+  "result": "Prepared the required three isolated M6-G iteration-2 engine snapshots with restored seeded timing and the requested opening-window schedules.\n\n### Changes\n- `sweep-270ms/engine.js` — SHA-256 `270e7aed057b2c23b75642a9888e8493bc56c28d666ec73efa6931a98042446a`; includes `metadata.json`.\n- `sweep-285ms/engine.js` — SHA-256 `b0161c713618a1340ff1749f72971bf3e9b73c9eb12ef0339ee9d72e34c65c75`; includes `metadata.json`.\n- `sweep-300ms/engine.js` — SHA-256 `90b5055bc15dd7590000cef7bd481f1df6cc1b1a907922a3b13a9510fad82b49`; includes `metadata.json`.\n- Adapted `tests/m6-g-opening.test.cjs` and `tests/m6-g-opening-boundaries.test.cjs` for baseline seeded timing, permitted widths, and per-target judgment boundaries.\n\n### Verification\n- Captured RED before candidate changes: 4 passed, 2 failed on the attempt-1 fixed opening cadence. Each candidate then passed the adapted suite: 6/6, using seeds 1 and 2 only.\n- SHA-256 values in all metadata files verified against their engine snapshots.\n\n### Notes\n- Root `engine.js` and `game.js` remain the pre-existing controller overlay; no integration, commit, bot-harness run, or third-seed run was performed.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 62,
+      "cost": 0.0,
+      "inputTokens": 24167,
+      "outputTokens": 26265,
+      "cacheInputTokens": 652328,
+      "cacheCreateTokens": 88459
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 791219,
+      "costCredits": 0.0
+    }
+  ]
+}

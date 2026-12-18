@@ -1,0 +1,124 @@
+{
+  "suite": "heldout",
+  "seedNamespace": "cloud9/M3/heldout/v1",
+  "seedManifestSha256": "f69c613dbd37b12d754c369a848724a29bb9acddaf664e3b23197fbbb4fed504",
+  "modelVersion": "M2v1",
+  "node": "v24.9.0",
+  "engineSha256": "270e7aed057b2c23b75642a9888e8493bc56c28d666ec73efa6931a98042446a",
+  "botSha256": "badfc29b0cbfb16db5203c35c6560c80ba356851fa4165994dbcf70f31e69d43",
+  "harnessSha256": "b90c78023b4f3005643b868350ee315d01a45337b26d00ffd6feea8eb5ad53c8",
+  "humanRounds": 10000,
+  "cohorts": {
+    "novice": {
+      "rounds": 3334,
+      "hits": 140860,
+      "wrongLanes": 10499,
+      "decoys": 6341,
+      "misses": 59724,
+      "medianScore": 5228
+    },
+    "intermediate": {
+      "rounds": 3333,
+      "hits": 174005,
+      "wrongLanes": 7112,
+      "decoys": 3592,
+      "misses": 24158,
+      "medianScore": 8091
+    },
+    "expert": {
+      "rounds": 3333,
+      "hits": 187547,
+      "wrongLanes": 3417,
+      "decoys": 1537,
+      "misses": 8417,
+      "medianScore": 10734
+    },
+    "spam": {
+      "rounds": 1000,
+      "hits": 19486,
+      "wrongLanes": 38724,
+      "decoys": 10297,
+      "misses": 49021,
+      "medianScore": 0
+    },
+    "visual": {
+      "rounds": 1000,
+      "hits": 52024,
+      "wrongLanes": 2253,
+      "decoys": 1097,
+      "misses": 7280,
+      "medianScore": 8047
+    },
+    "audio": {
+      "rounds": 1000,
+      "hits": 52709,
+      "wrongLanes": 2288,
+      "decoys": 1117,
+      "misses": 6615,
+      "medianScore": 8332.5
+    }
+  },
+  "gates": {
+    "noviceFirstTen": {
+      "threshold": "[0.80,0.85]",
+      "value": 0.7975404919016197,
+      "pass": false,
+      "hits": 26590,
+      "targets": 33340
+    },
+    "noviceZero": {
+      "threshold": "<0.01",
+      "value": 0,
+      "pass": true,
+      "zeros": 0,
+      "rounds": 3334
+    },
+    "expertNearMax": {
+      "threshold": "<0.05",
+      "value": 0.039903990399039906,
+      "pass": true,
+      "atLeast95PctOfOwnPerfect": 133,
+      "rounds": 3333,
+      "perfectScoreRange": [
+        10200,
+        15950
+      ]
+    },
+    "expertNoviceMedianRatio": {
+      "threshold": ">=2",
+      "value": 2.053175210405509,
+      "pass": true
+    },
+    "spamMedian": {
+      "threshold": "< novice median",
+      "value": 0,
+      "pass": true,
+      "noviceMedian": 5228
+    },
+    "modalityMedianDifference": {
+      "threshold": "<=0.10",
+      "value": 0.03547906051944824,
+      "pass": true,
+      "visualMedianDenominator": 8047,
+      "audioMedian": 8332.5,
+      "pairs": 1000
+    },
+    "roundDurationMs": {
+      "threshold": "[89000,91000]",
+      "value": [
+        90000,
+        90000
+      ],
+      "pass": true,
+      "rounds": 13000
+    }
+  },
+  "replay": {
+    "attempted": 13000,
+    "exact": 13000,
+    "failures": [],
+    "pass": true
+  },
+  "trialSha256": "2da377f2c30017370940d8fcd791a35fa07c8d3e21168f6f1216f3bf66cadd56",
+  "exitCode": 1
+}

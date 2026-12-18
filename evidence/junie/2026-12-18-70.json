@@ -1,0 +1,25 @@
+{
+  "attempt": "70",
+  "exitCode": 0,
+  "taskName": "Package M6-G Attempt 2 Without Behavioral Changes",
+  "prompt": "Packaging of already-tested M6-G attempt 2, not a new tuning attempt. Isolated clone of e6a7263 with selected 285 ms engine and matching attempt-1 UI consumers/tests/replay tool copied by controller. Do not change judgments, timing, seeded schedule, random draws, scoring, UI behavior, browser gates or bot code. Give selected rule a distinct final rules label e.g. `m6-g-opening-285-v2` (keep replay serialization format 2 already in selected engine); change no engine logic beyond label and clean documentary wording if necessary. Generate a new version-labeled replay baseline JSON for exactly 1,000 deterministic replays using the already copied replay tool; keep legacy report/artifacts byte-for-byte unchanged. Document version label and how to tell old rule from new rule, thresholds and three-seed evidence filenames (controller will supply evidence). Keep deployment scope lint clean without suppressions. Inspect possible stale hard-coded first-target assumptions but do not relax tests. Use no network, GUI or commit. Controller reviews diff/test results and owns integration. If a behavioral issue is found, report instead of tuning another value.",
+  "result": "Packaged the selected M6-G attempt 2 as `m6-g-opening-285-v2`, preserving replay format 2 and leaving gameplay behavior and legacy evidence unchanged.\n\n### Changes\n- Updated the rules label and pinned the opening test to the selected 285 ms width.\n- Added the version-labeled 1,000-replay baseline and M6-G thresholds/evidence documentation.\n- Preserved the copied attempt-2 UI/engine consumers and all three supplied evidence reports.\n\n### Verification\n- Focused engine/window tests: 9/9 passed; supplemental tests: 6/6 passed.\n- Replay tool: 1,000/1,000 exact; fingerprints, syntax checks, and `git diff --check` verified.\n\n### Notes\n- No lint script is configured; IDE lint and browser/server tests were not run because GUI/network use was prohibited. No suppressions were added.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 53,
+      "cost": 0.0,
+      "inputTokens": 25209,
+      "outputTokens": 15475,
+      "cacheInputTokens": 435066,
+      "cacheCreateTokens": 74045
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 549795,
+      "costCredits": 0.0
+    }
+  ]
+}

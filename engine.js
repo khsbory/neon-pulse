@@ -12,7 +12,20 @@
   const DURATION_MS = 90000;
   const LEAD_TIME_MS = 1200;
   const HIT_WINDOW_MS = 180;
+  const OPENING_HIT_WINDOW_MS = 285;
+  const OPENING_TARGET_COUNT = 10;
+  const RULES_VERSION = 'm6-g-opening-285-v2';
+  const REPLAY_VERSION = 2;
   const LANE_COUNT = 3;
+
+  function hitWindowForTarget(index) {
+    if (index < 4) return OPENING_HIT_WINDOW_MS;
+    if (index < OPENING_TARGET_COUNT) {
+      // The selected 285ms window descends in five exact 21ms steps.
+      return OPENING_HIT_WINDOW_MS - ((OPENING_HIT_WINDOW_MS - HIT_WINDOW_MS) * (index - 4)) / 5;
+    }
+    return HIT_WINDOW_MS;
+  }
 
   function seedToUint32(seed) {
     if (typeof seed === 'number' && Number.isFinite(seed)) {
@@ -58,11 +71,18 @@
         }
       }
 
+      const shuffledLane = laneOrder[index % LANE_COUNT];
+      const previousLane = targets.length ? targets[targets.length - 1].lane : -1;
+      const lane = index < OPENING_TARGET_COUNT && shuffledLane === previousLane
+        ? (shuffledLane + 1) % LANE_COUNT
+        : shuffledLane;
+      const decoy = index === 11 || random() < 0.16;
       targets.push({
         id: index,
         time: Math.round(time),
-        lane: laneOrder[index % LANE_COUNT],
-        decoy: index === 11 || random() < 0.16,
+        lane,
+        decoy: index >= OPENING_TARGET_COUNT && decoy,
+        hitWindowMs: hitWindowForTarget(index),
         judged: false,
       });
 
@@ -101,11 +121,14 @@
 
     function snapshot() {
       return {
-        targets: targets.map(({ id, time: targetTime, lane, decoy }) => ({
+        rulesVersion: RULES_VERSION,
+        replayVersion: REPLAY_VERSION,
+        targets: targets.map(({ id, time: targetTime, lane, decoy, hitWindowMs }) => ({
           id,
           time: targetTime,
           lane,
           decoy,
+          hitWindowMs,
         })),
         score,
         combo,
@@ -145,7 +168,7 @@
       }
 
       for (const target of targets) {
-        if (!target.judged && (time >= DURATION_MS || time > target.time + HIT_WINDOW_MS)) {
+        if (!target.judged && (time >= DURATION_MS || time > target.time + target.hitWindowMs)) {
           resolveMiss(target);
         }
       }
@@ -168,7 +191,7 @@
       for (const target of targets) {
         if (target.judged) continue;
         const distance = Math.abs(time - target.time);
-        if (distance <= HIT_WINDOW_MS && distance < candidateDistance) {
+        if (distance <= target.hitWindowMs && distance < candidateDistance) {
           candidate = target;
           candidateDistance = distance;
         }
@@ -215,7 +238,7 @@
           scoreDelta: score - before,
         };
       } else {
-        const timingBonus = Math.round(50 * (1 - candidateDistance / HIT_WINDOW_MS));
+        const timingBonus = Math.round(50 * (1 - candidateDistance / candidate.hitWindowMs));
         const comboBonus = Math.min(combo, 20) * 5;
         combo += 1;
         bestCombo = Math.max(bestCombo, combo);
@@ -241,5 +264,5 @@
     };
   }
 
-  return { createEngine };
+  return { RULES_VERSION, REPLAY_VERSION, createEngine };
 });

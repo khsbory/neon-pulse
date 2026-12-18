@@ -1,0 +1,25 @@
+{
+  "attempt": "68",
+  "exitCode": 0,
+  "taskName": "Refine Opening Target Windows and Validate Replay Balance",
+  "prompt": "M6-G attempt 1 of at most 2, isolated private clone of e6a7263. Production edits only by you (Junie); controller owns commits. Implement requested approach together: first 4 target positions use 260ms hit window, positions 5–10 decline linearly from 260ms to 180ms, rest 180ms; expiry, matching and timing bonus consistently use the target window; no first-10 decoys or adjacent same lane in first 10; per-seed constant interval for first 10 target/cue positions, preserve first target time/countdown relationship, 90 seconds and later behavior as much as possible. No threshold or bot policy weakening. Use controller RED test tests/m6-g-opening.test.cjs (already failed on original), add behavior boundary tests. Version replay data/metadata for changed rules so old replay goldens stay frozen and distinguishable, regenerate measured current deterministic 1000 for a new version rather than replacing old evidence. Check engine, UI, tools coupling and don't change unrelated settings. Run tests and independently measure the current m3 bot harness on ./engine.js for existing AND heldout. Raw data must preserve the official M2 70–90 gate distinct from M3 80–85 target. Supplemental selection: target 80–85% on both, zero novice scores 0%, near-max experts <=5%, expert/novice median >=1.8, spam median 0, existing modality gate <=10%, duration 90,000ms, exact replays. Keep existing stricter tool gates unchanged and explain any discrepancy. Report failed gates candidly; no second design in this run, no commit or main update. Preserve original golden artifacts. No GUI/external uploads.",
+  "result": "Implemented the opening schedule and target-specific windows, updated UI timing consumers, and preserved prior replay evidence with explicit rules/replay versioning. The requested M3 strict first-ten target was missed in both suites; all other measured gates passed.\n\n### Changes\n- Added target windows of 260ms for positions 1–5, a linear taper to 180ms at position 10, and 180ms thereafter; expiry, matching, bonus, and UI cue lifetime now use each target’s window.\n- Made the first ten target/cue positions use a seeded constant interval, with no opening decoys or adjacent repeated lanes; retained the seeded first target time, countdown lead, 90-second duration, and later interval/random behavior as much as possible.\n- Versioned snapshots as `m6-g-opening-v1` / replay format 2, added boundary tests and a new deterministic 1,000-replay report, and added distinct official M2 and supplemental M3 gate results without changing the bot model or existing strict thresholds.\n\n### Verification\n- Non-GUI test set: 19/19 passed; syntax and `git diff --check` passed. New versioned replay: 1,000/1,000 exact.\n- M3 existing/heldout: 13,000/13,000 exact replays each. Official M2 70–90% gate passed at 78.97% / 79.17%; all other M3 gates passed.\n\n### Notes\n- The stricter M3 80–85% first-ten gate failed in both suites (78.97% existing; 79.17% heldout); the M2 gate passes because its official band is 70–90%. Raw reports: `evidence/feel/m6-g-bots-{existing,heldout}.json`.\n- `tools/sound-preview/test.cjs` could not run because Playwright is not installed; no dependencies or browser were started. No commit was made.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 86,
+      "cost": 0.0,
+      "inputTokens": 43686,
+      "outputTokens": 34405,
+      "cacheInputTokens": 1245802,
+      "cacheCreateTokens": 140934
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1464827,
+      "costCredits": 0.0
+    }
+  ]
+}
