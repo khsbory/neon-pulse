@@ -111,6 +111,10 @@ async function checkScreenOffHistory(game, board) {
   await board.waitForFunction(() => window.m4Mirror.hasHistory());
   const history = await board.locator('#mirror-recent li').allTextContents();
   assert.ok(history.every(label => ['PERFECT', 'GOOD', 'MISS'].includes(label.trim())));
+  assert.ok(await board.locator('#mirror-canvas').isVisible(), 'screen-off lanes must stay visible');
+  const labels = await board.evaluate(() => window.m4Mirror.canvasLabels());
+  assert.deepEqual(labels, ['LEFT', 'CENTER', 'RIGHT'], 'H canvas contains only static lane labels');
+  assert.ok(await board.locator('#mirror-recent').isVisible(), 'screen-off history must be visible');
   return history;
 }
 

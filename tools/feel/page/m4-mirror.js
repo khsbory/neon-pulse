@@ -8,7 +8,18 @@
   const press = key => document.querySelector('#arena-wrap').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   let nextTarget, visibleTargets;
 
+  const frameLabels = [];
   if (location.pathname === '/leaderboard.html') {
+    const proto = CanvasRenderingContext2D.prototype;
+    const { clearRect, fillText } = proto;
+    proto.clearRect = function (...args) {
+      if (this.canvas.id === 'mirror-canvas') frameLabels.length = 0;
+      return clearRect.apply(this, args);
+    };
+    proto.fillText = function (text, ...args) {
+      if (this.canvas.id === 'mirror-canvas') frameLabels.push(String(text));
+      return fillText.call(this, text, ...args);
+    };
     const channel = new BroadcastChannel('neon-pulse-mirror-v1');
     channel.onmessage = ({ data }) => {
       if (data?.type === 'state' && data.phase === 'playing' && data.targets?.length) visibleTargets = data.targets;
@@ -16,6 +27,7 @@
   }
 
   window.m4Mirror = {
+    canvasLabels() { return frameLabels.slice(); },
     playOpening() {
       const game = window.__game;
       game.setSeed(24681357);
