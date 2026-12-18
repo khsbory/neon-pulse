@@ -560,7 +560,11 @@ async function runBrowser({ browser, url, config = {} }) {
 
   await execute('stale-state', async (session) => {
     const { page } = session;
+    // Keep the pending summary on page time while the real pointer waits for actionability.
+    await page.clock.install({ time: new Date('2024-01-01T00:00:00Z') });
+    await page.clock.pauseAt(new Date('2024-01-02T00:00:00Z'));
     const announcer = selector(selectors, 'announcer');
+    const summaryPattern = /Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/;
     const { start, next, keys } = await openRoundPage(page, config, url, hookName);
     await startRound(page, TEST_SEED, start, hookName);
     const target = (await firstSolidTargets(page, hookName))[1];
@@ -573,11 +577,31 @@ async function runBrowser({ browser, url, config = {} }) {
       const ids = (button.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       return { ids, text: ids.map((id) => document.getElementById(id)?.textContent || '').join(' ').trim() };
     });
-    if (/Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(oldDescription.text)) throw new Error('Full result is exposed through Next Player in addition to the live region.');
+    if (summaryPattern.test(oldDescription.text)) throw new Error('Full result is exposed through Next Player in addition to the live region.');
     const beforeLive = await page.locator(announcer).textContent();
-    if (/Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(beforeLive || '')) throw new Error('The result appeared before the stale-state check could test cancellation.');
-    await page.locator(next).click({timeout:350});
-    await page.waitForTimeout(475);
+    if (summaryPattern.test(beforeLive || '')) throw new Error('The result appeared before the stale-state check could test cancellation.');
+    const liveWatch = await page.locator(announcer).evaluateHandle((region) => {
+      const publications = /** @type {string[]} */ ([]);
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) publications.push(node.textContent || '');
+          if (record.oldValue) publications.push(record.oldValue);
+        }
+        publications.push(region.textContent || '');
+      });
+      observer.observe(region, { childList: true, subtree: true, characterData: true, characterDataOldValue: true });
+      return { observer, publications };
+    });
+    await page.locator(next).click({ timeout: 5000 });
+    await page.waitForFunction(pageGameHooks.isGameInPhase, { name: hookName, phase: 'playing' }, { timeout: 5000 });
+    // Cross the old 400 ms summary deadline only after Next actually started a new run.
+    await page.clock.runFor(475);
+    const publications = await liveWatch.evaluate(({ observer, publications }) => {
+      observer.disconnect();
+      return publications;
+    });
+    const leaked = publications.find((text) => summaryPattern.test(text));
+    if (leaked) throw new Error(`Previous live result was published during Next: ${leaked}`);
     /** @type {{ phase: import('../types').GameState['phase'], score: number, combo: number, bestCombo: number, recording: import('../types').Recording, live: string, descriptions: string[] }} */
     const after = await page.evaluate(({ announcerSelector, ids, name }) => {
       /** @type {Record<string, unknown>} */
@@ -595,7 +619,7 @@ async function runBrowser({ browser, url, config = {} }) {
       };
     }, { announcerSelector: announcer, ids: oldDescription.ids, name: hookName });
     if (after.phase !== 'playing' || after.score !== 0 || after.combo !== 0 || after.bestCombo !== 0
-      || after.recording.length !== 0 || /Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(after.live)
+      || after.recording.length !== 0 || summaryPattern.test(after.live)
       || after.descriptions.some((text) => text.includes('Score '))) {
       throw new Error(`Previous result text or gameplay state leaked into the next player's run: ${JSON.stringify(after)}.`);
     }
