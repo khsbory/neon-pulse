@@ -1,0 +1,25 @@
+{
+  "attempt": "20",
+  "exitCode": 0,
+  "taskName": "Complete Spectator Mirror, Leaderboard, and Results Fixes",
+  "prompt": "M4 follow-up to complete partially implemented mirror (19 exited 0 but gate failed). tools/feel/m4-mirror.cjs is RED: spectator JS declares startMirrorViewer() but never invokes it; no packets. Call it after initialization. Complete missing leaderboard.css and README booth instructions. Audit and fix these specific issues within gameplay/view files (no test, engine, git writes): (1) leaderboard readRuns() rebuilds objects without scoreTimeline, so Save initials destroys time comparison data. Preserve the timeline safely in existing record updates (prefer preserving original storage fields while updating initials or validated timeline pass-through). (2) H view hides canvas and must show no target values on wire; keep only existing state, marker 'Screen-off run', metrics. Avoid duplicated 'Live run' status if possible without changing mode text. (3) Preserve no-game spectator 10 rows in 720px. When mirror active, add practical CSS with a legible scoreboard panel and targets/verdicts; 1280×720 and 1920×1080. Use existing #spectator-mirror DOM ids and channel contract. (4) Remove unnecessary player live HUD delta (user asks spectator and player RESULT; avoid per-frame DOM work) unless already truly no layout/perf regression; retain #best-delta-result. Results live should mention 'N points from the best' once and no redundant duplicated magnitude. Old legacy no timeline report no same-time result during run yet final comparison available; freeze best from prior records only. (5) Guard mirror resync on reopen and deal with pagehide: do not permanently lose same board on browser Back/Forward restore if bfcache; or explicitly reconnect on pageshow. Ensure ordinary ready or empty boards unaffected. Browser checks with NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules node tools/feel/m4-mirror.cjs (active RED regression); no external. Supervisor runs timing/captures separately. Keep result phase labels and live focus behavior from M3d. Preserve and report measurement scope.",
+  "result": "Completed the M4 mirror follow-up: spectator startup and resync now work, timeline data survives initials edits, H-mode remains target-free, and the booth display/docs are complete.\n\n### Changes\n- Start the spectator after initialization and reconnect/resync across persisted page lifecycle events.\n- Preserve validated score timelines and original stored run fields during initials edits; keep final comparison while removing per-frame player delta DOM updates.\n- Add responsive mirror/leaderboard styling and booth instructions; avoid duplicating “Live run.”\n\n### Verification\n- Required browser regression passed: 100 rounds, 0 mismatches, 50 screen-off runs, p95 sync 0.60 ms, max reconnect 82 ms; baseline confirmed timeline retention and final comparison.\n- Syntax and diff checks passed; 10 idle rows fit at 1280×720 and 1920×1080, and the persisted lifecycle simulation retained the active run. Timing scope was offline fast-clock DOM/event measurements, not physical booth performance.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 72,
+      "cost": 0.0,
+      "inputTokens": 33010,
+      "outputTokens": 29903,
+      "cacheInputTokens": 789784,
+      "cacheCreateTokens": 144488
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 997185,
+      "costCredits": 0.0
+    }
+  ]
+}

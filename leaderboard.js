@@ -5,11 +5,24 @@
   const LEGACY_KEY = 'neon-pulse-leaderboard-v1';
   const PLAYER_NUMBER_KEY = 'neon-pulse-next-player-v1';
   const CHANNEL_NAME = 'neon-pulse-booth-v1';
+  const MIRROR_CHANNEL_NAME = 'neon-pulse-mirror-v1';
+  const MIRROR_HEARTBEAT_MS = 1200;
+  const DURATION_MS = 90000;
   const operatorMode = new URLSearchParams(window.location.search).get('operator') === '1';
   const rowsElement = document.getElementById('leaderboard-rows');
   const countElement = document.getElementById('run-count');
   const statusElement = document.getElementById('board-status');
   const headRow = document.getElementById('leaderboard-head-row');
+  const mirrorElement = document.getElementById('spectator-mirror');
+  const mirrorMode = document.getElementById('mirror-mode');
+  const mirrorArena = document.getElementById('mirror-arena');
+  const mirrorCanvas = document.getElementById('mirror-canvas');
+  const mirrorContext = mirrorCanvas && mirrorCanvas.getContext('2d');
+  const mirrorScore = document.getElementById('mirror-score');
+  const mirrorCombo = document.getElementById('mirror-combo');
+  const mirrorGrade = document.getElementById('mirror-grade');
+  const mirrorDelta = document.getElementById('mirror-delta');
+  const mirrorDeltaNote = document.getElementById('mirror-delta-note');
   if (operatorMode) {
     const header = document.createElement('th');
     header.scope = 'col';
@@ -26,12 +39,35 @@
   let memoryRuns = [];
   let storageAvailable = canUseStorage();
   let channel = null;
+  let mirrorChannel = null;
+  let mirrorViewerId = '';
+  let mirrorHeartbeat = null;
+  let mirrorFrame = 0;
+  let mirrorState = null;
+  let mirrorReceivedAt = 0;
   const heldShifts = new Set();
 
   try {
     if (typeof window.BroadcastChannel === 'function') channel = new window.BroadcastChannel(CHANNEL_NAME);
   } catch (error) {
     channel = null;
+  }
+
+  function connectMirrorChannel() {
+    if (operatorMode || mirrorChannel) return Boolean(mirrorChannel);
+    try {
+      if (typeof window.BroadcastChannel === 'function') mirrorChannel = new window.BroadcastChannel(MIRROR_CHANNEL_NAME);
+    } catch (error) {
+      mirrorChannel = null;
+    }
+    if (mirrorChannel) mirrorChannel.addEventListener('message', (event) => acceptMirrorState(event.data));
+    return Boolean(mirrorChannel);
+  }
+
+  if (!operatorMode) {
+    connectMirrorChannel();
+  } else {
+    mirrorElement.hidden = true;
   }
 
   function canUseStorage() {
@@ -52,6 +88,19 @@
       && Number.isSafeInteger(run.playerNumber) && run.playerNumber > 0;
   }
 
+  function readScoreTimeline(value) {
+    if (!Array.isArray(value) || value.length === 0 || value.length > 1000) return null;
+    const timeline = [];
+    let previousTime = -1;
+    for (const point of value) {
+      if (!point || !Number.isSafeInteger(point.time) || point.time < 0 || point.time > DURATION_MS
+        || !Number.isSafeInteger(point.score) || point.score < 0 || point.time <= previousTime) return null;
+      timeline.push({ time: point.time, score: point.score });
+      previousTime = point.time;
+    }
+    return timeline[0].time === 0 && timeline[0].score === 0 ? timeline : null;
+  }
+
   function readRuns() {
     const runs = [];
     if (!storageAvailable) return memoryRuns.slice();
@@ -69,6 +118,7 @@
             playerNumber: run.playerNumber,
             playedAt: String(run.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(run.initials) ? run.initials : '',
+            scoreTimeline: readScoreTimeline(run.scoreTimeline),
           });
         } catch (error) {
           // Ignore malformed records without hiding the rest of the board.
@@ -89,6 +139,7 @@
             playerNumber,
             playedAt: String(entry.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(entry.initials) ? entry.initials : '',
+            scoreTimeline: readScoreTimeline(entry.scoreTimeline),
           };
           runs.push(run);
           storage.setItem(`${RUN_KEY_PREFIX}${runId}`, JSON.stringify(run));
@@ -157,6 +208,212 @@
     if (!storageAvailable) statusElement.textContent = 'Browser storage is unavailable; changes last only for this page session.';
   }
 
+  function setMirrorText(element, value) {
+    if (element.textContent !== value) element.textContent = value;
+  }
+
+  function setMirrorData(name, value) {
+    const text = String(value);
+    if (mirrorElement.dataset[name] !== text) mirrorElement.dataset[name] = text;
+  }
+
+  function deltaText(delta) {
+    if (delta === null) return '—';
+    if (delta > 0) return `+${delta.toLocaleString()}`;
+    if (delta < 0) return `−${Math.abs(delta).toLocaleString()}`;
+    return '0';
+  }
+
+  function deltaDescription(delta) {
+    if (delta === null) return 'No same-time comparison is available yet.';
+    if (delta > 0) return `${delta.toLocaleString()} points above the previous best at this point.`;
+    if (delta < 0) return `${Math.abs(delta).toLocaleString()} points below the previous best at this point.`;
+    return 'Tied with the previous best at this point.';
+  }
+
+  function drawMirrorArena(now) {
+    if (!mirrorContext || !mirrorState || mirrorState.screenOff) return;
+    const ctx = mirrorContext;
+    const width = mirrorCanvas.width;
+    const height = mirrorCanvas.height;
+    const pad = 54;
+    const laneWidth = (width - pad * 2) / 3;
+    const judgeY = 236;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#09111f';
+    ctx.fillRect(0, 0, width, height);
+    for (let lane = 0; lane < 3; lane += 1) {
+      const left = pad + lane * laneWidth;
+      ctx.fillStyle = lane % 2 ? '#0d192a' : '#102035';
+      ctx.fillRect(left, 18, laneWidth, height - 34);
+      ctx.strokeStyle = '#45607e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(left, 18);
+      ctx.lineTo(left, height - 16);
+      ctx.stroke();
+      ctx.fillStyle = '#d7e5f7';
+      ctx.font = '700 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(['LEFT', 'CENTER', 'RIGHT'][lane], left + laneWidth / 2, 286);
+    }
+    ctx.strokeStyle = '#f4fdff';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(pad, judgeY);
+    ctx.lineTo(width - pad, judgeY);
+    ctx.stroke();
+    for (const target of mirrorState.targets) {
+      const progress = Math.min(1, target.progress + Math.max(0, now - mirrorReceivedAt) / 1200);
+      const x = pad + laneWidth * (target.lane + 0.5);
+      const y = 44 + progress * 150;
+      const color = target.decoy ? '#ffd879' : '#4df4e1';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = target.decoy ? '#392f17' : '#0b2b31';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      if (target.decoy) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-24, -24, 48, 48);
+        ctx.strokeRect(-24, -24, 48, 48);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillStyle = '#fff4d4';
+        ctx.font = '900 38px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×', 0, -2);
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(-28, -28, 56, 56, 11);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f4ffff';
+        ctx.font = '900 46px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(['←', '↓', '→'][target.lane], 0, -2);
+      }
+      ctx.restore();
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function animateMirror() {
+    mirrorFrame = 0;
+    if (!mirrorState || mirrorState.phase !== 'playing' || mirrorState.screenOff) return;
+    drawMirrorArena(performance.now());
+    mirrorFrame = window.requestAnimationFrame(animateMirror);
+  }
+
+  function acceptMirrorState(message) {
+    if (!mirrorChannel || !message || message.type !== 'state') return;
+    if (message.replyTo && message.replyTo !== mirrorViewerId) return;
+    if (!['ready', 'playing', 'results'].includes(message.phase)
+      || typeof message.run !== 'string' || message.run.length > 120
+      || !Number.isSafeInteger(message.score) || message.score < 0
+      || !Number.isSafeInteger(message.combo) || message.combo < 0
+      || ![null, 'perfect', 'hit', 'fail'].includes(message.grade)
+      || !(message.delta === null || Number.isSafeInteger(message.delta))) return;
+    if (mirrorState && message.run === mirrorState.run && mirrorState.phase === 'results' && message.phase === 'playing') return;
+
+    const screenOff = message.screenOff === true;
+    const targets = [];
+    if (!screenOff && message.phase === 'playing' && Array.isArray(message.targets)) {
+      message.targets.slice(0, 30).forEach((target) => {
+        if (target && Number.isInteger(target.lane) && target.lane >= 0 && target.lane < 3
+          && typeof target.decoy === 'boolean' && Number.isFinite(target.progress)
+          && target.progress >= 0 && target.progress <= 1) {
+          targets.push({ lane: target.lane, decoy: target.decoy, progress: target.progress });
+        }
+      });
+    }
+    mirrorState = {
+      run: message.run,
+      phase: message.phase,
+      score: message.score,
+      combo: message.combo,
+      grade: message.grade,
+      delta: message.delta,
+      screenOff,
+      targets,
+    };
+    mirrorReceivedAt = performance.now();
+
+    const isActive = message.phase !== 'ready' && message.run !== '';
+    mirrorElement.hidden = !isActive;
+    setMirrorData('run', message.run);
+    setMirrorData('phase', message.phase);
+    setMirrorData('score', message.score);
+    setMirrorData('combo', message.combo);
+    setMirrorData('grade', message.grade || '');
+    setMirrorData('mode', screenOff ? 'screen-off' : 'normal');
+    setMirrorData('delta', message.delta === null ? '' : message.delta);
+    setMirrorText(mirrorMode, screenOff ? 'Screen-off run' : message.phase === 'results' ? 'Run complete' : isActive ? 'Live run' : 'Waiting for a run');
+    setMirrorText(document.getElementById('mirror-title'), message.phase === 'results' ? 'Run results' : 'Booth mirror');
+    setMirrorText(mirrorScore, message.score.toLocaleString());
+    setMirrorText(mirrorCombo, String(message.combo));
+    setMirrorText(mirrorGrade, message.grade ? message.grade.toUpperCase() : '—');
+    setMirrorText(mirrorDelta, deltaText(message.delta));
+    setMirrorText(mirrorDeltaNote, deltaDescription(message.delta));
+
+    if (screenOff || !isActive) {
+      mirrorArena.hidden = true;
+      if (mirrorFrame) window.cancelAnimationFrame(mirrorFrame);
+      mirrorFrame = 0;
+      if (mirrorContext) mirrorContext.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height);
+    } else {
+      mirrorArena.hidden = false;
+      if (message.phase === 'playing') {
+        if (!mirrorFrame) mirrorFrame = window.requestAnimationFrame(animateMirror);
+      } else {
+        if (mirrorFrame) window.cancelAnimationFrame(mirrorFrame);
+        mirrorFrame = 0;
+        drawMirrorArena(mirrorReceivedAt);
+      }
+    }
+    setMirrorData('renderedAt', performance.timeOrigin + performance.now());
+  }
+
+  function advertiseMirrorViewer(requestState) {
+    if (!mirrorChannel || !mirrorViewerId) return;
+    try {
+      mirrorChannel.postMessage({ type: 'viewer', viewerId: mirrorViewerId });
+      if (requestState) mirrorChannel.postMessage({ type: 'resync', viewerId: mirrorViewerId });
+    } catch (error) {
+      // The public standings remain available if live mirroring is unavailable.
+    }
+  }
+
+  function startMirrorViewer() {
+    if (!connectMirrorChannel()) return;
+    try {
+      mirrorViewerId = window.crypto.randomUUID();
+    } catch (error) {
+      mirrorViewerId = `viewer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    }
+    advertiseMirrorViewer(true);
+    mirrorHeartbeat = window.setInterval(() => advertiseMirrorViewer(false), MIRROR_HEARTBEAT_MS);
+    window.addEventListener('pageshow', () => {
+      if (!connectMirrorChannel()) return;
+      advertiseMirrorViewer(true);
+      if (mirrorHeartbeat === null) mirrorHeartbeat = window.setInterval(() => advertiseMirrorViewer(false), MIRROR_HEARTBEAT_MS);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) advertiseMirrorViewer(true);
+    });
+    window.addEventListener('pagehide', (event) => {
+      if (mirrorHeartbeat !== null) window.clearInterval(mirrorHeartbeat);
+      mirrorHeartbeat = null;
+      if (mirrorFrame) window.cancelAnimationFrame(mirrorFrame);
+      mirrorFrame = 0;
+      if (!event.persisted && mirrorChannel) {
+        mirrorChannel.close();
+        mirrorChannel = null;
+      }
+    });
+  }
+
   function broadcast(message) {
     if (!channel) return;
     try {
@@ -190,7 +447,11 @@
     memoryRuns.push(run);
     if (storageAvailable) {
       try {
-        window.localStorage.setItem(`${RUN_KEY_PREFIX}${runId}`, JSON.stringify(run));
+        const key = `${RUN_KEY_PREFIX}${runId}`;
+        const storedRun = JSON.parse(window.localStorage.getItem(key));
+        if (!isRunRecord(storedRun) || storedRun.runId !== runId) throw new Error('Stored run is unavailable.');
+        storedRun.initials = run.initials;
+        window.localStorage.setItem(key, JSON.stringify(storedRun));
       } catch (error) {
         storageAvailable = false;
       }
@@ -254,4 +515,5 @@
   });
 
   render();
+  startMirrorViewer();
 })();

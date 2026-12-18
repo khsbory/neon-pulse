@@ -1,0 +1,25 @@
+{
+  "attempt": "21",
+  "exitCode": 0,
+  "taskName": "Remove Screen-Off Badge Styling in Mirror Mode",
+  "prompt": "Now that M4 mirror logic passes, final independent visual acceptance: user requires plain text 'Screen-off run', no badge. H screenshot shows .mirror-mode drawn as a bordered and filled badge. Please apply CSS-only minimal override to leaderboard.css specifically when #spectator-mirror[data-mode=\"screen-off\"]: transparent background, no border/padding/badge styling, plain legible text. Do not change other states CSS, game/logic, tests or git. Red exact test tools/feel/m4-mirror.cjs fails 'screen-off status must be plain text, no badge'. Verify diff. No external calls besides usual Junie model service.",
+  "result": "Updated the screen-off mirror status to appear as plain, legible text rather than a badge.\n\n### Changes\n- Added a screen-off-only CSS override removing padding, border, background, bold weight, and extra letter spacing.\n- Left normal-mode styling and all game logic, tests, and existing worktree changes untouched.\n\n### Verification\n- Confirmed the specified test failed before the change with the reported assertion, then passed: 100 rounds, 50 screen-off runs, zero mismatches.\n- Inspected the stylesheet diff; the added override is limited to the screen-off status.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 27,
+      "cost": 0.0,
+      "inputTokens": 9152,
+      "outputTokens": 4363,
+      "cacheInputTokens": 151643,
+      "cacheCreateTokens": 37048
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 202206,
+      "costCredits": 0.0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "attempt": "19",
+  "exitCode": 0,
+  "taskName": "Implement Neon Pulse M4 Spectator Mirror and Scoring Delta",
+  "prompt": "Implement Neon Pulse M4 only in game.js/index.html/styles.css/leaderboard.js/leaderboard.html/leaderboard.css/README.md or new local JS module if genuinely helpful. Never edit engine.js, H gameplay/cue affordances, scores, timing, M3d accessibility delivery, tests or git. See red tools/feel/m4-mirror.cjs and notes/design-board-v4.md. Spectator default leaderboard.html; operator stays editable without mirror. Add live lane/target motion, verdict, combo, score, personal best delta, preserving board standalone and existing compact 10 rows when no live game. Offline BroadcastChannel 'neon-pulse-mirror-v1'; optimized request/response resync + advertise viewer, bounded heartbeat/lease and immediate on join/current round phase, score or verdict/blackout change; throttle moving snapshots to e.g. 24/30fps real monotonic time only when viewer, avoid copying engine state more than necessary/DOM churn. Page reconnect receives full current safe state; no backlog or stale round. Include packets {type:'state',phase,screenOff,...} and descriptive DOM section #spectator-mirror dataset run,phase,score,combo,grade,mode ('normal'|'screen-off'),delta,renderedAt (timeOrigin+performance.now on committed render, not on each frame if grade same), #mirror-mode status, #mirror-arena real visible arena or [hidden] in H. UI must actually reflect state, not instrumentation alone. H: completely omit targets, seed, lane/timing and future info from wire packets as well as drawing, synchronously clear earlier targets/hide arena; only resulted verdict/combo/score, an explicitly requested score delta, and label exactly 'Screen-off run'. No badge or audio. On mode toggle don’t reuse old normal snapshot. Audience canvas can be lightweight but honest and easy to read, repurpose lead time and time already in render; no authority from spectator packets over game. Comparison = previous local highest recorded run by leaderboard tiebreaker, frozen before start, with same-time score progression including score losses; compact change-point score timeline stored alongside new runs. Old records without timeline can compare final score only, no interpolated/fabricated same-time data. No baseline initial round; handle ties, show actual signed delta during play and at results and accessible language using e.g. 'N points from the best' (with above/below/tied clarity) only when baseline exists. Use #best-delta-result. Insert extra sentence without breaking order of M3d five fields; maintain focus and 400ms single text node. Public UI must have 720/1080 readable and no operator options. 100 offline fast rounds, p95≤100ms, reconnect 30≤2s, perf overhead≤10% at 60/120 Hz, replay exact. Tool measurement supervisor runs; test time hard clock shouldn't change game. Capture done by supervisor. No outside services. Preserve token/prompt evidence and report scopes. Use NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules if running tests. Resource work before completion; avoid unnecessary rewriting.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 65,
+      "cost": 0.0,
+      "inputTokens": 22246,
+      "outputTokens": 32685,
+      "cacheInputTokens": 1122517,
+      "cacheCreateTokens": 143018
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1320466,
+      "costCredits": 0.0
+    }
+  ]
+}

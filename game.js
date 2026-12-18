@@ -32,6 +32,7 @@
   const clockValue = document.getElementById('clock-value');
   const finalScore = document.getElementById('final-score');
   const finalCombo = document.getElementById('final-combo');
+  const bestDeltaResult = document.getElementById('best-delta-result');
   const timingMae = document.getElementById('timing-mae');
   const decoyInhibition = document.getElementById('decoy-inhibition');
   const leaderboardElement = document.getElementById('leaderboard');
@@ -48,6 +49,9 @@
   const PLAYER_NUMBER_KEY = 'neon-pulse-next-player-v1';
   const RUN_KEY_PREFIX = 'neon-pulse-run-v1:';
   const CHANNEL_NAME = 'neon-pulse-booth-v1';
+  const MIRROR_CHANNEL_NAME = 'neon-pulse-mirror-v1';
+  const MIRROR_VIEWER_LEASE_MS = 5000;
+  const MIRROR_FRAME_INTERVAL_MS = 1000 / 30;
   const DEFAULT_SEED = 0x4e50554c;
   const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2, j: 0, k: 1, l: 2 });
   const KEY_GLYPHS = Object.freeze(['←', '↓', '→']);
@@ -96,11 +100,25 @@
   let resultResetWarningAnnounced = false;
   let resultAnnouncementTimer = null;
   let boothChannel = null;
+  let mirrorChannel = null;
+  let mirrorViewers = new Map();
+  let mirrorLastSentAt = -Infinity;
+  let mirrorLastSignature = '';
+  let mirrorGameState = null;
+  let currentRunId = '';
+  let previousBestRun = null;
+  let scoreTimeline = [];
 
   try {
     if (typeof window.BroadcastChannel === 'function') boothChannel = new window.BroadcastChannel(CHANNEL_NAME);
   } catch (error) {
     boothChannel = null;
+  }
+
+  try {
+    if (typeof window.BroadcastChannel === 'function') mirrorChannel = new window.BroadcastChannel(MIRROR_CHANNEL_NAME);
+  } catch (error) {
+    mirrorChannel = null;
   }
 
   if (reducedMotionQuery && reducedMotionQuery.matches) reduceShakeCheckbox.checked = true;
@@ -186,6 +204,152 @@
     return sortRuns(runs).slice(0, 10);
   }
 
+  function readScoreTimeline(value) {
+    if (!Array.isArray(value) || value.length === 0 || value.length > 1000) return null;
+    const timeline = [];
+    let previousTime = -1;
+    for (const point of value) {
+      if (!point || !Number.isSafeInteger(point.time) || point.time < 0 || point.time > DURATION_MS
+        || !Number.isSafeInteger(point.score) || point.score < 0 || point.time <= previousTime) return null;
+      timeline.push({ time: point.time, score: point.score });
+      previousTime = point.time;
+    }
+    return timeline[0].time === 0 && timeline[0].score === 0 ? timeline : null;
+  }
+
+  function scoreAtTimeline(timeline, elapsed) {
+    if (!timeline || timeline.length === 0) return null;
+    const time = Math.max(0, Math.min(DURATION_MS, elapsed));
+    let low = 0;
+    let high = timeline.length - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (timeline[middle].time <= time) low = middle;
+      else high = middle - 1;
+    }
+    return timeline[low].score;
+  }
+
+  function scoreDelta(score, elapsed, atResults) {
+    if (!previousBestRun) return null;
+    const baselineScore = previousBestRun.scoreTimeline
+      ? scoreAtTimeline(previousBestRun.scoreTimeline, elapsed)
+      : atResults ? previousBestRun.score : null;
+    return baselineScore === null ? null : score - baselineScore;
+  }
+
+  function formatSignedScore(value) {
+    if (value === null || !Number.isFinite(value)) return '—';
+    if (value > 0) return `+${Math.floor(value).toLocaleString()}`;
+    if (value < 0) return `−${Math.abs(Math.floor(value)).toLocaleString()}`;
+    return '0';
+  }
+
+  function describeScoreDelta(value) {
+    if (value === null || !Number.isFinite(value)) return '';
+    if (value > 0) {
+      const points = Math.floor(value).toLocaleString();
+      return `Ahead of the best: ${points} points from the best.`;
+    }
+    if (value < 0) {
+      const points = Math.abs(Math.floor(value)).toLocaleString();
+      return `Behind the best: ${points} points from the best.`;
+    }
+    return 'Tied with the best (0 points from the best).';
+  }
+
+  function recordScoreChange(state, elapsed) {
+    if (!state || !Number.isSafeInteger(state.score)) return;
+    const time = Math.max(0, Math.min(DURATION_MS, Math.floor(elapsed)));
+    const previous = scoreTimeline[scoreTimeline.length - 1];
+    if (!previous) {
+      scoreTimeline.push({ time: 0, score: 0 });
+    }
+    const latest = scoreTimeline[scoreTimeline.length - 1];
+    if (state.score === latest.score) return;
+    const point = { time, score: state.score };
+    if (latest.time === time) scoreTimeline[scoreTimeline.length - 1] = point;
+    else scoreTimeline.push(point);
+  }
+
+  function mirrorHasViewers(now) {
+    let active = false;
+    mirrorViewers.forEach((expiresAt, viewerId) => {
+      if (expiresAt <= now) mirrorViewers.delete(viewerId);
+      else active = true;
+    });
+    return active;
+  }
+
+  function createMirrorPacket(state, elapsed, replyTo) {
+    const screenOff = !visualScreenOn;
+    const score = state && Number.isFinite(state.score) ? state.score : 0;
+    const packet = {
+      type: 'state',
+      phase,
+      screenOff,
+      run: currentRunId,
+      score,
+      combo: state && Number.isFinite(state.combo) ? state.combo : 0,
+      grade: feelGrade,
+      delta: scoreDelta(score, elapsed, phase === 'results'),
+      mode: screenOff ? 'screen-off' : 'normal',
+    };
+    if (replyTo) packet.replyTo = replyTo;
+    if (screenOff) {
+      packet.label = 'Screen-off run';
+      return packet;
+    }
+    packet.targets = [];
+    if (phase === 'playing' && state && Array.isArray(state.targets) && Number.isFinite(state.leadTimeMs)) {
+      const lead = state.leadTimeMs;
+      for (const target of state.targets) {
+        const cueTime = target.time - lead;
+        if (elapsed < cueTime || elapsed > target.time + 180) continue;
+        packet.targets.push({
+          lane: target.lane,
+          decoy: Boolean(target.decoy),
+          progress: Math.max(0, Math.min(1, (elapsed - cueTime) / lead)),
+        });
+      }
+    }
+    return packet;
+  }
+
+  function publishMirrorState(state = mirrorGameState, elapsed = roundElapsed, force = false, replyTo = '') {
+    if (!mirrorChannel) return;
+    const now = performance.now();
+    if (!replyTo && !mirrorHasViewers(now)) return;
+    const score = state && Number.isFinite(state.score) ? state.score : 0;
+    const combo = state && Number.isFinite(state.combo) ? state.combo : 0;
+    const delta = scoreDelta(score, elapsed, phase === 'results');
+    const signature = `${phase}|${currentRunId}|${visualScreenOn}|${score}|${combo}|${feelGrade || ''}|${delta === null ? '' : delta}`;
+    const changed = signature !== mirrorLastSignature;
+    const motionDue = phase === 'playing' && visualScreenOn && now - mirrorLastSentAt >= MIRROR_FRAME_INTERVAL_MS;
+    if (!force && !changed && !motionDue) return;
+    const packet = createMirrorPacket(state, elapsed, replyTo);
+    try {
+      mirrorChannel.postMessage(packet);
+      mirrorLastSentAt = now;
+      mirrorLastSignature = signature;
+    } catch (error) {
+      // The game remains independent of spectator availability.
+    }
+  }
+
+  function handleMirrorMessage(event) {
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'viewer' && typeof message.viewerId === 'string' && message.viewerId.length <= 100) {
+      mirrorViewers.set(message.viewerId, performance.now() + MIRROR_VIEWER_LEASE_MS);
+      return;
+    }
+    if (message.type === 'resync' && typeof message.viewerId === 'string' && message.viewerId.length <= 100) {
+      mirrorViewers.set(message.viewerId, performance.now() + MIRROR_VIEWER_LEASE_MS);
+      publishMirrorState(mirrorGameState, roundElapsed, true, message.viewerId);
+    }
+  }
+
   function readStoredRuns() {
     const runs = [];
     try {
@@ -202,6 +366,7 @@
             playerNumber: row.playerNumber,
             playedAt: String(row.playedAt || ''),
             initials: /^[A-Z]{3}$/.test(row.initials) ? row.initials : '',
+            scoreTimeline: readScoreTimeline(row.scoreTimeline),
           });
         } catch (error) {
           // Ignore a malformed individual record and keep the remaining runs.
@@ -442,6 +607,13 @@
     clockValue.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
+  function updateBestDelta(score, elapsed, atResults) {
+    const delta = scoreDelta(score, elapsed, atResults);
+    const value = formatSignedScore(delta);
+    bestDeltaResult.textContent = value;
+    document.getElementById('best-delta-panel').hidden = !previousBestRun;
+  }
+
   function updateLeaderboardView() {
     leaderboardElement.replaceChildren();
     leaderboard = topLeaderboard(storedRuns);
@@ -594,6 +766,10 @@
     }
     phase = 'ready';
     gameEngine = null;
+    currentRunId = '';
+    previousBestRun = null;
+    scoreTimeline = [];
+    mirrorGameState = { targets: [], score: 0, combo: 0, bestCombo: 0, leadTimeMs: 0 };
     roundElapsed = 0;
     virtualClock = 0;
     audioCursor = 0;
@@ -602,6 +778,7 @@
     updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
     showPanel('ready');
     drawArena(0, null);
+    publishMirrorState(mirrorGameState, 0, true);
     if (announce) setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
   }
 
@@ -613,6 +790,14 @@
       animationFrame = 0;
     }
     initAudioFromGesture();
+    if (storageAvailable) storedRuns = readStoredRuns();
+    previousBestRun = sortRuns(storedRuns)[0] || null;
+    if (previousBestRun) {
+      previousBestRun = {
+        ...previousBestRun,
+        scoreTimeline: previousBestRun.scoreTimeline ? previousBestRun.scoreTimeline.map((point) => ({ ...point })) : null,
+      };
+    }
     phase = 'playing';
     roundSeed = nextSeed === null ? DEFAULT_SEED : nextSeed;
     nextSeed = null;
@@ -620,7 +805,9 @@
     nextPlayerNumber += 1;
     saveNextPlayerNumber();
     gameEngine = engineApi.createEngine(roundSeed);
+    currentRunId = createRunId();
     recording = [];
+    scoreTimeline = [{ time: 0, score: 0 }];
     accurateTimingErrors = [];
     resetFeelState();
     roundElapsed = 0;
@@ -629,24 +816,27 @@
     realStartTime = performance.now();
     showPanel('playing');
     const initial = gameEngine.state();
+    mirrorGameState = initial;
     audioEvents = initial.targets.flatMap((target) => [
       { target, time: target.time - initial.leadTimeMs, judgement: false },
       { target, time: target.time, judgement: true },
     ]).sort((a, b) => a.time - b.time);
     updateHud(initial, 0);
     drawArena(0, initial);
+    publishMirrorState(initial, 0, true);
     setAnnouncer('Run started. Score 0. Match solid arrows at the line and ignore crossed diamond decoys.');
     if (!hookClockMode) animationFrame = window.requestAnimationFrame(frame);
   }
 
   function addRunToLeaderboard(state) {
     const run = {
-      runId: createRunId(),
+      runId: currentRunId,
       score: state.score,
       bestCombo: state.bestCombo,
       playerNumber: currentPlayerNumber,
       playedAt: new Date().toISOString(),
       initials: '',
+      scoreTimeline: scoreTimeline.map((point) => ({ ...point })),
     };
     saveRun(run);
     return run.runId;
@@ -667,12 +857,16 @@
       : `${metrics.decoysSuppressed}/${metrics.decoyCount} · ${Math.round(metrics.decoyInhibitionRate * 100)}%`;
     updateLeaderboardView();
     updateHud(state, DURATION_MS);
+    updateBestDelta(state.score, DURATION_MS, true);
+    mirrorGameState = state;
     const sortedRuns = sortRuns(storedRuns);
     const rank = sortedRuns.findIndex((run) => run.runId === runId) + 1;
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
-    resultSummary.textContent = `Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.`;
+    const deltaSentence = previousBestRun ? ` ${describeScoreDelta(scoreDelta(state.score, DURATION_MS, true))}` : '';
+    resultSummary.textContent = `Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
     setAnnouncer('');
     showPanel('results');
+    publishMirrorState(state, DURATION_MS, true);
     scheduleResultSummary();
   }
 
@@ -688,9 +882,12 @@
       setFeelResult('fail', target.id, target.lane, roundElapsed, null, false);
       if (state.time - target.time - 180 <= 50) playResultSound('fail', target.lane, null, target.id, null);
     }
+    mirrorGameState = state;
+    recordScoreChange(state, roundElapsed);
     updateHud(state, roundElapsed);
     drawArena(roundElapsed, state);
     if (state.finished) enterResults(state);
+    else publishMirrorState(state, roundElapsed);
   }
 
   function updateIdle(elapsed) {
@@ -731,6 +928,8 @@
     if (phase !== 'playing') return;
     recording.push({ lane, time });
     const state = gameEngine.input(lane, time);
+    mirrorGameState = state;
+    recordScoreChange(state, time);
     const tJudge = performance.now();
     const feedback = state.lastFeedback;
     if (feedback && feedback.type === 'hit') accurateTimingErrors.push(feedback.timingErrorMs);
@@ -745,6 +944,7 @@
     setFeelResult(grade, id, lane, time, comboTier, grade === 'perfect');
     updateHud(state, time);
     drawArena(time, state);
+    publishMirrorState(state, time);
     probeFeel({ kind: 'visual', id, tInput, tVisual: performance.now() });
     playResultSound(grade, lane, comboTier, id, tInput);
   }
@@ -785,6 +985,7 @@
       visualScreenOn = !visualScreenOn;
       document.body.classList.toggle('screen-blackout', !visualScreenOn);
       setAnnouncer(`${screenStatus()}.`);
+      publishMirrorState(mirrorGameState, roundElapsed, true);
       return;
     }
 
@@ -1224,6 +1425,7 @@
     if (event.data && event.data.type === 'reset') syncReset();
     else if (event.data && (event.data.type === 'run-added' || event.data.type === 'run-updated')) refreshStoredRuns();
   });
+  if (mirrorChannel) mirrorChannel.addEventListener('message', handleMirrorMessage);
   startButton.addEventListener('click', startRound);
   hearInstructionsButton.addEventListener('click', speakStartInstruction);
   nextButton.addEventListener('click', startRound);
@@ -1252,8 +1454,10 @@
   };
 
   updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
+  mirrorGameState = { targets: [], score: 0, combo: 0, bestCombo: 0, leadTimeMs: 0 };
   kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
   drawArena(0, null);
+  publishMirrorState(mirrorGameState, 0, true);
   window.setTimeout(() => {
     if (phase === 'ready' && !instructionSpeaking && !instructionStatus.textContent.trim() && !announcer.textContent.trim()) {
       setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);

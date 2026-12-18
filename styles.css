@@ -56,6 +56,8 @@ h1 span { color: var(--cyan); }
 .stat-label { color: #8e9db7; font-size: 9px; }
 .score-cell strong { color: #f5f7ff; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .score-primary strong { color: var(--cyan); font-size: 25px; letter-spacing: .08em; }
+.score-delta { min-width: 100px; }
+.score-delta strong { font-size: 15px; letter-spacing: 0; }
 .score-cell small { margin-left: 4px; color: var(--quiet); font-size: 12px; }
 .round-clock { margin-left: auto; color: #e5eafa; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
 .clock-indicator { width: 6px; height: 6px; margin-right: 8px; background: #ff7188; box-shadow: 0 0 9px rgba(255, 113, 136, .72); }
@@ -91,6 +93,8 @@ h1 span { color: var(--cyan); }
 #results-content { text-align: left; }
 .results-numbers { display: flex; justify-content: center; gap: 35px; margin: 14px 0 16px; text-align: center; }
 .results-numbers > div { display: flex; flex-direction: column; gap: 3px; }
+.results-numbers #best-delta-panel[hidden] { display: none; }
+.results-numbers #best-delta-panel strong { color: var(--gold); font-size: 15px; }
 .results-numbers strong { color: var(--cyan); font-size: 27px; font-variant-numeric: tabular-nums; }
 .results-numbers > div + div strong { color: var(--ink); }
 .results-metrics { display: flex; justify-content: center; gap: 30px; margin: 0 0 12px; text-align: center; }
@@ -159,10 +163,14 @@ kbd { min-width: 25px; height: 25px; display: inline-grid; place-items: center; 
 
 @media (max-width: 390px) {
   .topbar-meta { font-size: 7px; }
-  .scorebar { padding: 0 8px; }
-  .score-cell { min-width: 67px; padding: 0 7px; }
-  .score-primary { min-width: 103px; }
-  .round-clock { font-size: 10px; }
+  .scorebar { padding: 0 4px; }
+  .score-cell { min-width: 50px; padding: 0 4px; }
+  .score-primary { min-width: 84px; }
+  .score-primary strong { font-size: 16px; }
+  .score-cell strong { font-size: 12px; }
+  .score-delta { min-width: 54px; }
+  .score-delta strong { font-size: 11px; }
+  .round-clock { min-width: 46px; font-size: 8px; letter-spacing: 0; white-space: nowrap; }
   .lane-guide { gap: 6px; }
   .game-controls .guide-item > span:last-child { display: none; }
   .game-controls { padding: 0 9px; }

@@ -1,0 +1,25 @@
+{
+  "attempt": "22",
+  "exitCode": 0,
+  "taskName": "Restore Spectator Desktop Layout and 28px Typography",
+  "prompt": "M4 final regression fix (CSS-only). Supervisor ran existing tools/feel/m3b-layout.cjs and it failed publicScore.fontSize >= 28: your desktop 'td' is 20px. Restore 28px as earlier acceptance across spectator modes and ensure at 1280x720 all ten rows fit without scroll even while the mirror is active/results. Do not modify tests, CSS of player, JS, or git. Best approach at >=1100px make .board-panel:has(.spectator-mirror:not([hidden])) a 2-column desktop grid: headings/meta span both columns; mirror occupies left, table occupies right (same top row; ensure min-width:0 / gap); within left mirror stack heading, 2x2 metrics, canvas and note so total <=~470px. H mode remains plain text status and no arena; keep all metrics and 28px text. Idle table remains full width. Mobile fallback may stack. Test with NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules node tools/feel/m3b-layout.cjs; tests prohibited edits. No captures. Other user constraints unchanged.",
+  "result": "Restored the 28px leaderboard score type and added a compact, responsive desktop layout for visible spectator mirrors so the mirror and ten-row table fit side by side at 1280×720.\n\n### Changes\n- Updated `leaderboard.css` desktop table cells to 28px.\n- Added a ≥1100px mirror-active two-column panel; intro/status rows span both columns, with the mirror on the left and table on the right.\n- Stacked mirror content and retained screen-off plain-text status, all metrics, and hidden arena behavior.\n\n### Verification\n- Reproduced the reported failure before the change; the specified `m3b-layout.cjs` regression passes after it.\n- No-capture browser check confirmed both normal and screen-off results fit ten rows at 1280×720 with no page scroll.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 25,
+      "cost": 0.0,
+      "inputTokens": 6980,
+      "outputTokens": 9713,
+      "cacheInputTokens": 195947,
+      "cacheCreateTokens": 48435
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 261075,
+      "costCredits": 0.0
+    }
+  ]
+}
