@@ -212,6 +212,7 @@ async function main() {
       const arena = document.querySelector('#arena-wrap');
       return {
         click,
+        audioSync: window.__game.getAudioSync(),
         playing: {
           role: arena.getAttribute('role'),
           name: arena.getAttribute('aria-label'),
@@ -223,7 +224,8 @@ async function main() {
       };
     });
     assert.ok(started.click?.trusted, JSON.stringify(started));
-    assert.deepEqual(started.playing, { role: 'application', name: 'Neon Pulse arena', describedBy: null, focused: true });
+    assert.deepEqual(started.audioSync, { markerWhen: null, firstPreviewWhen: null, audioContextInterrupted: false });
+    assert.deepEqual(started.playing, { role: 'application', name: 'Arena', describedBy: null, focused: true });
     assert.ok(started.roundStart, 'the real round started after the trusted click and countdown');
 
     let acceptedInput = null;
@@ -311,6 +313,7 @@ async function main() {
       preloadStatuses: audioResponses.map((response) => ({ path: response.path, status: response.status })).sort((a, b) => a.path.localeCompare(b.path)),
       decodeProofs: trace.decodeEvents.map(({ path, ok, duration }) => ({ path, ok, duration })).sort((a, b) => a.path.localeCompare(b.path)),
       postClickRequestCount: requests.filter((request) => request.wallMs >= started.click.wallMs).length,
+      audioSyncWhilePlaying: started.audioSync,
       noPostClickAudioRequests: trace.xhrEvents.filter((event) => event.type === 'send' && event.at >= started.click.at).length === 0,
       noFetchOrMediaStream: trace.fetchEvents.length === 0 && trace.mediaPlayCount === 0 && webSockets.length === 0,
       trustedInput: acceptedInput,
