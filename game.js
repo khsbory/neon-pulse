@@ -17,6 +17,7 @@
     document.querySelector('.panel-rule').textContent.trim(),
     document.querySelector('.panel-help').textContent.trim(),
   ].join(' ');
+  const fullInstruction = `${startInstruction} ${instructionDetails}`;
   const instructionStatus = document.getElementById('instruction-status');
   const nextButton = document.getElementById('next-button');
   const soundButton = document.getElementById('sound-button');
@@ -34,13 +35,15 @@
   const announcer = document.getElementById('game-announcer');
 
   const DURATION_MS = 90000;
-  const RESULT_IDLE_MS = 10000;
+  const RESULT_IDLE_MS = 20000;
+  const RESULT_WARNING_MS = 5000;
+  const VOICE_WAIT_MS = 2000;
   const STORAGE_KEY = 'neon-pulse-leaderboard-v1';
   const PLAYER_NUMBER_KEY = 'neon-pulse-next-player-v1';
   const RUN_KEY_PREFIX = 'neon-pulse-run-v1:';
   const CHANNEL_NAME = 'neon-pulse-booth-v1';
   const DEFAULT_SEED = 0x4e50554c;
-  const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 });
+  const LANE_KEYS = Object.freeze({ ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2, j: 0, k: 1, l: 2 });
   const KEY_GLYPHS = Object.freeze(['←', '↓', '→']);
   const AUDIO_LOOKAHEAD_MS = 55;
   const FEEL_INTENSITIES = Object.freeze({ low: 0.7, mid: 1, high: 1.3 });
@@ -80,6 +83,11 @@
   let visualScreenOn = true;
   let instructionSpeaking = false;
   let instructionUtterance = null;
+  let instructionRequestId = 0;
+  let instructionVoiceSource = null;
+  let instructionWaitListener = null;
+  let instructionWaitTimer = null;
+  let resultResetWarningAnnounced = false;
   let boothChannel = null;
 
   try {
@@ -159,9 +167,16 @@
       && Number.isSafeInteger(row.playerNumber) && row.playerNumber > 0;
   }
 
+  function compareRuns(a, b) {
+    return b.score - a.score || b.bestCombo - a.bestCombo || a.playedAt.localeCompare(b.playedAt);
+  }
+
+  function sortRuns(runs) {
+    return runs.slice().sort(compareRuns);
+  }
+
   function topLeaderboard(runs) {
-    return runs.slice().sort((a, b) => b.score - a.score || b.bestCombo - a.bestCombo || a.playedAt.localeCompare(b.playedAt))
-      .slice(0, 10);
+    return sortRuns(runs).slice(0, 10);
   }
 
   function readStoredRuns() {
@@ -251,57 +266,127 @@
     return `Screen ${visualScreenOn ? 'on' : 'off'}`;
   }
 
-  function finishInstructionSpeech(utterance, message) {
-    if (instructionUtterance !== utterance) return;
+  function clearInstructionWait() {
+    if (instructionVoiceSource && instructionWaitListener) {
+      instructionVoiceSource.removeEventListener('voiceschanged', instructionWaitListener);
+    }
+    if (instructionWaitTimer !== null) window.clearTimeout(instructionWaitTimer);
+    instructionVoiceSource = null;
+    instructionWaitListener = null;
+    instructionWaitTimer = null;
+  }
+
+  function instructionFallback(message) {
+    return `${message} ${fullInstruction}`;
+  }
+
+  function finishInstructionRequest(requestId, message) {
+    if (instructionRequestId !== requestId) return;
+    clearInstructionWait();
+    instructionRequestId += 1;
     instructionUtterance = null;
     instructionSpeaking = false;
     hearInstructionsButton.disabled = false;
     startButton.disabled = false;
-    instructionStatus.textContent = message;
+    instructionStatus.textContent = instructionFallback(message);
+  }
+
+  function finishInstructionSpeech(utterance, message, failed) {
+    if (instructionUtterance !== utterance) return;
+    clearInstructionWait();
+    instructionRequestId += 1;
+    instructionUtterance = null;
+    instructionSpeaking = false;
+    hearInstructionsButton.disabled = false;
+    startButton.disabled = false;
+    instructionStatus.textContent = failed ? instructionFallback(message) : message;
+  }
+
+  function speakInstructionWithVoice(synthesis, Utterance, voice, requestId) {
+    let utterance;
+    try {
+      utterance = new Utterance(fullInstruction);
+      utterance.voice = voice;
+    } catch (error) {
+      finishInstructionRequest(requestId, 'Speech could not be played. Read the instructions below.');
+      return;
+    }
+    utterance.onstart = () => {
+      if (instructionRequestId === requestId && instructionUtterance === utterance) {
+        instructionStatus.textContent = 'Speaking instructions. Starting is paused.';
+      }
+    };
+    utterance.onend = () => finishInstructionSpeech(utterance, 'Instructions finished. Start when ready.', false);
+    utterance.onerror = () => finishInstructionSpeech(utterance, 'Speech could not be played. Read the instructions below.', true);
+    instructionUtterance = utterance;
+    instructionStatus.textContent = 'Starting local speech...';
+    try {
+      synthesis.speak(utterance);
+    } catch (error) {
+      finishInstructionSpeech(utterance, 'Speech could not be played. Read the instructions below.', true);
+    }
   }
 
   function speakStartInstruction() {
     if (phase !== 'ready' || instructionSpeaking) return;
+    instructionSpeaking = true;
+    const requestId = instructionRequestId + 1;
+    instructionRequestId = requestId;
+    hearInstructionsButton.disabled = true;
+    startButton.disabled = true;
+    instructionStatus.textContent = 'Starting local speech...';
     const synthesis = window.speechSynthesis;
     const Utterance = window.SpeechSynthesisUtterance;
     if (!synthesis || typeof Utterance !== 'function') {
-      instructionStatus.textContent = 'Local speech is unavailable in this browser. Read the instruction above.';
+      finishInstructionRequest(requestId, 'Local speech is unavailable in this browser. Read the instructions below.');
       return;
     }
 
     if (typeof synthesis.getVoices !== 'function') {
-      instructionStatus.textContent = 'Local voices cannot be checked in this browser. Read the instruction above.';
+      finishInstructionRequest(requestId, 'Local voices cannot be checked in this browser. Read the instructions below.');
       return;
     }
     let voice;
     try {
       voice = synthesis.getVoices().find((candidate) => candidate.localService === true);
     } catch (error) {
-      instructionStatus.textContent = 'Could not check for a local voice. Read the instruction above.';
+      finishInstructionRequest(requestId, 'Could not check for a local voice. Read the instructions below.');
       return;
     }
-    if (!voice) {
-      instructionStatus.textContent = 'No local voice is available right now. Read the instruction above.';
+    if (voice) {
+      speakInstructionWithVoice(synthesis, Utterance, voice, requestId);
       return;
     }
 
-    const utterance = new Utterance(`${startInstruction} ${instructionDetails}`);
-    utterance.voice = voice;
-    utterance.onstart = () => {
-      if (instructionUtterance === utterance) instructionStatus.textContent = 'Speaking instructions. Starting is paused.';
-    };
-    utterance.onend = () => finishInstructionSpeech(utterance, 'Instructions finished. Start when ready.');
-    utterance.onerror = () => finishInstructionSpeech(utterance, 'Speech could not be played. Read the instruction above.');
-    instructionUtterance = utterance;
-    instructionSpeaking = true;
-    hearInstructionsButton.disabled = true;
-    startButton.disabled = true;
-    instructionStatus.textContent = 'Starting local speech...';
-    try {
-      synthesis.speak(utterance);
-    } catch (error) {
-      finishInstructionSpeech(utterance, 'Speech could not be played. Read the instruction above.');
+    if (typeof synthesis.addEventListener !== 'function' || typeof synthesis.removeEventListener !== 'function') {
+      finishInstructionRequest(requestId, 'No local voice is available right now. Read the instructions below.');
+      return;
     }
+    instructionVoiceSource = synthesis;
+    instructionWaitTimer = window.setTimeout(() => {
+      finishInstructionRequest(requestId, 'No local voice became available within 2 seconds. Read the instructions below.');
+    }, VOICE_WAIT_MS);
+    instructionWaitListener = () => {
+      if (instructionRequestId !== requestId || !instructionSpeaking || instructionUtterance) return;
+      let restoredVoice;
+      try {
+        restoredVoice = synthesis.getVoices().find((candidate) => candidate.localService === true);
+      } catch (error) {
+        finishInstructionRequest(requestId, 'Could not check for a local voice. Read the instructions below.');
+        return;
+      }
+      if (restoredVoice) {
+        clearInstructionWait();
+        speakInstructionWithVoice(synthesis, Utterance, restoredVoice, requestId);
+      }
+    };
+    try {
+      synthesis.addEventListener('voiceschanged', instructionWaitListener);
+    } catch (error) {
+      finishInstructionRequest(requestId, 'Could not wait for a local voice. Read the instructions below.');
+      return;
+    }
+    instructionWaitListener();
   }
 
   function formatScore(score) {
@@ -518,13 +603,15 @@
       initials: '',
     };
     saveRun(run);
+    return run.runId;
   }
 
   function enterResults(state) {
     if (phase !== 'playing') return;
     phase = 'results';
     roundElapsed = Math.max(DURATION_MS, roundElapsed);
-    addRunToLeaderboard(state);
+    resultResetWarningAnnounced = false;
+    const runId = addRunToLeaderboard(state);
     finalScore.textContent = state.score.toLocaleString();
     finalCombo.textContent = String(state.bestCombo);
     const metrics = calculateMetrics(state);
@@ -535,7 +622,10 @@
     updateLeaderboardView();
     updateHud(state, DURATION_MS);
     showPanel('results');
-    setAnnouncer(`Results. Score ${state.score.toLocaleString()}. Best combo ${state.bestCombo}. ${screenStatus()}. Next player can start with any key or click.`);
+    const sortedRuns = sortRuns(storedRuns);
+    const rank = sortedRuns.findIndex((run) => run.runId === runId) + 1;
+    const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
+    setAnnouncer(`Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player. ${screenStatus()}.`);
   }
 
   function updateAt(time) {
@@ -560,6 +650,10 @@
     const remaining = Math.max(0, RESULT_IDLE_MS - Math.max(0, elapsed - DURATION_MS));
     const seconds = Math.ceil(remaining / 1000);
     restartCountdown.textContent = `Next player in ${seconds} second${seconds === 1 ? '' : 's'}`;
+    if (remaining > 0 && remaining <= RESULT_WARNING_MS && !resultResetWarningAnnounced) {
+      resultResetWarningAnnounced = true;
+      setAnnouncer('Resetting in 5 seconds');
+    }
     if (remaining <= 0) resetToReady(true);
   }
 
@@ -608,8 +702,13 @@
   }
 
   function isOrdinaryKey(event) {
-    const regularKey = event.key.length === 1 || event.key === 'Enter' || Object.prototype.hasOwnProperty.call(LANE_KEYS, event.key);
+    const regularKey = event.key.length === 1 || event.key === 'Enter' || laneForKey(event.key) !== undefined;
     return regularKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+  }
+
+  function laneForKey(key) {
+    if (Object.prototype.hasOwnProperty.call(LANE_KEYS, key)) return LANE_KEYS[key];
+    return typeof key === 'string' ? LANE_KEYS[key.toLowerCase()] : undefined;
   }
 
   function isInteractiveTarget(target) {
@@ -624,8 +723,9 @@
   }
 
   function onKeyDown(event) {
-    const lane = LANE_KEYS[event.key];
     if (isTextEntryTarget(event.target)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const lane = laneForKey(event.key);
     if (event.repeat) {
       if (isInteractiveTarget(event.target)) return;
       if (phase === 'playing' && (event.key === ' ' || event.key === 'Enter')) event.preventDefault();
@@ -637,6 +737,12 @@
       visualScreenOn = !visualScreenOn;
       document.body.classList.toggle('screen-blackout', !visualScreenOn);
       setAnnouncer(`${screenStatus()}.`);
+      return;
+    }
+
+    if (phase === 'results' && event.target === nextButton && event.key !== ' ' && event.key.length === 1 && isOrdinaryKey(event)) {
+      event.preventDefault();
+      startRound();
       return;
     }
 
@@ -1093,4 +1199,9 @@
   updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
   kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;
   drawArena(0, null);
+  window.setTimeout(() => {
+    if (phase === 'ready' && !instructionSpeaking && !instructionStatus.textContent.trim() && !announcer.textContent.trim()) {
+      setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
+    }
+  }, 500);
 })();

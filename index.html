@@ -37,19 +37,19 @@
             <div class="round-clock" aria-label="Round duration"><span class="clock-indicator" aria-hidden="true"></span><span id="clock-value">01:30</span></div>
           </div>
 
-          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys to play. A preview cue begins target motion; the judgement cue sounds at the line.">
-            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. The preview cue begins target motion and a matching lane cue sounds at the judgement line. Left, down, and right arrow keys match the three lanes."></canvas>
+          <div class="arena-wrap" id="arena-wrap" tabindex="0" aria-label="Game arena. Use the left, down, and right arrow keys or J, K, and L to play. A preview cue begins target motion; the judgement cue sounds at the line.">
+            <canvas id="arena" width="1200" height="650" aria-label="Three-lane arena. Solid arrow targets should be pressed at the judgement line; crossed diamond decoys should be ignored. The preview cue begins target motion and a matching lane cue sounds at the judgement line. Left arrow or J is left, down arrow or K is center, and right arrow or L is right."></canvas>
             <section class="screen-panel is-ready" id="screen-panel" aria-labelledby="panel-title">
               <div class="panel-kicker" id="panel-kicker">SYSTEM READY <span aria-hidden="true">//</span> PLAYER 01</div>
               <h2 id="panel-title">Lock in your focus.</h2>
               <div id="ready-content">
-                <p class="start-instruction" id="start-instruction">Press matching arrows at the line; ignore crossed decoys.</p>
-                <p class="panel-rule sr-only">Press the left arrow key, down arrow key, or right arrow key when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold; do not press.</strong></p>
-                <p class="panel-help sr-only">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start.</p>
+                <p class="start-instruction" id="start-instruction">Press arrows or J/K/L; ignore decoys.</p>
+                <p class="panel-rule sr-only">Press left arrow or J for the left lane, down arrow or K for the center, and right arrow or L for the right lane when a solid target reaches the bright line. <strong>Crossed diamond decoys are a hold; do not press.</strong></p>
+                <p class="panel-help sr-only">Two cues per target: a preview as motion begins, then a precise cue at the judgement line. Time solid-arrow presses with the second cue; ignore distinct decoy cues. Both cues identify the lane by pitch and stereo position. Headphones help, or play by sight. With focus outside a control, press Space, Enter, any letter key, or click the arena to start. VoiceOver users: turn Quick Nav off (Left+Right arrows together), or play with J, K, L.</p>
                 <div class="lane-guide ready-lane-guide" aria-label="Lane keys">
-                  <span class="guide-item"><kbd>←</kbd><span>LEFT</span></span>
-                  <span class="guide-item"><kbd>↓</kbd><span>CENTER</span></span>
-                  <span class="guide-item"><kbd>→</kbd><span>RIGHT</span></span>
+                  <span class="guide-item"><span class="guide-keys"><kbd>←</kbd><kbd>J</kbd></span><span>LEFT</span></span>
+                  <span class="guide-item"><span class="guide-keys"><kbd>↓</kbd><kbd>K</kbd></span><span>CENTER</span></span>
+                  <span class="guide-item"><span class="guide-keys"><kbd>→</kbd><kbd>L</kbd></span><span>RIGHT</span></span>
                 </div>
                 <button class="instruction-button" id="hear-instructions-button" type="button" aria-describedby="instruction-status">Hear instructions</button>
                 <p class="instruction-status" id="instruction-status" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -69,7 +69,7 @@
                 <ol class="leaderboard" id="leaderboard"></ol>
                 <p class="storage-note" id="storage-note">Scores are saved on this device when browser storage is available.</p>
                 <p class="storage-note"><a href="leaderboard.html">Open the booth leaderboard</a></p>
-                <p class="restart-countdown" id="restart-countdown">Next player in 10 seconds</p>
+                <p class="restart-countdown" id="restart-countdown">Next player in 20 seconds</p>
                 <button class="start-button" id="next-button" type="button">NEXT PLAYER <span aria-hidden="true">↗</span></button>
               </div>
             </section>
@@ -77,9 +77,9 @@
 
           <div class="game-controls">
             <div class="lane-guide" aria-label="Lane keys">
-              <span class="guide-item"><kbd>←</kbd><span>LEFT</span></span>
-              <span class="guide-item"><kbd>↓</kbd><span>CENTER</span></span>
-              <span class="guide-item"><kbd>→</kbd><span>RIGHT</span></span>
+              <span class="guide-item"><span class="guide-keys"><kbd>←</kbd><kbd>J</kbd></span><span>LEFT</span></span>
+              <span class="guide-item"><span class="guide-keys"><kbd>↓</kbd><kbd>K</kbd></span><span>CENTER</span></span>
+              <span class="guide-item"><span class="guide-keys"><kbd>→</kbd><kbd>L</kbd></span><span>RIGHT</span></span>
             </div>
             <label class="feel-setting"><input type="checkbox" id="reduce-shake"> Reduce shake</label>
             <button type="button" class="sound-button" id="sound-button" aria-pressed="true" aria-label="Sound on">SOUND <span id="sound-state">ON</span><span class="sound-icon" aria-hidden="true">◖))</span></button>
@@ -90,6 +90,6 @@
       </main>
     </div>
 
-    <div class="sr-only" id="game-announcer" role="status" aria-live="polite" aria-atomic="true">Ready. Screen on. Press start or any key to begin.</div>
+    <div class="sr-only" id="game-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

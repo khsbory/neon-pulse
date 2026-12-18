@@ -1,0 +1,25 @@
+{
+  "attempt": "13",
+  "exitCode": 0,
+  "taskName": "Improve M3C Accessibility, Results, and Voice Guidance",
+  "prompt": "M3c accessibility fixes, read tools/feel/m3c-access.cjs (7 behaviors confirmed RED) and supervisor specifications. Only game.js, index.html, styles.css, README.md; do not modify engine.js, scoring, timing windows, audio cue schedule, test tools, git or publish. 1) Extend shared key path to J/K/L (case-insensitive, guard modifier chords esp VO Ctrl+Option+J; plain keys only except Shift uppercase okay), alongside arrows. Add alternatives to ready and gameplay key diagrams, accessible arena instructions, long hidden text exactly: “VoiceOver users: turn Quick Nav off (Left+Right arrows together), or play with J, K, L.” Keep concise visible instruction verbatim one line. That sentence must be included in Hear instructions and fallback. Don't use role application unless needed; never claim VO input verified. 2) On result say exactly ordered “Score N. Rank R of T. Avg timing offset X ms. Decoys ignored A of B. Best combo C. Press any key for next player.” Follow it with Screen on/off to preserve existing H test. Compute current run rank by runId using full sorted storedRuns with same tiebreaks as leaderboard, not truncated top10 (return saved run id from addRunToLeaderboard); total all runs. No timing observations => say Avg timing offset unavailable, don't falsely say 0. Existing #next-button owns focus but ordinary keys such as X and J/K/L must start without moving it; do not swallow tab, modifiers, H, editable or ordinary interactive controls other than plain ordinary keys on focused next-button; leave native Enter/Space button path. Fix tests only via separate supervisor. 3) If no local voices at first click, listen for voiceschanged and re-probe after subscription, bounded by 2 seconds, only local voice. Start/duplicate Hear blocked while waiting/speaking. Clean listener+timer on success or fallback, ignore late callbacks, preserve onend guard, include exact same full detailed text in polite live fallback on timeout/unavailable/speech error. Avoid ready-event clobber of listening/fallback. 4) At 20 seconds result idle reset, one polite 'Resetting in 5 seconds' at 15 sec per results lifecycle; update HTML countdown and README. Advance immediately by key as above, no stale warning. 5) Schedule exactly one cold-load Ready at ~500ms if still Ready and no competing instructions/later phase, don't steal focus. Preserve gameplay timing, no VoiceOver guarantee from DOM tests. Keep implementation focused. Local only. Run node syntax/unit tests; Playwright is available via NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules if allowed. Supervisor verifies independently, commits and captures separately.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 67,
+      "cost": 0.0,
+      "inputTokens": 26710,
+      "outputTokens": 34650,
+      "cacheInputTokens": 1013594,
+      "cacheCreateTokens": 130400
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1205354,
+      "costCredits": 0.0
+    }
+  ]
+}
