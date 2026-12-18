@@ -712,6 +712,16 @@ async function runSelfTests(adapter, config, manifest, options, report) {
   };
 }
 
+/** @typedef {{n: number, p95: number, p99: number}} FrameSegment */
+/** @typedef {{status: string, metrics?: {before30s?: FrameSegment, after30s?: FrameSegment, focusFailures?: number, foregroundSamples?: number}}} FrameCheck */
+
+/**
+ * @param {FrameCheck} fixtureCheck
+ * @param {FrameCheck | null | undefined} normalCheck
+ * @param {string} normalStatus
+ * @param {{minimumSamples?: {frame?: number}, gates?: {frameMinSamples?: number}}} config
+ * @param {{errors?: unknown[], crashes?: number, failure?: unknown}} [environment]
+ */
 function assessFrameCollapse(fixtureCheck, normalCheck, normalStatus, config, environment = {}) {
   const minimumSamples = Number.isInteger(config.minimumSamples?.frame) && config.minimumSamples.frame > 0
     ? config.minimumSamples.frame
@@ -720,8 +730,12 @@ function assessFrameCollapse(fixtureCheck, normalCheck, normalStatus, config, en
   const before = fixtureCheck.metrics?.before30s;
   const after = fixtureCheck.metrics?.after30s;
   const normalAfter = normalCheck?.metrics?.after30s;
-  const populated = segment => segment && Number.isFinite(segment.n) && segment.n >= minimumSamples &&
-    Number.isFinite(segment.p95) && Number.isFinite(segment.p99);
+  /**
+   * @param {FrameSegment | undefined} segment
+   * @returns {segment is FrameSegment}
+   */
+  const populated = segment => Boolean(segment && Number.isFinite(segment.n) && segment.n >= minimumSamples &&
+    Number.isFinite(segment.p95) && Number.isFinite(segment.p99));
   if (fixtureCheck.status !== 'FAIL') {
     return { detected: false, reason: `Targeted frame check was ${fixtureCheck.status}, not FAIL.` };
   }

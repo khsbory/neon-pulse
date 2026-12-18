@@ -44,7 +44,7 @@ export interface GameState {
   elapsedMs: number;
   roundDurationMs: number;
   feel: {
-    intensity: number;
+    intensity: 'low' | 'mid' | 'high';
     reducedShake: boolean;
     grade: string | null;
     freezeRemainingMs: number;

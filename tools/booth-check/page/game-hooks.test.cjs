@@ -15,7 +15,7 @@ test('page hook DTO helpers expose typed state, recording, seed, and phase opera
     phase: 'playing', targets: [], score: 0, combo: 0, bestCombo: 0, leaderboard: [], storedRunCount: 0,
     metrics: { timingMaeMs: null, decoyCount: 0, decoysSuppressed: 0, decoyInhibitionRate: null },
     time: 0, elapsedMs: 0, roundDurationMs: 0,
-    feel: { intensity: 0, reducedShake: false, grade: null, freezeRemainingMs: 0 },
+    feel: { intensity: 'mid', reducedShake: false, grade: null, freezeRemainingMs: 0 },
   };
   const recording = [{ lane: 1, time: 250 }];
   let seed;
