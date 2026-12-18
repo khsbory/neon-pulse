@@ -1,7 +1,6 @@
 const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..');const origin='http://127.0.0.1:49233';
 const screen=path.join(root,'evidence/screens/m3');fs.mkdirSync(screen,{recursive:true});
-const testPage=(p,expr)=>p.evaluate(expr);
 (async()=>{const b=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});try{
  const c=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});const external=[];
  await c.route('**/*',r=>{const u=new URL(r.request().url());const f=u.pathname.slice(1);if(u.origin!==origin){external.push(u.origin);return r.abort();}if(!/^[\w.-]+\.(?:html|js|css)$/.test(f)||!fs.existsSync(path.join(root,f)))return r.abort();return r.fulfill({path:path.join(root,f)});});

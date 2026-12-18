@@ -12,7 +12,7 @@ The local page uses the repository's real `index.html`, `engine.js`, and styles.
 
 Fixtures cover true and decoy cues across lanes, alternating center cues, overlapping and separated results, combo tiers, and five moments from a deterministic engine schedule including a decoy and judged results. `manifest.json` records fixture inputs, source and WAV SHA-256 digests, prerender float peaks, full-scale sample counts, converted peaks, sample format, and optional classifier data.
 
-The optional synthetic classifier is importable from `noise.cjs` (`crowd`, `energy`, `createTemplateClassifier`, and `runNoise`). It uses six isolated lane/decoy labels for preview and judgement cues, the paired seeded +12/+6/0 dB synthetic scenes, and 64 replicates per label/cue type. The +6 dB gate is 95% joint accuracy. This is a phase-aligned digital template detector with known onset and clean reference clips for each source against synthetic noise, not human listening, real crowd audio, acoustic SPL, or hardware playback.
+The optional synthetic classifier is importable from `noise.cjs` (`crowd`, `energy`, `createTemplateClassifier`, and `runNoise`). It uses six isolated lane/decoy labels for preview and judgment cues, the paired seeded +12/+6/0 dB synthetic scenes, and 64 replicates per label/cue type. The +6 dB gate is 95% joint accuracy. This is a phase-aligned digital template detector with known onset and clean reference clips for each source against synthetic noise, not human listening, real crowd audio, acoustic SPL, or hardware playback.
 
 Run the isolated tests with:
 

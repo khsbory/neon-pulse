@@ -18,7 +18,7 @@ function measure(engineFile, suite) {
   const engineApi = require(enginePath);
   const modelPath = path.join(__dirname,'bots.cjs');
   // Preserve the exact M2 model bytes from cc915e6 even in source archives.
-  const source = fs.readFileSync(path.join(__dirname, 'fixtures/m2-v1-bots.cjs.txt'));
+  const source = fs.readFileSync(path.join(__dirname, 'm2-v1-bots.cjs'));
   assert.equal(hash(source),modelHash,'M2 model changed');
   // Evaluate the unmodified CommonJS model in this realm, redirecting its
   // engine import so even loading the current worktree engine is unnecessary.

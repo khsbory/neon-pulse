@@ -51,7 +51,7 @@ function classify(pcm) {
 }
 async function main(){
   const source=fs.readFileSync(path.join(root,'game.js'),'utf8');
-  const matches=[...source.matchAll(/^  function playCue\(target, atTime, judgement\) \{[\s\S]*?^  \}/gm)];
+  const matches=[...source.matchAll(/^ {2}function playCue\(target, atTime, judgement\) \{[\s\S]*?^ {2}}/gm)];
   assert.equal(matches.length,1,'expected one playCue declaration');
   const cue=matches[0][0];
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});

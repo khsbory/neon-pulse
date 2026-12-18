@@ -31,12 +31,20 @@ addEventListener('load',async()=>{
   if(sound.getAttribute('aria-pressed')!=='false')throw Error('Could not mute game');
   document.querySelector('#start-button').click();
   const t=performance.now();window.__m2.start();
-  await new Promise((resolve,reject)=>{const tick=()=>{if(!document.querySelector('#results-content').hidden)resolve();else if(performance.now()-t>105000)reject(Error('Round timed out'));else requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+  await new Promise(function (resolve,reject) {
+   function tick() {
+    if(!document.querySelector('#results-content').hidden)resolve();
+    else if(performance.now()-t>105000)reject(Error('Round timed out'));
+    else requestAnimationFrame(tick);
+   }
+   requestAnimationFrame(tick);
+  });
   const wallMs=performance.now()-t, end=snap();const data=window.__m2.take();
   data.engineMs=window.__game.getState().time;
   await send('result',{start,end,wallMs,data,errors,mute:sound.getAttribute('aria-pressed')==='false'});
  }catch(e){await send('result',{error:e.message,errors});}
 });`;
+const probeHead = '<base href="/"><script>' + script + '</script>';
 let timer, nativeStart, done=false;
 const server=http.createServer(
  /**
@@ -45,7 +53,7 @@ const server=http.createServer(
   */
  (req,res)=>{
  const reply=(code,type,body)=>{res.writeHead(code,{'content-type':type,'cache-control':'no-store'});res.end(body);};
- if(req.method==='GET'&&req.url===`/${nonce}`) return reply(200,'text/html',assets['/index.html'].body.toString().replace(/<title>[^<]*<\/title>/,`<title>${title}</title>`).replace(/<head[^>]*>/i,x=>x+`<base href="/"><script>${script}</script>`));
+ if(req.method==='GET'&&req.url===`/${nonce}`) return reply(200,'text/html',assets['/index.html'].body.toString().replace(/<title>[^<]*<\/title>/,`<title>${title}</title>`).replace(/<head[^>]*>/i,x=>x+probeHead));
  if(req.method==='GET'&&assets[req.url]&&req.url!=='/index.html'){const a=assets[req.url];return reply(200,a.type,a.body);}
  if(req.method==='POST'&&[`/${nonce}/start`,`/${nonce}/result`].includes(req.url)){
   let body='';req.on('data',b=>{body+=b;if(body.length>2000000)req.destroy();});req.on('end',()=>{try{

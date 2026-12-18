@@ -876,7 +876,7 @@ async function runBrowser({ browser, url, config = {} }) {
     }
     if (!result.focused) throw new Error('Next player was not focused when results were shown.');
     if (!result.validReferences || !result.description) throw new Error(`Next player lacks a valid aria-describedby target: ${JSON.stringify(result)}.`);
-    const requiredFields = [/Score \d+\./, /(?:Rank \d+ of \d+\.|Not ranked\.)/, /Avg timing offset [^.]+\./, /Decoys ignored \d+ of \d+\./, /Best combo \d+\./];
+    const requiredFields = [/Score \d+\./, /Rank \d+ of \d+\.|Not ranked\./, /Avg timing offset [^.]+\./, /Decoys ignored \d+ of \d+\./, /Best combo \d+\./];
     if (requiredFields.some(pattern=>pattern.test(result.description))) throw new Error(`Next Player duplicates the full summary: ${result.description}`);
     const expectedPrefix = `Score ${result.score}. Rank 1 of 1.`;
     await page.waitForFunction(() => window.__boothResultAnnouncements.length > 0, null, { timeout: 2000 });
