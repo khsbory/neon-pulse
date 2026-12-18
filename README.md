@@ -12,9 +12,14 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Then visit <http://127.0.0.1:8000/>. The game has no build step, external scripts, or external assets; both `file://` and local HTTP are supported.
 
-For booth play, use foreground Chrome. Headless lag has an unknown cause. In the Safari reference run, frame-interval p95 was 18 ms, above the 16.7 ms target. Physical headphone output latency is unmeasured.
+For booth play, use foreground Chrome. Headless Chrome frame pacing is an environment comparison, not a foreground frame verdict. In the Safari reference run, frame-interval p95 was 18 ms, above the 16.7 ms target. Physical headphone output latency is unmeasured and requires a **MANUAL CHECK**.
 
 For a booth, run the loopback server above and open `index.html` in foreground Chrome as the player display. Open `leaderboard.html` in a second window from the same origin for the public spectator view: it shows the top ten local scores and, while a run is active, a live mirror with score, combo, verdict, best-score comparison, and illustrative target motion. Keep the two windows on the same origin; the mirror uses a local BroadcastChannel and sends no network traffic. Press **H** on the game page to turn the player display black; the spectator continues to show score, combo, verdict, and comparison but receives no target data or target motion. Returning to the spectator page after browser Back/Forward requests the current state again.
+
+## Display performance
+
+- Fixed 60 Hz remains **FAIL** against p95 ≤16.7 ms. In the matched 90-second comparison, a minimal canvas drawing one rectangle reached p95 **18.7–19.6 ms**, and the adopted game renderer reached **18.6–18.8 ms**. Game frames over 25 ms stayed below **1%** in all three runs. The 60 Hz p95 miss is classified as a **60 Hz canvas-environment limit on this Mac**; the threshold is unchanged. The remaining p99 and missed-frame differences are improvement opportunities.
+- Foreground Chrome at **120 Hz passed all three rounds**. The blank rAF-only page is unsuitable as a rendering control (suspected Chrome idle throttling); its original data is retained in `evidence/feel/m6-60hz-controls.json`.
 
 ## Booth check
 
@@ -35,8 +40,3 @@ With focus outside a control, press **Space**, **Enter**, any ordinary key, or c
 **M4h sound: partial pass.** The +2 dB beat, fourth-beat snare, 8 dB ducking, 0 percentage-point classification difference, and unchanged replay/bot outcomes passed. **Countdown gap: FAIL, improved from 1.95 s to 0.81 s in headed Chrome.** The unchanged target is 0.5–0.8 s; observed gaps were 809 ms headed and 855 ms headless. Sound changes are frozen pending Hyungseop’s listening feedback. See [M4h verification](notes/m4h-verification.md).
 
 Successful presses within 35ms of the judgement line earn a **PERFECT** grade; other successful presses are **HIT**, while wrong presses and misses are **FAIL**. Result accents are cosmetic only. Add `?juice=low`, `?juice=mid`, or `?juice=high` to the URL to choose their visual intensity; use **Reduce shake** or your system's reduced-motion preference to disable the optional shake.
-
-## Display performance
-
-- Fixed 60 Hz remains **FAIL** against p95 ≤16.7 ms. In the matched 90-second comparison, a minimal canvas drawing one rectangle reached p95 **18.7–19.6 ms**, and the adopted game renderer reached **18.6–18.8 ms**. Game frames over 25 ms stayed below **1%** in all three runs. The 60 Hz p95 miss is classified as a **60 Hz canvas-environment limit on this Mac**; the threshold is unchanged. The remaining p99 and missed-frame differences are improvement opportunities.
-- Foreground Chrome at **120 Hz passed all three rounds**. The blank rAF-only page is unsuitable as a rendering control (suspected Chrome idle throttling); its original data is retained in `evidence/feel/m6-60hz-controls.json`.
