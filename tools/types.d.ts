@@ -122,24 +122,6 @@ export interface BrowserGameHooks {
 export type PageGameHooks = Pick<BrowserGameHooks, 'getState' | 'setSeed' | 'advanceTo' | 'getRecording'>;
 export type NamedPageGameHooks = Record<string, PageGameHooks>;
 
-export interface FocusSample {
-  visible: boolean;
-  visibilityState: 'visible' | 'hidden' | 'prerender' | 'unloaded';
-  focused: boolean;
-  inner: [number, number];
-  outer: [number, number];
-  position: [number, number];
-  screen: [number, number];
-  dpr: number;
-  nativeFrontmost?: boolean;
-  pid?: number;
-}
-
-export interface NativeAppFocusSample {
-  nativeFrontmost: boolean;
-  pid: number;
-}
-
 export interface FeelProbe {
   kind: 'judge' | 'visual' | 'audio';
   id: number | string;

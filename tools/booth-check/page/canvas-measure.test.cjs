@@ -70,11 +70,14 @@ function measure({ canvas, background, wrap, text }) {
       documentElement: { scrollHeight: 120 },
     },
     window: { __boothCanvasText: text },
-    getComputedStyle: (element) => (element === wrap
-      ? { backgroundColor: 'rgb(8, 15, 29)', overflowX: 'visible', overflowY: 'visible', opacity: '1', display: 'block', visibility: 'visible' }
-      : element.style),
   };
-  vm.runInNewContext(measureSource, sandbox);
+  const computedStyleFor = (element) => (element === wrap
+    ? { backgroundColor: 'rgb(8, 15, 29)', overflowX: 'visible', overflowY: 'visible', opacity: '1', display: 'block', visibility: 'visible' }
+    : element.style);
+  const loadMeasure = vm.compileFunction(measureSource, ['getComputedStyle'], {
+    parsingContext: vm.createContext(sandbox),
+  });
+  loadMeasure(computedStyleFor);
   return sandbox.module.exports({
     arenaSelector: '#arena',
     wrapSelector: '#arena-wrap',

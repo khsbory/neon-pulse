@@ -962,16 +962,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 2;
 });
 
-module.exports = {
-  main,
-  parseArgs,
-  parseDuration,
-  startServer,
-  validateManifest,
-  defaultConfig,
-  normalizeChecks,
-  readHumanRecord,
-  safeValue,
-  assessFrameCollapse,
-  reportMarkdown,
-};
+module.exports = { main, startServer, validateManifest };
