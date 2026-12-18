@@ -1,0 +1,129 @@
+{
+  "method": "Installed Chrome; full #mirror-canvas RGB readback of true (#0b2b31) and decoy (#392f17) interiors before and immediately after H, before advancing history. Exact counts vary with spectator animation. Normal must reject the same zero-count assertion that H must pass.",
+  "runs": {
+    "tools/feel/m4b-view.cjs": [
+      {
+        "width": 1280,
+        "height": 720,
+        "targetProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "normal": {
+            "trueTarget": 1941,
+            "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "targetProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "normal": {
+            "trueTarget": 1941,
+            "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        }
+      }
+    ],
+    "tools/feel/m4e-view.cjs": [
+      {
+        "width": 1280,
+        "height": 720,
+        "targetProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "normal": {
+            "trueTarget": 1941,
+            "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "targetProof": {
+          "before": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "after": {
+            "seed": 24681357,
+            "phase": "playing",
+            "time": 9846,
+            "score": 800,
+            "targetTime": 10066,
+            "targetLane": 2
+          },
+          "normal": {
+            "trueTarget": 1901,
+            "decoy": 0
+          },
+          "screenOff": {
+            "trueTarget": 0,
+            "decoy": 0
+          }
+        }
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 
 // Installed in both pages before navigation; these functions never cross realms.
 (() => {
+  const seed = 24681357;
   const lanes = ['j', 'k', 'l'];
   const mirror = () => document.querySelector('#spectator-mirror');
   const canvas = () => /** @type {HTMLCanvasElement} */ (document.querySelector('#mirror-canvas'));
@@ -27,10 +28,22 @@
   }
 
   window.m4Mirror = {
+    // Scan the entire spectator backing store, not the game canvas or packet.
+    // These are the two target interiors; lane labels, lines and judgment FX use other colors.
+    targetPixels() {
+      const cv = canvas();
+      const { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+      let trueTarget = 0, decoy = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === 11 && data[i + 1] === 43 && data[i + 2] === 49) trueTarget++;
+        if (data[i] === 57 && data[i + 1] === 47 && data[i + 2] === 23) decoy++;
+      }
+      return { trueTarget, decoy };
+    },
     canvasLabels() { return frameLabels.slice(); },
     playOpening() {
       const game = window.__game;
-      game.setSeed(24681357);
+      game.setSeed(seed);
       document.querySelector('#start-button').click();
       const targets = game.getState().targets.filter(t => !t.decoy);
       for (const target of targets.slice(0, 5)) {
@@ -76,9 +89,13 @@
           } finally { node.textContent = original; }
         });
     },
-    playScreenOff() {
+    previewState() {
+      const { phase, time, score } = window.__game.getState();
+      return { seed, phase, time, score, targetTime: nextTarget.time, targetLane: nextTarget.lane };
+    },
+    toggleScreen() { press('h'); },
+    playScreenOffHistory() {
       const game = window.__game;
-      press('h');
       const targets = game.getState().targets.filter(t => !t.decoy && t.time > game.getState().time + 200).slice(0, 5);
       for (const [i, target] of targets.entries()) {
         game.advanceTo(target.time + (i % 3 === 1 ? 80 : 0));

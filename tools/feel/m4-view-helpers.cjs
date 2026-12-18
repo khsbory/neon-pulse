@@ -107,7 +107,26 @@ async function checkMetricFit(board, width) {
 }
 
 async function checkScreenOffHistory(game, board) {
-  await game.evaluate(() => window.m4Mirror.playScreenOff());
+  const before = await game.evaluate(() => window.m4Mirror.previewState());
+  assert.equal(before.phase, 'playing');
+  assert.equal(before.time, before.targetTime - 220);
+  await board.waitForFunction(() => document.querySelector('#spectator-mirror').getAttribute('data-mode') === 'normal'
+    && window.m4Mirror.targetPixels().trueTarget > 0);
+  const normal = await board.evaluate(() => window.m4Mirror.targetPixels());
+  // Negative control: the exact screen-off assertion must fail on a real normal render.
+  assert.throws(() => assertNoTargetPixels(normal), { code: 'ERR_ASSERTION', message: /spectator target pixels/ });
+
+  await game.evaluate(() => window.m4Mirror.toggleScreen());
+  await board.waitForFunction(() => document.querySelector('#spectator-mirror').getAttribute('data-mode') === 'screen-off');
+  // Sample immediately, before advancing the game or generating any history/FX.
+  const screenOff = await board.evaluate(() => window.m4Mirror.targetPixels());
+  const after = await game.evaluate(() => window.m4Mirror.previewState());
+  assert.deepEqual(after, before, 'H toggle must not advance or change the playing checkpoint');
+  assertNoTargetPixels(screenOff);
+  assert.deepEqual(await board.evaluate(() => window.m4Mirror.canvasLabels()), ['LEFT', 'CENTER', 'RIGHT']);
+  const targetProof = { before, after, normal, screenOff };
+
+  await game.evaluate(() => window.m4Mirror.playScreenOffHistory());
   await board.waitForFunction(() => window.m4Mirror.hasHistory());
   const history = await board.locator('#mirror-recent li').allTextContents();
   assert.ok(history.every(label => ['PERFECT', 'GOOD', 'MISS'].includes(label.trim())));
@@ -115,7 +134,11 @@ async function checkScreenOffHistory(game, board) {
   const labels = await board.evaluate(() => window.m4Mirror.canvasLabels());
   assert.deepEqual(labels, ['LEFT', 'CENTER', 'RIGHT'], 'H canvas contains only static lane labels');
   assert.ok(await board.locator('#mirror-recent').isVisible(), 'screen-off history must be visible');
-  return history;
+  return { history, targetProof };
+}
+
+function assertNoTargetPixels(pixels) {
+  assert.equal(pixels.trueTarget + pixels.decoy, 0, `spectator target pixels: ${JSON.stringify(pixels)}`);
 }
 
 module.exports = { contrast, createM4GamePage, createMirrorPage, checkPlayingView, measureMetrics, checkMetricFit, checkScreenOffHistory };
