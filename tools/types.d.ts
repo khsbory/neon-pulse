@@ -112,6 +112,11 @@ export interface ReplayResult {
 export interface BrowserGameHooks {
   getState(): GameState;
   getFirstPreviewTiming(): PreviewTiming | null;
+  getAudioSync(): {
+    markerWhen: number | null;
+    firstPreviewWhen: number | null;
+    audioContextInterrupted: boolean;
+  };
   setSeed(seed: unknown): void;
   advanceTo(milliseconds: number): GameState;
   getRecording(): Recording;
