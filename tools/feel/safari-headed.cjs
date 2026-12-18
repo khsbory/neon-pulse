@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Native Safari through a task-owned tab and a loopback-only QA page.
+const { byteView } = require('../bytes.cjs');
 const fs=require('node:fs'), http=require('node:http'), path=require('node:path');
 const {randomFillSync,createHash}=require('node:crypto');
 const {execFileSync}=require('node:child_process');
@@ -11,7 +12,7 @@ const root=path.resolve(__dirname,'../..'), nonce=nonceBytes.toString('hex');
 const title=`Neon Pulse M2 Safari QA ${nonce.slice(0,8)}`;
 const assets={}, sha256={};
 for(const [f,type] of Object.entries({'index.html':'text/html','game.js':'application/javascript','engine.js':'application/javascript','styles.css':'text/css'})){
- const body=fs.readFileSync(path.join(root,f));assets['/'+f]={body,type};sha256[f]=createHash('sha256').update(Uint8Array.from(body)).digest('hex');
+ const body=fs.readFileSync(path.join(root,f));assets['/'+f]={body,type};sha256[f]=createHash('sha256').update(byteView(body)).digest('hex');
 }
 const state=()=>JSON.parse(execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',`ObjC.import('AppKit'); const a=$.NSWorkspace.sharedWorkspace.frontmostApplication; JSON.stringify({nativeFrontmost:ObjC.unwrap(a.bundleIdentifier)==='com.apple.Safari'});`],{encoding:'utf8',timeout:5000}));
 

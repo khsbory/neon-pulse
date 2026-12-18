@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 // Independent M2 evidence readback; fails on missing or mismatched evidence, not on an honest failed gate.
+const { byteView } = require('../bytes.cjs');
 const f=require('node:fs'), a=require('node:assert/strict'), p=require('node:path'), c=require('node:crypto');
 const root=p.resolve(__dirname,'../..');
 const read=s=>JSON.parse(f.readFileSync(p.join(root,s),'utf8'));
-const hash=s=>c.createHash('sha256').update(Uint8Array.from(f.readFileSync(p.join(root,s)))).digest('hex');
-const historicRunner=c.createHash('sha256').update(Uint8Array.from(require('node:child_process').execFileSync('git',['show','cc915e6:tools/feel/chrome.cjs'],{cwd:root}))).digest('hex');
+const hash=s=>c.createHash('sha256').update(byteView(f.readFileSync(p.join(root,s)))).digest('hex');
+const historicRunner=c.createHash('sha256').update(byteView(require('node:child_process').execFileSync('git',['show','cc915e6:tools/feel/chrome.cjs'],{cwd:root}))).digest('hex');
 const base='evidence/feel/';
 const perf=read(base+'m2-chrome.json'), soak=read(base+'m2-endurance.json'), bots=read(base+'m2-bots-baseline.json');
 for(const x of [perf,soak]) {

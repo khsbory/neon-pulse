@@ -1,4 +1,5 @@
 'use strict';
+const { byteView } = require('../bytes.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
@@ -8,7 +9,7 @@ const {inputs, play} = require('./bots.cjs');
 
 const enginePath = require.resolve('../../engine.js');
 const botPath = require.resolve('./bots.cjs');
-const sha = path => createHash('sha256').update(Uint8Array.from(fs.readFileSync(path))).digest('hex');
+const sha = path => createHash('sha256').update(byteView(fs.readFileSync(path))).digest('hex');
 const manifest = createHash('sha256');
 const failures = [];
 const cases = 1000;
