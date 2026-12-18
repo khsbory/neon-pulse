@@ -1,0 +1,301 @@
+{
+  "chrome": "159.0.8154.112",
+  "sourceSha256": "241ec7706e48a05cc77e7be65b07b6f997a765736885ce252d1c7e04a33051f5",
+  "mode": "headless installed Chrome --mute-audio; isolated native OfflineAudioContext renders",
+  "sampleRate": 24000,
+  "frames": 4800,
+  "labels": [
+    "left-target",
+    "left-decoy",
+    "center-target",
+    "center-decoy",
+    "right-target",
+    "right-decoy"
+  ],
+  "cueTypes": [
+    "preview",
+    "judgement"
+  ],
+  "sceneSeeds": {
+    "first": "0x4d330000",
+    "count": 64
+  },
+  "cleanHashes": [
+    "d4e2de3e58dc46562f0026171b08cbe304564b7b48b67c8bdb1462110ee09f49",
+    "c7909e8c548d651362a4d6500640c8fe786a71c5d7a06e45377050ee9adf617f",
+    "622bd0079dc666d02e02064d009463c5c481caa3336ddbcc5cd5e08cc9624907",
+    "4d7d37784342baa09851436a510d2a237e1a50dcfd57308a47ea8616a2aab9ff",
+    "ddaf9a7d4fe53dbe03931af45563f689ae0dc6178c0246250570341e283b92c8",
+    "6fa3037dcf4b440cfc0ffbd0b86bcd2915c5b9dbe45c7fd9e6bafc723cad9461",
+    "32a284ada661ae909514c7e18d88d815a26ae0d746bfe7ea8b049b81727ee785",
+    "2779ac6b403f19731158510265127152df5607fcc8208e50844e03ec291ead4a",
+    "915d63a02ed91465ad25db8f6ccb0e13c0b5f60578ed3785d0d8b106bd92e67d",
+    "2525cae1dfd0f78b81847c247fb3607be3020d574e715d68fec1b0900d62719e",
+    "99246cd558000ade9fd2cb817f61495ed5b056b7202e65041aa59714003ebeda",
+    "fb9255490580146ac58ec590c3049084d97c316c25d9fca7f96a71043f66a1a1"
+  ],
+  "method": "Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement.",
+  "limitations": "Synthetic digital SNR only; not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection, or device playback.",
+  "results": [
+    {
+      "snrDb": 12,
+      "joint": [
+        [
+          128,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          384,
+          0
+        ],
+        [
+          0,
+          384
+        ]
+      ],
+      "maxSnrErrorDb": 5.1134e-8,
+      "trials": 768,
+      "jointAccuracy": 1,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 1
+    },
+    {
+      "snrDb": 6,
+      "joint": [
+        [
+          128,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          384,
+          0
+        ],
+        [
+          0,
+          384
+        ]
+      ],
+      "maxSnrErrorDb": 3.9192e-8,
+      "trials": 768,
+      "jointAccuracy": 1,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 1
+    },
+    {
+      "snrDb": 0,
+      "joint": [
+        [
+          128,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          128,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "lane": [
+        [
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0
+        ],
+        [
+          0,
+          0,
+          256
+        ]
+      ],
+      "decoy": [
+        [
+          384,
+          0
+        ],
+        [
+          0,
+          384
+        ]
+      ],
+      "maxSnrErrorDb": 2.4146e-8,
+      "trials": 768,
+      "jointAccuracy": 1,
+      "laneAccuracy": 1,
+      "decoyAccuracy": 1
+    }
+  ],
+  "gate": {
+    "snrDb": 6,
+    "minJointAccuracy": 0.95,
+    "passed": true
+  }
+}

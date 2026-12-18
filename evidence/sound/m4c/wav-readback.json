@@ -1,0 +1,104 @@
+{
+  "m3": [
+    {
+      "name": "01-true-three-lanes.wav",
+      "peakDbFS": -34.981,
+      "clips": 0,
+      "seconds": 4.6,
+      "sha256": "d343da5d06cfeb68c530180222c73d6632b93104e829be290cae684a5738f9ed"
+    },
+    {
+      "name": "02-decoy-three-lanes.wav",
+      "peakDbFS": -35.085,
+      "clips": 0,
+      "seconds": 4.6,
+      "sha256": "4a9fe42ac7ef2febcb002bc3233bc3ce8b814346c4a1ab4b7d5a79e10abe82fc"
+    },
+    {
+      "name": "03-center-true-decoy-alternation.wav",
+      "peakDbFS": -41.459,
+      "clips": 0,
+      "seconds": 1.2,
+      "sha256": "7c2346081792e1d58eeabbcb8f79b4cba07763539ebf50e10c4ae08ed5c9b8c1"
+    },
+    {
+      "name": "04-overlapping-results.wav",
+      "peakDbFS": -34.863,
+      "clips": 0,
+      "seconds": 0.94,
+      "sha256": "781fd36ad696f01ed1f8fe76ad99240046df631feb951de764c651ee8d33a1ea"
+    },
+    {
+      "name": "05-nonoverlapping-results.wav",
+      "peakDbFS": -47.702,
+      "clips": 0,
+      "seconds": 0.86,
+      "sha256": "ec595cf761b8271326623c0011dfb188b596a0cfb78264614b6b1fa8ed0665fe"
+    },
+    {
+      "name": "06-combo-tier-progression.wav",
+      "peakDbFS": -46.502,
+      "clips": 0,
+      "seconds": 1.06,
+      "sha256": "7316a24994c6dbe23da0d88f6a7d9e4c0d5a0e556e9cf508ac38aeb93f4374d8"
+    },
+    {
+      "name": "07-deterministic-engine-round.wav",
+      "peakDbFS": -35.131,
+      "clips": 0,
+      "seconds": 19.31,
+      "sha256": "a84f518c907700beafc64e14aab17f9e560b962d7b7afd2ec120235f9eb55503"
+    }
+  ],
+  "m4c": [
+    {
+      "name": "01-true-three-lanes.wav",
+      "peakDbFS": -9.035,
+      "clips": 0,
+      "seconds": 4.6,
+      "sha256": "bc733c6c451f4961177a69507b29d44835d2cc95ab8ed978637b1544e978f5d1"
+    },
+    {
+      "name": "02-decoy-three-lanes.wav",
+      "peakDbFS": -9.476,
+      "clips": 0,
+      "seconds": 4.6,
+      "sha256": "e123af537871f798bb9c986b2a977dbedf477744a3d3f427911c401d4de3cf0e"
+    },
+    {
+      "name": "03-center-true-decoy-alternation.wav",
+      "peakDbFS": -17.401,
+      "clips": 0,
+      "seconds": 1.2,
+      "sha256": "b5f82373b2c0ec2c7f4277f4c3545a0f00244b8fa437048f58de1f445f6c07ba"
+    },
+    {
+      "name": "04-overlapping-results.wav",
+      "peakDbFS": -5.013,
+      "clips": 0,
+      "seconds": 0.94,
+      "sha256": "c62b898f5e375c07138f301da2053a5873b2783dbfcecfaab855add12731d868"
+    },
+    {
+      "name": "05-nonoverlapping-results.wav",
+      "peakDbFS": -9.042,
+      "clips": 0,
+      "seconds": 0.86,
+      "sha256": "e73652164cac043bca77db87a669ea373cc651db94fde211f59037970ff4b433"
+    },
+    {
+      "name": "06-combo-tier-progression.wav",
+      "peakDbFS": -10.678,
+      "clips": 0,
+      "seconds": 1.06,
+      "sha256": "e20901aa8ccb6ab59954ee4123a7b043ed592651482a7d22f6774417b58b2839"
+    },
+    {
+      "name": "07-deterministic-engine-round.wav",
+      "peakDbFS": -8.786,
+      "clips": 0,
+      "seconds": 19.31,
+      "sha256": "7d0613e004b122caf29e9d228e93414a10e6be1556cd00516bb9b33b081bfbe5"
+    }
+  ]
+}

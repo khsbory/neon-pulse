@@ -1,0 +1,2449 @@
+{
+  "tool": "tools/sound-preview",
+  "generatedAt": "2026-12-18T05:23:09.003Z",
+  "versions": {
+    "chrome": "159.0.8154.112",
+    "baselineRef": "08a67c529ef885515d1aee9fde2f2cd54a30e587",
+    "currentSource": "game.js",
+    "sampleRate": 48000,
+    "channels": 2,
+    "pcm": "signed 16-bit little-endian"
+  },
+  "sourceSha256": {
+    "baseline": "150a458b3bbf77c13bf91f7424644f237977bc869ac4a420d8a839ade19ab6e1",
+    "current": "241ec7706e48a05cc77e7be65b07b6f997a765736885ce252d1c7e04a33051f5"
+  },
+  "mode": "Loopback game page, instrumented in-memory source, production lexical cue functions, native OfflineAudioContext, muted headless Chrome; no audible playback or non-loopback requests.",
+  "productionAudioPath": "The production initAudioFromGesture function initializes the native offline facade; the facade only supplies a running state and virtual currentTime while binding all node methods to the native OfflineAudioContext. Production playCue/playResultSound and graph/master setup remain source-defined.",
+  "fixtureProtocol": "Same scenario timings and deterministic engine seed; middle ticks are rendered only for the build whose production scheduler supports them. Seven 48 kHz stereo 16-bit WAVs per source.",
+  "noiseProtocol": "Six isolated lane/decoy labels, preview and judgement cue per label, paired synthetic +12/+6/0 dB scenes, 64 replicates per label and cue type.",
+  "noiseClassificationLimit": "When enabled, this is a digital template classification test on synthetic noise; not human listening or hardware playback.",
+  "fixtures": [
+    {
+      "name": "01-true-three-lanes",
+      "title": "True targets across all three lanes",
+      "events": [
+        {
+          "type": "cue",
+          "time": 0.1,
+          "target": {
+            "lane": 0,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 0.7,
+          "target": {
+            "lane": 0,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 1.3,
+          "target": {
+            "lane": 0,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "cue",
+          "time": 1.65,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 2.25,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 2.8499999999999996,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "cue",
+          "time": 3.2,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 3.8000000000000003,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 4.4,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": true
+        }
+      ]
+    },
+    {
+      "name": "02-decoy-three-lanes",
+      "title": "Decoy targets across all three lanes",
+      "events": [
+        {
+          "type": "cue",
+          "time": 0.1,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 0.7,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 1.3,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": true
+        },
+        {
+          "type": "cue",
+          "time": 1.65,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 2.25,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 2.8499999999999996,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": true
+        },
+        {
+          "type": "cue",
+          "time": 3.2,
+          "target": {
+            "lane": 2,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 3.8000000000000003,
+          "target": {
+            "lane": 2,
+            "decoy": true
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 4.4,
+          "target": {
+            "lane": 2,
+            "decoy": true
+          },
+          "judgement": true
+        }
+      ]
+    },
+    {
+      "name": "03-center-true-decoy-alternation",
+      "title": "Alternating true and decoy center-lane cues",
+      "events": [
+        {
+          "type": "cue",
+          "time": 0.1,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 0.34,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 0.58,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 0.82,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 1.06,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        }
+      ]
+    },
+    {
+      "name": "04-overlapping-results",
+      "title": "Overlapping Perfect, Good, and fail results",
+      "events": [
+        {
+          "type": "cue",
+          "time": 0.1,
+          "target": {
+            "lane": 0,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 0.1,
+          "grade": "perfect",
+          "lane": 0,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "cue",
+          "time": 0.42,
+          "target": {
+            "lane": 1,
+            "decoy": true
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 0.42,
+          "grade": "hit",
+          "lane": 1,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "cue",
+          "time": 0.74,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 0.74,
+          "grade": "fail",
+          "lane": 2,
+          "comboTier": null,
+          "id": 0
+        }
+      ]
+    },
+    {
+      "name": "05-nonoverlapping-results",
+      "title": "Non-overlapping Perfect, Good, and fail results",
+      "events": [
+        {
+          "type": "result",
+          "time": 0.1,
+          "grade": "perfect",
+          "lane": 0,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "result",
+          "time": 0.42,
+          "grade": "hit",
+          "lane": 1,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "result",
+          "time": 0.74,
+          "grade": "fail",
+          "lane": 2,
+          "comboTier": null,
+          "id": 0
+        }
+      ]
+    },
+    {
+      "name": "06-combo-tier-progression",
+      "title": "Result tones at combo tiers 1, 5, 10, and 20",
+      "events": [
+        {
+          "type": "result",
+          "time": 0.1,
+          "grade": "perfect",
+          "lane": 0,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "result",
+          "time": 0.38,
+          "grade": "perfect",
+          "lane": 1,
+          "comboTier": 5,
+          "id": 0
+        },
+        {
+          "type": "result",
+          "time": 0.66,
+          "grade": "perfect",
+          "lane": 2,
+          "comboTier": 10,
+          "id": 0
+        },
+        {
+          "type": "result",
+          "time": 0.94,
+          "grade": "perfect",
+          "lane": 1,
+          "comboTier": 20,
+          "id": 0
+        }
+      ]
+    },
+    {
+      "name": "07-deterministic-engine-round",
+      "title": "Five moments from a deterministic production-engine round",
+      "roundSeed": 79757294,
+      "selectedTargets": [
+        {
+          "id": 0,
+          "time": 2399,
+          "lane": 1,
+          "decoy": false
+        },
+        {
+          "id": 2,
+          "time": 5507,
+          "lane": 0,
+          "decoy": true
+        },
+        {
+          "id": 5,
+          "time": 10111,
+          "lane": 2,
+          "decoy": false
+        },
+        {
+          "id": 8,
+          "time": 14646,
+          "lane": 1,
+          "decoy": false
+        },
+        {
+          "id": 11,
+          "time": 19110,
+          "lane": 0,
+          "decoy": true
+        }
+      ],
+      "events": [
+        {
+          "type": "cue",
+          "time": 1.199,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 1.799,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 2.399,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 2.411,
+          "grade": "perfect",
+          "lane": 1,
+          "comboTier": null,
+          "id": 0
+        },
+        {
+          "type": "cue",
+          "time": 4.307,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 4.907,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 5.507,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": true
+        },
+        {
+          "type": "cue",
+          "time": 8.911,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 9.511000000000001,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 10.111,
+          "target": {
+            "lane": 2,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 10.123000000000001,
+          "grade": "perfect",
+          "lane": 2,
+          "comboTier": null,
+          "id": 5
+        },
+        {
+          "type": "cue",
+          "time": 13.446,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 14.046000000000001,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 14.646,
+          "target": {
+            "lane": 1,
+            "decoy": false
+          },
+          "judgement": true
+        },
+        {
+          "type": "result",
+          "time": 14.658000000000001,
+          "grade": "hit",
+          "lane": 1,
+          "comboTier": null,
+          "id": 8
+        },
+        {
+          "type": "cue",
+          "time": 17.91,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": false
+        },
+        {
+          "type": "cue",
+          "time": 18.509999999999998,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": "tick"
+        },
+        {
+          "type": "cue",
+          "time": 19.11,
+          "target": {
+            "lane": 0,
+            "decoy": true
+          },
+          "judgement": true
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "baseline": {
+      "sourceSha256": "150a458b3bbf77c13bf91f7424644f237977bc869ac4a420d8a839ade19ab6e1",
+      "waves": [
+        {
+          "file": "m3/01-true-three-lanes.wav",
+          "title": "True targets across all three lanes",
+          "frames": 220801,
+          "durationSeconds": 4.600021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 9,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.7,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 1.3,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 1.65,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 2.25,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.8499999999999996,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 3.2,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 3.8000000000000003,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 4.4,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            }
+          ],
+          "prerenderFloatPeak": 0.017830662429332733,
+          "prerenderFloatPeakDbfs": -34.97665,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.017822265625,
+          "postConversionPeakDbfs": -34.980742,
+          "sha256": "d343da5d06cfeb68c530180222c73d6632b93104e829be290cae684a5738f9ed"
+        },
+        {
+          "file": "m3/02-decoy-three-lanes.wav",
+          "title": "Decoy targets across all three lanes",
+          "frames": 220801,
+          "durationSeconds": 4.600021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 9,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.7,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 1.3,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 1.65,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 2.25,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.8499999999999996,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 3.2,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 3.8000000000000003,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 4.4,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": true
+            }
+          ],
+          "prerenderFloatPeak": 0.017612140625715256,
+          "prerenderFloatPeakDbfs": -35.083757,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.017608642578125,
+          "postConversionPeakDbfs": -35.085482,
+          "sha256": "4a9fe42ac7ef2febcb002bc3233bc3ce8b814346c4a1ab4b7d5a79e10abe82fc"
+        },
+        {
+          "file": "m3/03-center-true-decoy-alternation.wav",
+          "title": "Alternating true and decoy center-lane cues",
+          "frames": 57601,
+          "durationSeconds": 1.200021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 5,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.34,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.58,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.82,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 1.06,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            }
+          ],
+          "prerenderFloatPeak": 0.008455018512904644,
+          "prerenderFloatPeakDbfs": -41.457709,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.008453369140625,
+          "postConversionPeakDbfs": -41.459403,
+          "sha256": "7c2346081792e1d58eeabbcb8f79b4cba07763539ebf50e10c4ae08ed5c9b8c1"
+        },
+        {
+          "file": "m3/04-overlapping-results.wav",
+          "title": "Overlapping Perfect, Good, and fail results",
+          "frames": 45120,
+          "durationSeconds": 0.94,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 6,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 0.42,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.42,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 0.74,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.74,
+              "grade": "fail",
+              "lane": 2,
+              "comboTier": null,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.01806654781103134,
+          "prerenderFloatPeakDbfs": -34.862497,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.01806640625,
+          "postConversionPeakDbfs": -34.862565,
+          "sha256": "781fd36ad696f01ed1f8fe76ad99240046df631feb951de764c651ee8d33a1ea"
+        },
+        {
+          "file": "m3/05-nonoverlapping-results.wav",
+          "title": "Non-overlapping Perfect, Good, and fail results",
+          "frames": 41280,
+          "durationSeconds": 0.86,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 3,
+          "events": [
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.42,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.74,
+              "grade": "fail",
+              "lane": 2,
+              "comboTier": null,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.004126915242522955,
+          "prerenderFloatPeakDbfs": -47.687489,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.004119873046875,
+          "postConversionPeakDbfs": -47.702323,
+          "sha256": "ec595cf761b8271326623c0011dfb188b596a0cfb78264614b6b1fa8ed0665fe"
+        },
+        {
+          "file": "m3/06-combo-tier-progression.wav",
+          "title": "Result tones at combo tiers 1, 5, 10, and 20",
+          "frames": 50880,
+          "durationSeconds": 1.06,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 4,
+          "events": [
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.38,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": 5,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.66,
+              "grade": "perfect",
+              "lane": 2,
+              "comboTier": 10,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.94,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": 20,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.004739801865071058,
+          "prerenderFloatPeakDbfs": -46.484796,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.004730224609375,
+          "postConversionPeakDbfs": -46.502365,
+          "sha256": "7316a24994c6dbe23da0d88f6a7d9e4c0d5a0e556e9cf508ac38aeb93f4374d8"
+        },
+        {
+          "file": "m3/07-deterministic-engine-round.wav",
+          "title": "Five moments from a deterministic production-engine round",
+          "frames": 926880,
+          "durationSeconds": 19.31,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 18,
+          "events": [
+            {
+              "type": "cue",
+              "time": 1.199,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 1.799,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.399,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 2.411,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 4.307,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 4.907,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 5.507,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 8.911,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 9.511000000000001,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 10.111,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 10.123000000000001,
+              "grade": "perfect",
+              "lane": 2,
+              "comboTier": null,
+              "id": 5
+            },
+            {
+              "type": "cue",
+              "time": 13.446,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 14.046000000000001,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 14.646,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 14.658000000000001,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 8
+            },
+            {
+              "type": "cue",
+              "time": 17.91,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 18.509999999999998,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 19.11,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            }
+          ],
+          "roundSeed": 79757294,
+          "selectedTargets": [
+            {
+              "id": 0,
+              "time": 2399,
+              "lane": 1,
+              "decoy": false
+            },
+            {
+              "id": 2,
+              "time": 5507,
+              "lane": 0,
+              "decoy": true
+            },
+            {
+              "id": 5,
+              "time": 10111,
+              "lane": 2,
+              "decoy": false
+            },
+            {
+              "id": 8,
+              "time": 14646,
+              "lane": 1,
+              "decoy": false
+            },
+            {
+              "id": 11,
+              "time": 19110,
+              "lane": 0,
+              "decoy": true
+            }
+          ],
+          "prerenderFloatPeak": 0.01752605475485325,
+          "prerenderFloatPeakDbfs": -35.126317,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.01751708984375,
+          "postConversionPeakDbfs": -35.130761,
+          "sha256": "a84f518c907700beafc64e14aab17f9e560b962d7b7afd2ec120235f9eb55503"
+        }
+      ],
+      "noise": {
+        "chrome": "159.0.8154.112",
+        "sourceSha256": "150a458b3bbf77c13bf91f7424644f237977bc869ac4a420d8a839ade19ab6e1",
+        "mode": "headless installed Chrome --mute-audio; isolated native OfflineAudioContext renders",
+        "sampleRate": 24000,
+        "frames": 4800,
+        "labels": [
+          "left-target",
+          "left-decoy",
+          "center-target",
+          "center-decoy",
+          "right-target",
+          "right-decoy"
+        ],
+        "cueTypes": [
+          "preview",
+          "judgement"
+        ],
+        "sceneSeeds": {
+          "first": "0x4d330000",
+          "count": 64
+        },
+        "cleanHashes": [
+          "3b6dd661c511ab925fb87c8bd1cf7415870c2ccd92b55a98746e69fccd4cb3e1",
+          "e2916d30cf0a93f9f3d3dcc175719ad4a781b0cb81b47fa955baafd359e399fd",
+          "e546c20237ffe16db3f4a9bcc3c17cef7484dfb7546d944cb8ae042dcbf800c4",
+          "e10b4600d7735c60391360541d3fbdef956679029ea97aa7376bf247424a31a0",
+          "40e28fb5da30741e36554d0c69b0ea024fddb220632a5a3a9b861c607ff66a1e",
+          "8026a28df4b8cd8ea23c7ee077446c4e30e977e545d42da0fa64c41ed52c7001",
+          "3cd1119073c42dab4afc395f2bda5182026dde2374e5aa01aaef448d17bb0dc4",
+          "3238d0aafcf4477f17d255955fdf3a169521f4998cf3023c0cb4a4079cbe5907",
+          "989ebe848cb1f283c0e40f739b716bd8626d67957a8e1e3d4fbd5a0a713edd9e",
+          "fb37a75f815dbb2a1ff649a364f8650c073398228b92ad95b9948603c4a94954",
+          "9b7b2802a8cb5293f16f33275b0862bc1c043d6db37aa38d9a8480e5626eac77",
+          "0635a0382d341492d468f45f02e33b7508b43f61fc61a0eaad5e0a0da1260d8b"
+        ],
+        "method": "Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement.",
+        "limitations": "Synthetic digital SNR only; not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection, or device playback.",
+        "results": [
+          {
+            "snrDb": 12,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 4.6628e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          },
+          {
+            "snrDb": 6,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 3.5914e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          },
+          {
+            "snrDb": 0,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 2.6129e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          }
+        ],
+        "gate": {
+          "snrDb": 6,
+          "minJointAccuracy": 0.95,
+          "passed": true
+        }
+      }
+    },
+    "current": {
+      "sourceSha256": "241ec7706e48a05cc77e7be65b07b6f997a765736885ce252d1c7e04a33051f5",
+      "waves": [
+        {
+          "file": "m4c/01-true-three-lanes.wav",
+          "title": "True targets across all three lanes",
+          "frames": 220801,
+          "durationSeconds": 4.600021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 9,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.7,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 1.3,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 1.65,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 2.25,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.8499999999999996,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 3.2,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 3.8000000000000003,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 4.4,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            }
+          ],
+          "prerenderFloatPeak": 0.35341909527778625,
+          "prerenderFloatPeakDbfs": -9.0342,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.3533935546875,
+          "postConversionPeakDbfs": -9.034828,
+          "sha256": "bc733c6c451f4961177a69507b29d44835d2cc95ab8ed978637b1544e978f5d1"
+        },
+        {
+          "file": "m4c/02-decoy-three-lanes.wav",
+          "title": "Decoy targets across all three lanes",
+          "frames": 220801,
+          "durationSeconds": 4.600021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 9,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.7,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 1.3,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 1.65,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 2.25,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.8499999999999996,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 3.2,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 3.8000000000000003,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 4.4,
+              "target": {
+                "lane": 2,
+                "decoy": true
+              },
+              "judgement": true
+            }
+          ],
+          "prerenderFloatPeak": 0.3358876705169678,
+          "prerenderFloatPeakDbfs": -9.476119,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.33587646484375,
+          "postConversionPeakDbfs": -9.476409,
+          "sha256": "e123af537871f798bb9c986b2a977dbedf477744a3d3f427911c401d4de3cf0e"
+        },
+        {
+          "file": "m4c/03-center-true-decoy-alternation.wav",
+          "title": "Alternating true and decoy center-lane cues",
+          "frames": 57601,
+          "durationSeconds": 1.200021,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 5,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.34,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.58,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 0.82,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 1.06,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            }
+          ],
+          "prerenderFloatPeak": 0.13487833738327026,
+          "prerenderFloatPeakDbfs": -17.401156,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.1348876953125,
+          "postConversionPeakDbfs": -17.400553,
+          "sha256": "b5f82373b2c0ec2c7f4277f4c3545a0f00244b8fa437048f58de1f445f6c07ba"
+        },
+        {
+          "file": "m4c/04-overlapping-results.wav",
+          "title": "Overlapping Perfect, Good, and fail results",
+          "frames": 45120,
+          "durationSeconds": 0.94,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 6,
+          "events": [
+            {
+              "type": "cue",
+              "time": 0.1,
+              "target": {
+                "lane": 0,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 0.42,
+              "target": {
+                "lane": 1,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.42,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 0.74,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 0.74,
+              "grade": "fail",
+              "lane": 2,
+              "comboTier": null,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.5615251660346985,
+          "prerenderFloatPeakDbfs": -5.012616,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.5615234375,
+          "postConversionPeakDbfs": -5.012642,
+          "sha256": "c62b898f5e375c07138f301da2053a5873b2783dbfcecfaab855add12731d868"
+        },
+        {
+          "file": "m4c/05-nonoverlapping-results.wav",
+          "title": "Non-overlapping Perfect, Good, and fail results",
+          "frames": 41280,
+          "durationSeconds": 0.86,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 3,
+          "events": [
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.42,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.74,
+              "grade": "fail",
+              "lane": 2,
+              "comboTier": null,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.35310661792755127,
+          "prerenderFloatPeakDbfs": -9.041883,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.353118896484375,
+          "postConversionPeakDbfs": -9.041581,
+          "sha256": "e73652164cac043bca77db87a669ea373cc651db94fde211f59037970ff4b433"
+        },
+        {
+          "file": "m4c/06-combo-tier-progression.wav",
+          "title": "Result tones at combo tiers 1, 5, 10, and 20",
+          "frames": 50880,
+          "durationSeconds": 1.06,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 4,
+          "events": [
+            {
+              "type": "result",
+              "time": 0.1,
+              "grade": "perfect",
+              "lane": 0,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.38,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": 5,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.66,
+              "grade": "perfect",
+              "lane": 2,
+              "comboTier": 10,
+              "id": 0
+            },
+            {
+              "type": "result",
+              "time": 0.94,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": 20,
+              "id": 0
+            }
+          ],
+          "prerenderFloatPeak": 0.2924809157848358,
+          "prerenderFloatPeakDbfs": -10.678049,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.29248046875,
+          "postConversionPeakDbfs": -10.678063,
+          "sha256": "e20901aa8ccb6ab59954ee4123a7b043ed592651482a7d22f6774417b58b2839"
+        },
+        {
+          "file": "m4c/07-deterministic-engine-round.wav",
+          "title": "Five moments from a deterministic production-engine round",
+          "frames": 926880,
+          "durationSeconds": 19.31,
+          "sampleRate": 48000,
+          "channels": 2,
+          "encoding": "PCM signed 16-bit little-endian",
+          "eventCount": 18,
+          "events": [
+            {
+              "type": "cue",
+              "time": 1.199,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 1.799,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 2.399,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 2.411,
+              "grade": "perfect",
+              "lane": 1,
+              "comboTier": null,
+              "id": 0
+            },
+            {
+              "type": "cue",
+              "time": 4.307,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 4.907,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 5.507,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            },
+            {
+              "type": "cue",
+              "time": 8.911,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 9.511000000000001,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 10.111,
+              "target": {
+                "lane": 2,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 10.123000000000001,
+              "grade": "perfect",
+              "lane": 2,
+              "comboTier": null,
+              "id": 5
+            },
+            {
+              "type": "cue",
+              "time": 13.446,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 14.046000000000001,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 14.646,
+              "target": {
+                "lane": 1,
+                "decoy": false
+              },
+              "judgement": true
+            },
+            {
+              "type": "result",
+              "time": 14.658000000000001,
+              "grade": "hit",
+              "lane": 1,
+              "comboTier": null,
+              "id": 8
+            },
+            {
+              "type": "cue",
+              "time": 17.91,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": false
+            },
+            {
+              "type": "cue",
+              "time": 18.509999999999998,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": "tick"
+            },
+            {
+              "type": "cue",
+              "time": 19.11,
+              "target": {
+                "lane": 0,
+                "decoy": true
+              },
+              "judgement": true
+            }
+          ],
+          "roundSeed": 79757294,
+          "selectedTargets": [
+            {
+              "id": 0,
+              "time": 2399,
+              "lane": 1,
+              "decoy": false
+            },
+            {
+              "id": 2,
+              "time": 5507,
+              "lane": 0,
+              "decoy": true
+            },
+            {
+              "id": 5,
+              "time": 10111,
+              "lane": 2,
+              "decoy": false
+            },
+            {
+              "id": 8,
+              "time": 14646,
+              "lane": 1,
+              "decoy": false
+            },
+            {
+              "id": 11,
+              "time": 19110,
+              "lane": 0,
+              "decoy": true
+            }
+          ],
+          "prerenderFloatPeak": 0.36368459463119507,
+          "prerenderFloatPeakDbfs": -8.785502,
+          "prerenderSamplesAtOrAbove1": 0,
+          "postConversionPeak": 0.363677978515625,
+          "postConversionPeakDbfs": -8.78566,
+          "sha256": "7d0613e004b122caf29e9d228e93414a10e6be1556cd00516bb9b33b081bfbe5"
+        }
+      ],
+      "noise": {
+        "chrome": "159.0.8154.112",
+        "sourceSha256": "241ec7706e48a05cc77e7be65b07b6f997a765736885ce252d1c7e04a33051f5",
+        "mode": "headless installed Chrome --mute-audio; isolated native OfflineAudioContext renders",
+        "sampleRate": 24000,
+        "frames": 4800,
+        "labels": [
+          "left-target",
+          "left-decoy",
+          "center-target",
+          "center-decoy",
+          "right-target",
+          "right-decoy"
+        ],
+        "cueTypes": [
+          "preview",
+          "judgement"
+        ],
+        "sceneSeeds": {
+          "first": "0x4d330000",
+          "count": 64
+        },
+        "cleanHashes": [
+          "d4e2de3e58dc46562f0026171b08cbe304564b7b48b67c8bdb1462110ee09f49",
+          "c7909e8c548d651362a4d6500640c8fe786a71c5d7a06e45377050ee9adf617f",
+          "622bd0079dc666d02e02064d009463c5c481caa3336ddbcc5cd5e08cc9624907",
+          "4d7d37784342baa09851436a510d2a237e1a50dcfd57308a47ea8616a2aab9ff",
+          "ddaf9a7d4fe53dbe03931af45563f689ae0dc6178c0246250570341e283b92c8",
+          "6fa3037dcf4b440cfc0ffbd0b86bcd2915c5b9dbe45c7fd9e6bafc723cad9461",
+          "32a284ada661ae909514c7e18d88d815a26ae0d746bfe7ea8b049b81727ee785",
+          "2779ac6b403f19731158510265127152df5607fcc8208e50844e03ec291ead4a",
+          "915d63a02ed91465ad25db8f6ccb0e13c0b5f60578ed3785d0d8b106bd92e67d",
+          "2525cae1dfd0f78b81847c247fb3607be3020d574e715d68fec1b0900d62719e",
+          "99246cd558000ade9fd2cb817f61495ed5b056b7202e65041aa59714003ebeda",
+          "fb9255490580146ac58ec590c3049084d97c316c25d9fca7f96a71043f66a1a1"
+        ],
+        "method": "Fixed-onset digital stereo classifier: maximum normalized correlation against clean per-build templates at known onset; identical classification method for both builds. Eight synthetic panned harmonic voices plus independent filtered hiss; the same 64 scenes are paired across labels, cue types, and SNRs. SNR is 10 log10(stereo cue energy / added noise energy). No human listening or acoustic measurement.",
+        "limitations": "Synthetic digital SNR only; not physical SPL, human recognition, real crowd recordings, continuous-stream onset detection, or device playback.",
+        "results": [
+          {
+            "snrDb": 12,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 5.1134e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          },
+          {
+            "snrDb": 6,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 3.9192e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          },
+          {
+            "snrDb": 0,
+            "joint": [
+              [
+                128,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                128
+              ]
+            ],
+            "lane": [
+              [
+                256,
+                0,
+                0
+              ],
+              [
+                0,
+                256,
+                0
+              ],
+              [
+                0,
+                0,
+                256
+              ]
+            ],
+            "decoy": [
+              [
+                384,
+                0
+              ],
+              [
+                0,
+                384
+              ]
+            ],
+            "maxSnrErrorDb": 2.4146e-8,
+            "trials": 768,
+            "jointAccuracy": 1,
+            "laneAccuracy": 1,
+            "decoyAccuracy": 1
+          }
+        ],
+        "gate": {
+          "snrDb": 6,
+          "minJointAccuracy": 0.95,
+          "passed": true
+        }
+      }
+    }
+  }
+}
