@@ -11,12 +11,7 @@
   const DURATION_MS = 90000;
   const LEAD_TIME_MS = 1200;
   const HIT_WINDOW_MS = 180;
-  const EARLY_HIT_WINDOW_MS = 220;
   const LANE_COUNT = 3;
-
-  function hitWindowMs(target) {
-    return target.time <= 10000 ? EARLY_HIT_WINDOW_MS : HIT_WINDOW_MS;
-  }
 
   function seedToUint32(seed) {
     if (typeof seed === 'number' && Number.isFinite(seed)) {
@@ -149,7 +144,7 @@
       }
 
       for (const target of targets) {
-        if (!target.judged && (time >= DURATION_MS || time > target.time + hitWindowMs(target))) {
+        if (!target.judged && (time >= DURATION_MS || time > target.time + HIT_WINDOW_MS)) {
           resolveMiss(target);
         }
       }
@@ -172,7 +167,7 @@
       for (const target of targets) {
         if (target.judged) continue;
         const distance = Math.abs(time - target.time);
-        if (distance <= hitWindowMs(target) && distance < candidateDistance) {
+        if (distance <= HIT_WINDOW_MS && distance < candidateDistance) {
           candidate = target;
           candidateDistance = distance;
         }
@@ -219,7 +214,7 @@
           scoreDelta: score - before,
         };
       } else {
-        const timingBonus = Math.max(0, Math.round(50 * (1 - candidateDistance / HIT_WINDOW_MS)));
+        const timingBonus = Math.round(50 * (1 - candidateDistance / HIT_WINDOW_MS));
         const comboBonus = Math.min(combo, 20) * 5;
         combo += 1;
         bestCombo = Math.max(bestCombo, combo);
