@@ -9,6 +9,12 @@ const START_TRANSITION_TIMEOUT_MS = 8000;
 const DEFAULT_GATES = { judgeP95: 10, audioP95: 10, frameP95: 16.7, frameP99: 33, heapGrowthPct: 10 };
 const MIN_SAMPLES = { judge: 15, audio: 15, frame: 60 };
 
+/** @typedef {{start?: string, startButton?: string, next?: string, nextButton?: string, results?: string, arena?: string, score?: string, combo?: string, best?: string}} RuntimeSelectors */
+/** @typedef {{left?: string, ArrowLeft?: string, down?: string, ArrowDown?: string, right?: string, ArrowRight?: string, enter?: string}} RuntimeKeyMap */
+/** @typedef {{state?: string, getState?: string, recording?: string, getRecording?: string, probe?: string, feelProbe?: string}} RuntimeHooks */
+/** @typedef {Partial<Record<keyof typeof DEFAULT_GATES, number>> & {judgeMinSamples?: number, audioMinSamples?: number, frameMinSamples?: number}} RuntimeGateOverrides */
+/** @typedef {{selectors?: RuntimeSelectors, keys?: string[] | RuntimeKeyMap, hooks?: RuntimeHooks, gates?: RuntimeGateOverrides, minimumSamples?: Partial<Record<'judge' | 'audio' | 'frame', number>>, heapWarmupRounds?: number, soakMs?: number}} RuntimeConfig */
+
 /**
  * Run real-time gameplay in an isolated Playwright context and return the five
  * runtime checks. `config.selectors` accepts start/startButton, next/nextButton,
@@ -18,7 +24,7 @@ const MIN_SAMPLES = { judge: 15, audio: 15, frame: 60 };
  * the live feel hook (default `window.__feelProbe`). Gate overrides are read
  * from `config.gates`. The supplied browser is never closed.
  *
- * @param {{browser: import('playwright').Browser, url: string, config?: object,
+ * @param {{browser: import('playwright').Browser, url: string, config?: RuntimeConfig,
  *   soakMs?: number, headed?: boolean}} options
  * @returns {Promise<{checks: Array<{id: string, status: 'PASS'|'FAIL'|'MANUAL CHECK', detail: string, metrics?: object}>, environment: object}>}
  */
@@ -31,7 +37,7 @@ async function runRuntime({ browser, url, config = {}, soakMs, headed = true } =
  * window. This deliberately does not complete a full 90-second round or claim
  * a full soak; the default 39 seconds permits comparison before and after 30s.
  *
- * @param {{browser: import('playwright').Browser, url: string, config?: object,
+ * @param {{browser: import('playwright').Browser, url: string, config?: RuntimeConfig,
  *   ms?: number, headed?: boolean}} options
  * @returns {Promise<{checks: Array<{id: string, status: 'PASS'|'FAIL'|'MANUAL CHECK', detail: string, metrics?: object}>, environment: object}>}
  */
@@ -39,6 +45,7 @@ async function runRuntimeProbe({ browser, url, config = {}, ms = 39000, headed =
   return run({ browser, url, config, durationMs: ms, headed, probe: true });
 }
 
+/** @param {RuntimeConfig} [config] */
 function normalizedConfig(config = {}) {
   const selectors = config.selectors || {};
   const keyConfig = config.keys || {};
@@ -81,6 +88,10 @@ function normalizedConfig(config = {}) {
   };
 }
 
+/**
+ * @param {number | undefined} value
+ * @param {number} fallback
+ */
 function validMinimum(value, fallback) {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 }
@@ -114,18 +125,22 @@ function formatError(error) {
 function silenceWebAudio() {
   let muted = false;
   try {
-    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    const AudioContextType = /** @type {typeof AudioContext | undefined} */ (
+      window.AudioContext || Reflect.get(window, 'webkitAudioContext')
+    );
     let prototype = AudioContextType?.prototype;
     let descriptor;
     while (prototype && !descriptor) {
       descriptor = Object.getOwnPropertyDescriptor(prototype, 'destination');
       prototype = Object.getPrototypeOf(prototype);
     }
-    if (descriptor?.get && Object.getOwnPropertyDescriptor(AudioContextType.prototype, 'destination')?.configurable !== false) {
+    if (AudioContextType && descriptor?.get && Object.getOwnPropertyDescriptor(AudioContextType.prototype, 'destination')?.configurable !== false) {
+      /** @type {WeakMap<BaseAudioContext, GainNode>} */
       const nodes = new WeakMap();
       Object.defineProperty(AudioContextType.prototype, 'destination', {
         configurable: true,
         enumerable: descriptor.enumerable,
+        /** @this {BaseAudioContext} */
         get() {
           let node = nodes.get(this);
           if (!node) {

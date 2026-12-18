@@ -70,6 +70,9 @@ export interface BrowserGameHooks {
   resetLeaderboard(): void;
 }
 
+export type PageGameHooks = Pick<BrowserGameHooks, 'getState' | 'setSeed' | 'advanceTo' | 'getRecording'>;
+export type NamedPageGameHooks = Record<string, PageGameHooks>;
+
 export interface FocusSample {
   visible: boolean;
   visibilityState: 'visible' | 'hidden' | 'prerender' | 'unloaded';
@@ -109,8 +112,39 @@ export interface CanvasTextSample {
   font: string;
 }
 
+export type ArenaTextSample = Pick<CanvasTextSample, 'text' | 'x' | 'y' | 'color' | 'alpha'>;
+
+export interface MirrorJudgment {
+  count: number;
+  label: 'PERFECT' | 'GOOD' | 'MISS';
+  resolvedLane: Lane;
+}
+
+export interface MirrorPacket {
+  type: 'state';
+  phase: GameState['phase'];
+  screenOff: boolean;
+  run: string;
+  score: number;
+  combo: number;
+  grade: string | null;
+  delta: number | null;
+  mode: 'screen-off' | 'normal';
+  judgments: MirrorJudgment[];
+  label?: string;
+  replyTo?: string;
+  targets?: Array<{ lane: Lane; decoy: boolean; progress: number }>;
+}
+
 export interface BrowserWindowHooks {
   __game?: BrowserGameHooks;
   __feelProbe?: (probe: FeelProbe) => void;
   __boothCanvasText?: CanvasTextSample[];
+  drawText?: ArenaTextSample[];
+  verdictLabels?: string[];
+  mirrorPackets?: MirrorPacket[];
+}
+
+declare global {
+  interface Window extends BrowserWindowHooks {}
 }

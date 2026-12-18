@@ -1,0 +1,25 @@
+{
+  "attempt": "76",
+  "exitCode": 0,
+  "taskName": "Targeted TypeScript Scope-B Cleanup After Task 75",
+  "prompt": "G004 scope B targeted pass after task 75, private local candidate. Use evidence/inspect/m6-scope-b-priority-75.json as exact locations (193 findings / 113 unresolved / 25 signatures; no JSDoc-mismatch warnings). First fix new JSValidateTypes in tools/booth-check/page/game-hooks.test.cjs:19: the test gives a tiny fake to full DOM Window; give the shared hook resolver a truthful minimal keyed hook input/structural fixture interface or adapt the test to inject only the real seam, without an any, blanket suppression, fake claims of full Window, or behavior change. Preserve task75 normal booth browser 11/11. Then improve the highest few clusters of unresolved properties/signatures, e.g. m3c-access, m3b-layout, m4-mirror and remaining booth-check, using precise serialized browser-side DTO/helpers and correcting true Node API type issues. Preserve scopes, build files, safety and all fixed thresholds. Do not edit deployment, tests/profile, outside worktrees or OS settings, invoke GUI, create a commit, or run longer performance sessions. You may run targeted node tests and --check only. Verify actual diffs and report bounded what remains, not promises of zero. Keep duplicate wrappers/fixtures behavior, no suppressions, no lowering thresholds. Controller handles inspection, headed/loopback regression and merge.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 57,
+      "cost": 0.0,
+      "inputTokens": 20136,
+      "outputTokens": 28824,
+      "cacheInputTokens": 1239525,
+      "cacheCreateTokens": 157952
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1446437,
+      "costCredits": 0.0
+    }
+  ]
+}
