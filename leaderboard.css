@@ -40,6 +40,20 @@ td:first-child { color: var(--cyan); font-weight: 850; }
 .empty-row { color: var(--muted); text-align: center; }
 footer { padding: 0 0 28px; color: #8795ad; font-size: 11px; text-align: center; }
 
+@media (min-width: 960px) {
+  .board-header { min-height: 60px; }
+  .board-panel { margin: 12px 0 10px; padding: 10px clamp(20px, 2vw, 24px); }
+  .eyebrow { margin-bottom: 5px; }
+  h1 { line-height: 1.05; }
+  .board-copy { margin: 6px 0; line-height: 1.35; }
+  .run-count { margin: 8px 0 2px; }
+  .board-status { min-height: 1em; margin-bottom: 4px; }
+  caption { padding-bottom: 6px; }
+  th { padding: 4px 10px; }
+  td { padding: 4px 10px; line-height: 1.1; }
+  footer { padding-bottom: 4px; }
+}
+
 @media (max-width: 680px) {
   .board-shell { width: min(100% - 24px, 560px); }
   .board-header { min-height: 62px; }

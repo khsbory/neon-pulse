@@ -1,0 +1,25 @@
+{
+  "attempt": "11",
+  "exitCode": 0,
+  "taskName": "Fix Ready Text Wrapping and Spectator Leaderboard Clipping",
+  "prompt": "Fix only two visual QA failures in styles.css and leaderboard.css (can add markup/class only if necessary; no scoring/game/audio logic). 1280×720 ready short bold 9-word rule currently wraps into two lines; widen ready panel and remove or enlarge instruction max-width so 9 words are one physical line at 1280 and 1920, without overflow at smaller widths. At 1280×720 spectator leaderboard currently title/empty margins and row padding clip rows 6–10. At >=960px wide, make spectator compact enough for ALL 10 rows visible at 720 viewport without scroll, retaining >=28px row font, clear spacing and top brand/title; operator view may scroll. Preserve all previous requirements. No screenshots, commits, external calls. Report exact files.",
+  "result": "Resolved both requested visual layout issues with CSS-only changes.\n\n### Changes\n- `styles.css` — widened ready-state panels to 560px and removed the instruction width cap; narrow layouts remain fluid and can wrap.\n- `leaderboard.css` — added compact spacing at widths ≥960px, retaining 28px row text and allowing operator content to scroll naturally.\n\n### Verification\n- `git diff --check` passed.\n- No screenshots or browser visual tests were run, as requested.\n\n### Notes\n- Other unrelated modified and untracked workspace files were left untouched.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 28,
+      "cost": 0.0,
+      "inputTokens": 12784,
+      "outputTokens": 9547,
+      "cacheInputTokens": 167953,
+      "cacheCreateTokens": 39382
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 229666,
+      "costCredits": 0.0
+    }
+  ]
+}

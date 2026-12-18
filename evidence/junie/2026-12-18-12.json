@@ -1,0 +1,25 @@
+{
+  "attempt": "12",
+  "exitCode": 0,
+  "taskName": "Fix Initial Screen Panel Ready Class on Load",
+  "prompt": "M3b final narrow fix on initial load. Verified Playwright sees #screen-panel class exactly 'screen-panel' at first load; showPanel('ready') only runs after reset. This bypasses your CSS for .screen-panel.is-ready, and first-load 9-word rule wraps. Set initial HTML section class to 'screen-panel is-ready'; do not call showPanel on startup or forcibly change initial focus. Verify no further changes. Do not edit tests or commit; supervisor runs Playwright.",
+  "result": "Set the initial screen panel to ready on first load, with no startup JavaScript or focus behavior changes.\n\n### Changes\n- Added `is-ready` to the initial `#screen-panel` class in `index.html`.\n- Left `game.js`, tests, and focus behavior unchanged.\n\n### Verification\n- `git diff --check` passed; the diff shows only the requested `index.html` change.\n\n### Notes\n- Playwright was not run per request; the supervisor will run it.\n- Other modified and untracked working-tree files were present and left untouched.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 12,
+      "cost": 0.0,
+      "inputTokens": 6078,
+      "outputTokens": 1481,
+      "cacheInputTokens": 36648,
+      "cacheCreateTokens": 14862
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 59069,
+      "costCredits": 0.0
+    }
+  ]
+}
