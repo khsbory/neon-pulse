@@ -1,0 +1,64 @@
+{
+  "voice": "af_sarah",
+  "speed": 1.05,
+  "language": "en-us",
+  "model": "Kokoro-82M v1.0",
+  "license": "Apache-2.0",
+  "selection": "Supervisor/Neon provisional selection",
+  "clips": [
+    {
+      "file": "three.mp3",
+      "text": "Three!",
+      "decodedSeconds": 0.5604583333333333,
+      "normalizedPeakDbFS": -12.0,
+      "decodedPeakDbFS": -11.973398506159235,
+      "boostDb": 0.0,
+      "sha256": "bc6c60c4276b99a7f9f86fb40e93ea704beec763c3a820caa31a99a45d315fcf"
+    },
+    {
+      "file": "two.mp3",
+      "text": "Two!",
+      "decodedSeconds": 0.48970833333333336,
+      "normalizedPeakDbFS": -12.0,
+      "decodedPeakDbFS": -12.032249964909486,
+      "boostDb": 0.0,
+      "sha256": "c55b5885744a50efcb3279c9393bb26cae5daba3ed36f6621771866df55a2db9"
+    },
+    {
+      "file": "one.mp3",
+      "text": "One!",
+      "decodedSeconds": 0.4874583333333333,
+      "normalizedPeakDbFS": -12.0,
+      "decodedPeakDbFS": -12.072032384098026,
+      "boostDb": 0.0,
+      "sha256": "192012a461a06c37f966e9c0aa6e3b0f74216cdb9448c312f00cf792487efdb0"
+    },
+    {
+      "file": "go.mp3",
+      "text": "Go!",
+      "decodedSeconds": 0.5073333333333333,
+      "normalizedPeakDbFS": -9.5,
+      "decodedPeakDbFS": -9.553401724022839,
+      "boostDb": 2.5,
+      "sha256": "525c2b50673299d05dff62e292b63606a72ecb9378cb396e2f711f0248177b09"
+    },
+    {
+      "file": "time.mp3",
+      "text": "Time!",
+      "decodedSeconds": 0.5022916666666667,
+      "normalizedPeakDbFS": -12.0,
+      "decodedPeakDbFS": -11.952355378605146,
+      "boostDb": 0.0,
+      "sha256": "f502680674ca443f2f0de7f6991208c99f7839f06af01821d3696b3ee4fed606"
+    },
+    {
+      "file": "record.mp3",
+      "text": "New record!",
+      "decodedSeconds": 0.751625,
+      "normalizedPeakDbFS": -9.5,
+      "decodedPeakDbFS": -9.39733437632019,
+      "boostDb": 2.5,
+      "sha256": "83557abb86539a455d233b18ede831ab1061baf0454b8e8443b50df66234d776"
+    }
+  ]
+}
