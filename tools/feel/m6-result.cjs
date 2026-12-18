@@ -87,6 +87,7 @@ function expectedNumericDelta(delta) {
             if (destination?.get && destination.configurable) {
               Object.defineProperty(prototype, 'destination', {
                 ...destination,
+                /** @this {BaseAudioContext & { __testMute?: GainNode }} */
                 get() {
                   if (!this.__testMute) {
                     this.__testMute = this.createGain();

@@ -1,0 +1,25 @@
+{
+  "attempt": "80",
+  "exitCode": 0,
+  "taskName": "Fix JSDoc and Verified References in Scope B Tools",
+  "prompt": "G004 Scope B priority follow-up on isolated candidate after task79. Read exact raw diagnostic JSON evidence/inspect/m6-scope-b-priority-79.json (109 file findings). Fix new JSDoc missing 4 first: render.cjs cue time/lane/decoy and browser.cjs second argument; use one tag per line and correct declarations. Fix true remaining unresolved references (32 total) and signatures (24) as time allows with precise data shapes and local tests; focus on tools/feel/m4-mirror.cjs, m6-result.cjs, m3c-access.cjs and tools/sound-preview/m4f.cjs and m4f-lifecycle.cjs. Never edit deploy files or access real devices, rewrite old evidence, fail open, change duration/perf/mute/fixture thresholds, suppress any rules, insert TS syntax in .cjs, or modify private tool outputs. Callbacks used in page.evaluate must remain independently serializable without Node closures, as caught by the existing regression test. Explicitly distinguish inspection false positives from proven actual faults. Preserve all history. Do not commit. A meaningful result is reviewable exact diff plus syntax of all changed .cjs, targeted tests and, when useful, short loopback headless smoke using --mute-audio; no GUI, no long soak, no internet. Controller does fresh index and suites. If a true problem needs a behavior change beyond tool compatibility, leave it listed rather than guessing.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 94,
+      "cost": 0.0,
+      "inputTokens": 40801,
+      "outputTokens": 24305,
+      "cacheInputTokens": 1273699,
+      "cacheCreateTokens": 174002
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1512807,
+      "costCredits": 0.0
+    }
+  ]
+}

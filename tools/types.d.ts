@@ -7,6 +7,54 @@ export interface Target {
   decoy: boolean;
 }
 
+export interface EngineTarget extends Target {
+  hitWindowMs: number;
+}
+
+export type EngineFeedback =
+  | { type: 'miss'; targetId: number; targetTime: number; timestamp: number; scoreDelta: number }
+  | { type: 'spam'; lane: Lane; timestamp: number; scoreDelta: number }
+  | { type: 'decoy'; targetId: number; lane: Lane; timestamp: number; scoreDelta: number }
+  | { type: 'wrong-lane'; targetId: number; lane: Lane; expectedLane: Lane; timestamp: number; scoreDelta: number }
+  | { type: 'hit'; targetId: number; lane: Lane; timestamp: number; timingErrorMs: number; scoreDelta: number };
+
+export interface EngineState {
+  rulesVersion: string;
+  replayVersion: number;
+  targets: EngineTarget[];
+  score: number;
+  combo: number;
+  bestCombo: number;
+  finished: boolean;
+  time: number;
+  leadTimeMs: number;
+  hits: number;
+  misses: number;
+  wrongLanes: number;
+  decoys: number;
+  processed: number;
+  lastFeedback: EngineFeedback | null;
+}
+
+export interface GameEngineInstance {
+  state(): EngineState;
+  advance(timestamp: number): EngineState;
+  input(lane: number, timestamp: number): EngineState;
+}
+
+export interface GameEngineApi {
+  RULES_VERSION: string;
+  REPLAY_VERSION: number;
+  createEngine(seed: unknown): GameEngineInstance;
+}
+
+export interface PreviewTiming {
+  scheduledAudioContextTimeSec: number;
+  sampledAudioContextTimeSec: number;
+  sampledPerformanceNowMs: number;
+  scheduledPerformanceNowMs: number;
+}
+
 export interface RecordingEntry {
   lane: Lane;
   time: number;
@@ -63,6 +111,7 @@ export interface ReplayResult {
 
 export interface BrowserGameHooks {
   getState(): GameState;
+  getFirstPreviewTiming(): PreviewTiming | null;
   setSeed(seed: unknown): void;
   advanceTo(milliseconds: number): GameState;
   getRecording(): Recording;
@@ -137,6 +186,7 @@ export interface MirrorPacket {
 }
 
 export interface BrowserWindowHooks {
+  GameEngine: GameEngineApi;
   __game?: BrowserGameHooks;
   __feelProbe?: (probe: FeelProbe) => void;
   __boothCanvasText?: CanvasTextSample[];

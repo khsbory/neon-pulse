@@ -267,7 +267,10 @@ function luminance(rgb) {
   return channels.reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 
-/** @param {PixelSample} first @param {PixelSample} second */
+/**
+ * @param {PixelSample} first
+ * @param {PixelSample} second
+ */
 function contrastRatio(first, second) {
   if (!first || !second) return 0;
   const a = luminance(first);

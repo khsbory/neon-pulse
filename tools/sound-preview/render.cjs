@@ -20,8 +20,14 @@ const BASELINE_REF = '08a67c529ef885515d1aee9fde2f2cd54a30e587';
 const hash = value => createHash('sha256').update(value).digest('hex');
 const RATE = 48000;
 
+/** @param {import('../types').GameEngineApi} engine */
 function makeFixtures(engine) {
-  /** @param {boolean | 'tick'} [judgement=false] */
+  /**
+   * @param {number} time
+   * @param {import('../types').Lane} lane
+   * @param {boolean} [decoy=false]
+   * @param {boolean | 'tick'} [judgement=false]
+   */
   const cue = (time, lane, decoy = false, judgement = false) => ({
     type: 'cue', time, target: { lane, decoy }, judgement,
   });
@@ -269,7 +275,7 @@ async function createServer(source) {
   );
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen({ port: 0, host: '127.0.0.1' }, resolve);
+    server.listen(0, '127.0.0.1', resolve);
   });
   return { server, url: `http://127.0.0.1:${server.address().port}/` };
 }
