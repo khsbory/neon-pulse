@@ -1,0 +1,25 @@
+{
+  "attempt": "16",
+  "exitCode": 0,
+  "taskName": "Preserve Accessible Results During Live Announcements",
+  "prompt": "Neon Pulse M3d small accessibility fix. Edit only game.js and index.html, no git writes, engine, scoring, scheduling, game timing, network publication or test modifications. Read tools/feel/m3d-access.cjs; it failed RED with empty Next player description. Populate the exact existing five-field result sentence (score/rank/avg timing offset/decoys ignored/best combo and next-player instruction; omit Screen on/off suffix) BEFORE focusing next-button and point its aria-describedby to one sr-only result summary element. The same text node should supply live delivery too: suggested approach leave the stable #result-summary element in a non-live sr-only holding container, then after showPanel has focused Next player schedule setTimeout(...,400) to move that same element as a new child into existing mounted #game-announcer (polite atomic, initially clear old start text). Moving element preserves ID and text. On other announcements (H, warning, Ready or next run), park that exact element safely outside live before replacing live's textContent, so the accessible description remains during results even after other live statuses. Cancel or guard pending timer on phase changes and on H/warning if appropriate, prevent stale summaries in subsequent rounds, avoid loss on immediate restart or reset. Check accessibility semantics, do not claim real VO verification. Change result heading Signal secured. to Run results; the section is named via aria-labelledby. Interpret 'screen status only on H' as remove screen suffix from results, keep the separately verified Ready wording unchanged (only result scope). Always keep H working. Run focused browser check using NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules if possible; supervisor runs independent checks. No broader edits.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 53,
+      "cost": 0.0,
+      "inputTokens": 22682,
+      "outputTokens": 15682,
+      "cacheInputTokens": 589700,
+      "cacheCreateTokens": 66408
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 694472,
+      "costCredits": 0.0
+    }
+  ]
+}

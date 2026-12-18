@@ -70,7 +70,7 @@
                 <p class="storage-note" id="storage-note">Scores are saved on this device when browser storage is available.</p>
                 <p class="storage-note"><a href="leaderboard.html">Open the booth leaderboard</a></p>
                 <p class="restart-countdown" id="restart-countdown">Next player in 20 seconds</p>
-                <button class="start-button" id="next-button" type="button">NEXT PLAYER <span aria-hidden="true">↗</span></button>
+                <button class="start-button" id="next-button" type="button" aria-describedby="result-summary">NEXT PLAYER <span aria-hidden="true">↗</span></button>
               </div>
             </section>
           </div>
@@ -90,6 +90,7 @@
       </main>
     </div>
 
+    <div class="sr-only" id="result-summary-holding"><p id="result-summary"></p></div>
     <div class="sr-only" id="instruction-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="sr-only" id="game-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>

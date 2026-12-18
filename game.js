@@ -34,6 +34,8 @@
   const leaderboardElement = document.getElementById('leaderboard');
   const restartCountdown = document.getElementById('restart-countdown');
   const announcer = document.getElementById('game-announcer');
+  const resultSummaryHolding = document.getElementById('result-summary-holding');
+  const resultSummary = document.getElementById('result-summary');
 
   const DURATION_MS = 90000;
   const RESULT_IDLE_MS = 20000;
@@ -89,6 +91,7 @@
   let instructionWaitListener = null;
   let instructionWaitTimer = null;
   let resultResetWarningAnnounced = false;
+  let resultAnnouncementTimer = null;
   let boothChannel = null;
 
   try {
@@ -259,8 +262,33 @@
     }
   }
 
+  function cancelResultAnnouncement() {
+    if (resultAnnouncementTimer !== null) window.clearTimeout(resultAnnouncementTimer);
+    resultAnnouncementTimer = null;
+  }
+
+  function parkResultSummary() {
+    if (resultSummary.parentElement === announcer) resultSummaryHolding.appendChild(resultSummary);
+  }
+
+  function clearResultSummary() {
+    cancelResultAnnouncement();
+    parkResultSummary();
+    resultSummary.textContent = '';
+  }
+
   function setAnnouncer(message) {
+    cancelResultAnnouncement();
+    parkResultSummary();
     announcer.textContent = message;
+  }
+
+  function scheduleResultSummary() {
+    resultAnnouncementTimer = window.setTimeout(() => {
+      resultAnnouncementTimer = null;
+      if (phase !== 'results') return;
+      announcer.appendChild(resultSummary);
+    }, 400);
   }
 
   function screenStatus() {
@@ -543,12 +571,13 @@
       document.getElementById('arena-wrap').focus({ preventScroll: true });
     } else if (mode === 'results') {
       kicker.innerHTML = 'RUN COMPLETE <span aria-hidden="true">//</span> STANDINGS UPDATED';
-      title.textContent = 'Signal secured.';
+      title.textContent = 'Run results';
       nextButton.focus({ preventScroll: true });
     }
   }
 
   function resetToReady(announce) {
+    clearResultSummary();
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
@@ -568,6 +597,7 @@
 
   function startRound() {
     if (phase === 'playing' || instructionSpeaking) return;
+    clearResultSummary();
     if (animationFrame) {
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
@@ -627,11 +657,13 @@
       : `${metrics.decoysSuppressed}/${metrics.decoyCount} · ${Math.round(metrics.decoyInhibitionRate * 100)}%`;
     updateLeaderboardView();
     updateHud(state, DURATION_MS);
-    showPanel('results');
     const sortedRuns = sortRuns(storedRuns);
     const rank = sortedRuns.findIndex((run) => run.runId === runId) + 1;
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
-    setAnnouncer(`Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player. ${screenStatus()}.`);
+    resultSummary.textContent = `Score ${state.score}. Rank ${rank} of ${sortedRuns.length}. Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.`;
+    setAnnouncer('');
+    showPanel('results');
+    scheduleResultSummary();
   }
 
   function updateAt(time) {

@@ -1,0 +1,25 @@
+{
+  "attempt": "17",
+  "exitCode": 0,
+  "taskName": "Prepare result summary before synchronous results focus",
+  "prompt": "Neon Pulse M3d retry 2 of 2 for the focused-description fix. DO NOT touch tests. tools/feel/m3d-access.cjs line 12 fails because focus handler observes EMPTY result text; AX inspection later is already correct. Current enterResults calls showPanel('results') BEFORE announceResultSummary fills text. Separate preparation from scheduling: write resultSummary.textContent to complete 5-value sentence, clear previous live message while preserving resultSummary, then call showPanel('results') (synchronous focus), then schedule the existing 400ms append of the same node (no other changes). For example split announceResultSummary into a no-argument scheduling helper and do preparation inline in enterResults. Preserve once-only 400ms update, H and reset cancellation. Only game.js; do not alter engine, test, or git. Verify NODE_PATH=$HOME/.hermes/cache/scratch/g004-m1.dNR7PC/pw/node_modules node tools/feel/m3d-access.cjs. No external posting.",
+  "result": "Fixed result-summary focus timing by preparing the complete description before the results panel focuses its control.\n\n### Changes\n- Updated only `game.js`: populate the summary and clear the previous live message before showing results.\n- Split the existing announcement flow into preparation and a no-argument 400 ms scheduling helper; preserved cancellation behavior.\n\n### Verification\n- The requested `m3d-access.cjs` check passed, including AX verification, 400 ms delay, stale cancellation, and H-key description preservation.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 18,
+      "cost": 0.0,
+      "inputTokens": 8930,
+      "outputTokens": 1980,
+      "cacheInputTokens": 70267,
+      "cacheCreateTokens": 21235
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 102412,
+      "costCredits": 0.0
+    }
+  ]
+}
