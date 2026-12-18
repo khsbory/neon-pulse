@@ -1,8 +1,16 @@
 # M7-f — local recording runbook and observed results
 
-M7-f authorized local automated footage only. This does not alter the frozen video script or authorize publication, human gameplay, identity disclosure, or the Home Mac recordings. Three finished 1920×1080 local MP4s are in `~/project/games/releases/neon-pulse-m7f-local/`.
+M7-f authorized local automated footage only. This does not alter the frozen video script or authorize publication, human gameplay, identity disclosure, or the Home Mac recordings. The M7-f recordings are preserved in `~/project/games/releases/neon-pulse-m7f-local/`; the adopted clips are listed below.
 
-## Recorded footage
+## 채택본 — final local source clips
+
+- 01: `~/project/games/releases/neon-pulse-m7j-local/01-screen-off-and-mirror.mp4` — SHA-256 `dc8c67bd5d0d902475eee8bdac9d29298ba530f5980fe6b781610a9bf54b8c1a`
+- 02: `~/project/games/releases/neon-pulse-m7l-local/02-results-and-next-player.mp4` — SHA-256 `74d4f884ef2c700dc83be7669c0195c2c8a1e080a742efb47cb5e23845703200`
+- 03: `~/project/games/releases/neon-pulse-m7f-local/03-clipped-line-self-test.mp4` — SHA-256 `81eb1d400b2305c73edac0d5df6e770756060d205d4c4685e59b7a615c42e15b`
+
+These are source clips, not a finished demo. Assembly, narration and the VoiceOver comparison are on hold pending the entrant's response about a human playtest and a separate editing instruction. No publication is authorized.
+
+## Recorded footage — historical M7-f takes
 
 - `01-screen-off-and-mirror.mp4` — 15.800 s; player blackout and separate spectator window with live score and verdict. Game-audio peak −8.8 dBFS.
 - `02-results-and-next-player.mp4` — 10.967 s; results and actual Next Player transition to a new round. Game-audio peak −9.7 dBFS.
