@@ -52,7 +52,8 @@ const server=http.createServer(
    const x=JSON.parse(body);
    if(req.url.endsWith('/start')){nativeStart=state();return reply(nativeStart.nativeFrontmost?200:409,'text/plain','focus check');}
    const nativeEnd=state();reply(200,'text/plain','ok');
-   if(x.error)throw Error(x.error);const {data}=x, frame=stats(data.frames), nextFrame=stats(data.inputs.map(i=>i.nextRaf).filter(Number.isFinite));
+   if(x.error){console.error(String(x.error));return end(1);}
+   const {data}=x, frame=stats(data.frames), nextFrame=stats(data.inputs.map(i=>i.nextRaf).filter(Number.isFinite));
    const focus={start:{...x.start,...nativeStart},end:{...x.end,...nativeEnd}};
    const valid=Object.values(focus).every(f=>f.visible&&f.focused&&f.nativeFrontmost)&&x.mute&&!x.errors.length&&!data.invalid&&data.recorded===data.planned&&nextFrame.n===data.planned&&data.phase==='results'&&data.engineMs===90000&&data.elapsedMs>=90000&&data.elapsedMs<=91000&&x.wallMs>=88000&&x.wallMs<=105000;
    const gates={frameP95:frame.p95<=limits.frameP95,frameP99:frame.p99<=limits.frameP99,nextFrameP95:nextFrame.p95<=limits.visualP95};

@@ -356,18 +356,21 @@ async function loadAdapters(report) {
     }
     return null;
   }
+  const setupFailure = message => {
+    addCheck(report, 'setup.playwright', 'MANUAL CHECK', { reason: `Playwright or adapter setup failed: ${message}` });
+    report.setupErrors.push(`Unable to load Playwright adapters: ${message}`);
+    return null;
+  };
   try {
     const playwright = require('playwright');
     const browser = require(browserPath);
     const runtime = require(runtimePath);
     for (const [name, fn] of [['runBrowser', browser.runBrowser], ['runRuntime', runtime.runRuntime], ['runRuntimeProbe', runtime.runRuntimeProbe]]) {
-      if (typeof fn !== 'function') throw new Error(`${name} is missing from its adapter`);
+      if (typeof fn !== 'function') return setupFailure(`${name} is missing from its adapter`);
     }
     return { chromium: playwright.chromium, ...browser, ...runtime };
   } catch (error) {
-    addCheck(report, 'setup.playwright', 'MANUAL CHECK', { reason: `Playwright or adapter setup failed: ${String(error.message).slice(0, 300)}` });
-    report.setupErrors.push(`Unable to load Playwright adapters: ${String(error.message).slice(0, 300)}`);
-    return null;
+    return setupFailure(String(error.message).slice(0, 300));
   }
 }
 
@@ -415,6 +418,10 @@ function runBots(report, config) {
 
 function runNoise(report, config) {
   let temporaryRoot;
+  const unavailable = message => {
+    addCheck(report, 'noise.jointAccuracy', 'MANUAL CHECK', { reason: message });
+    report.setupErrors.push(`Noise measurement could not run: ${message}`);
+  };
   try {
     temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'booth-check-noise-'));
     const outputDirectory = path.join(temporaryRoot, 'render');
@@ -425,15 +432,15 @@ function runNoise(report, config) {
       timeout: 5 * 60 * 1000,
       maxBuffer: 2 * 1024 * 1024,
     });
-    if (child.error) throw child.error;
+    if (child.error) return unavailable(String(child.error.message).slice(0, 300));
     if (child.status !== 0) {
       const explanation = child.stderr?.trim().split(/\r?\n/).at(-1)
         || child.stdout?.trim().split(/\r?\n/).at(-1)
         || `sound-preview renderer exited ${child.status}`;
-      throw new Error(explanation.slice(0, 300));
+      return unavailable(explanation.slice(0, 300));
     }
     const manifestFile = path.join(outputDirectory, 'manifest.json');
-    if (!fs.existsSync(manifestFile)) throw new Error('sound-preview renderer did not write manifest.json');
+    if (!fs.existsSync(manifestFile)) return unavailable('sound-preview renderer did not write manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const actualSourceSha = createHash('sha256').update(byteView(fs.readFileSync(path.join(ROOT, 'game.js')))).digest('hex');
     const currentSource = manifest.sources?.current;
@@ -442,9 +449,9 @@ function runNoise(report, config) {
       || manifest.sourceSha256?.current !== actualSourceSha
       || currentSource?.sourceSha256 !== actualSourceSha
       || evidence?.sourceSha256 !== actualSourceSha) {
-      throw new Error('sound-preview current-source SHA-256 does not match the actual game.js bytes');
+      return unavailable('sound-preview current-source SHA-256 does not match the actual game.js bytes');
     }
-    if (!Array.isArray(evidence?.results)) throw new Error('sound-preview current-source noise results are missing');
+    if (!Array.isArray(evidence?.results)) return unavailable('sound-preview current-source noise results are missing');
 
     const snrDb = config.gates.noise.snrDb;
     const atThreshold = evidence.results.find((row) => row.snrDb === snrDb);
@@ -497,8 +504,7 @@ function runNoise(report, config) {
       limitations,
     };
   } catch (error) {
-    addCheck(report, 'noise.jointAccuracy', 'MANUAL CHECK', { reason: String(error.message).slice(0, 300) });
-    report.setupErrors.push(`Noise measurement could not run: ${String(error.message).slice(0, 300)}`);
+    unavailable(String(error.message).slice(0, 300));
   } finally {
     if (temporaryRoot && fs.existsSync(temporaryRoot)) fs.rmSync(temporaryRoot, { recursive: true, force: true });
   }

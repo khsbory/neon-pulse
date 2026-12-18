@@ -310,7 +310,7 @@ async function runBrowser({ browser, url, config = {} }) {
     try {
       const parsed = new URL(url);
       if (!['http:', 'https:'].includes(parsed.protocol) || !isLoopback(parsed.hostname)) {
-        throw new Error(`Expected an isolated loopback app URL, received ${parsed.origin}.`);
+        return new Error(`Expected an isolated loopback app URL, received ${parsed.origin}.`);
       }
       return parsed;
     } catch (error) {
@@ -320,10 +320,11 @@ async function runBrowser({ browser, url, config = {} }) {
 
   const results = [];
   const execute = async (id, body, instrumentation = {}) => {
+    const fail = detail => { results.push({ id, status: id === 'sound-cues' ? 'MANUAL CHECK' : 'FAIL', detail }); };
     let session;
     try {
-      if (appUrl instanceof Error) throw appUrl;
-      if (!browser || typeof browser.newContext !== 'function') throw new Error('A Playwright Browser instance is required.');
+      if (appUrl instanceof Error) return fail(errorText(appUrl));
+      if (!browser || typeof browser.newContext !== 'function') return fail('A Playwright Browser instance is required.');
       session = await createSession(browser, appUrl.origin, instrumentation);
       const outcome = await body(session);
       await checkPageErrors(session);
@@ -334,7 +335,7 @@ async function runBrowser({ browser, url, config = {} }) {
         ...(outcome && outcome.metrics ? { metrics: outcome.metrics } : {}),
       });
     } catch (error) {
-      results.push({ id, status: id === 'sound-cues' ? 'MANUAL CHECK' : 'FAIL', detail: errorText(error) });
+      fail(errorText(error));
     } finally {
       if (session) await session.context.close().catch(() => {});
     }

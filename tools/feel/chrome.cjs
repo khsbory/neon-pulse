@@ -85,6 +85,7 @@ const report={mode,status:'running',startedAt:now(),targetMs,out:path.basename(o
 const error=x=>{report.errors++;if(report.errorExamples.length<12)report.errorExamples.push({at:now(),message:String(x)});};
 await (async()=>{
   let browser, intentionalClose=false;
+  const fail=e=>{error(e.stack||e);report.status='error';};
   try {
     const origin='http://127.0.0.1:49152', assets={};report.sha256={};
     for(const [f,type] of Object.entries({'index.html':'text/html','styles.css':'text/css','engine.js':'application/javascript','game.js':'application/javascript'})){
@@ -115,7 +116,7 @@ await (async()=>{
       const startedAt=now(), before=performance.now(), startFocus=headed?await foreground.sample():null;await page.evaluate(()=>window.__m2.start());
       const remaining=Math.max(0,targetMs-(performance.now()-t0));
       try{await page.locator('#results-content').waitFor({state:'visible',timeout:smoke?Math.max(1,Math.min(100000,remaining)):100000});}
-      catch(e){if(!smoke||performance.now()-t0<targetMs-50||e.name!=='TimeoutError')throw e;}
+      catch(e){if(!smoke||performance.now()-t0<targetMs-50||e.name!=='TimeoutError')return fail(e);}
       const data=await page.evaluate(()=>window.__m2.take());const full=data.phase==='results';
       const row={round:n,startedAt,endedAt:now(),wallMs:performance.now()-before,reset,full,phase:data.phase,gameMs:data.elapsedMs,score:data.score,bestCombo:data.best,
         planned:data.planned,dispatched:data.inputs.length,recorded:data.recorded,invalidProbes:data.invalid,frame:stats(data.frames),missing:{},metrics:{},grades:{},comboTiers:{}};
@@ -128,7 +129,7 @@ await (async()=>{
       row.coverageOK=row.dispatched>0&&row.invalidProbes===0&&Object.values(row.missing).every(v=>v===0)&&(!headed||Object.values(row.focus).every(f=>f.visible&&f.focused&&f.nativeFrontmost));
       row.activityOK=row.recorded===row.dispatched&&row.score>0&&row.bestCombo>0&&(!full||row.planned===row.dispatched);
       if(!row.activityOK)report.activityFailures++;
-      if(!smoke && (!full || data.elapsedMs<90000 || row.wallMs<88000))throw Error('incomplete real round');
+      if(!smoke && (!full || data.elapsedMs<90000 || row.wallMs<88000))return fail(Error('incomplete real round'));
       report.rounds.push(row);report.wallMs=performance.now()-t0;
       const done=mode==='performance'?n===3:report.wallMs>=targetMs;
       if(full&&mode!=='performance'){
@@ -140,7 +141,7 @@ await (async()=>{
     }
     const healthy=!report.errors&&!report.crashes&&!report.staleResets&&!report.resetFailures&&!report.activityFailures;
     report.status=smoke?(healthy?'smoke-exercised':'smoke-failed'):(healthy&&(endurance?(report.wallMs>=targetMs&&Number.isFinite(report.heapGrowthPct)&&report.heapGrowthPct<=10):report.rounds.every(r=>r.coverageOK&&Object.values(r.gates).every(Boolean)))?'passed':'failed');
-  }catch(e){error(e.stack||e);report.status='error';}finally{
+  }catch(e){fail(e);}finally{
     intentionalClose=true;if(browser)await browser.close().catch(error);report.endedAt=now();if(report.errors && ['passed','smoke-exercised'].includes(report.status))report.status='error';atomic(out,report);atomic(progress,report);
     console.log(JSON.stringify({mode,status:report.status,out,progress,rounds:report.rounds.length,errors:report.errorExamples}));if(!['passed','smoke-exercised'].includes(report.status))process.exitCode=1;
   }

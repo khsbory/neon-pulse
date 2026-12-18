@@ -397,14 +397,14 @@ async function run({ browser, url, config, durationMs, headed, probe }) {
   const focusIsValid = sample => !!sample?.visible && sample.focused &&
     (process.platform !== 'darwin' || sample.nativeFrontmost === true);
 
-  try {
-    if (!browser || typeof browser.newContext !== 'function') throw new Error('A Playwright Browser instance is required');
-    if (!isLocalUrl(url)) throw new Error('Only local file://, localhost, and loopback URLs are allowed');
+  async function collectSession() {
+    if (!browser || typeof browser.newContext !== 'function') return 'A Playwright Browser instance is required';
+    if (!isLocalUrl(url)) return 'Only local file://, localhost, and loopback URLs are allowed';
     if (!Number.isFinite(durationMs) || durationMs <= 0 || durationMs > maxDuration) {
-      throw new Error(`Duration must be between 1 and ${maxDuration} milliseconds`);
+      return `Duration must be between 1 and ${maxDuration} milliseconds`;
     }
     if (!Array.isArray(normalized.keys) || normalized.keys.length !== 3 || normalized.keys.some(key => typeof key !== 'string' || !key)) {
-      throw new Error('config.keys must provide exactly three lane keys');
+      return 'config.keys must provide exactly three lane keys';
     }
     environment.browserVersion = typeof browser.version === 'function' ? browser.version() : null;
     context = await browser.newContext({
@@ -435,7 +435,7 @@ async function run({ browser, url, config, durationMs, headed, probe }) {
     browser.on('disconnected', browserDisconnectedHandler);
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
     const probeInstalled = await installProbe(page, normalized.hooks.probe);
-    if (!probeInstalled) throw new Error(`Feel-probe hook was not writable: ${normalized.hooks.probe}`);
+    if (!probeInstalled) return `Feel-probe hook was not writable: ${normalized.hooks.probe}`;
     cdp = await context.newCDPSession(page);
 
     if (headed && process.platform === 'darwin') {
@@ -528,7 +528,7 @@ async function run({ browser, url, config, durationMs, headed, probe }) {
         .filter(target => target && !target.decoy && Number.isFinite(target.time) && Number.isInteger(target.lane))
         .sort((a, b) => a.time - b.time);
       const roundDuration = Number(round.state.roundDurationMs) || 90000;
-      if (!targets.length) throw new Error('No playable targets were found in the game state');
+      if (!targets.length) return 'No playable targets were found in the game state';
       const roundDeadline = round.roundStart + roundDuration;
       const inputDeadline = probe ? Math.min(roundDeadline, round.roundStart + durationMs) : roundDeadline;
       for (const target of targets) {
@@ -578,9 +578,18 @@ async function run({ browser, url, config, durationMs, headed, probe }) {
         continueSoak = false;
       }
     }
-  } catch (error) {
+    return null;
+  }
+
+  const recordFailure = error => {
     runtimeFailure = formatError(error);
     logError(error);
+  };
+  try {
+    const failure = await collectSession();
+    if (failure) recordFailure(failure);
+  } catch (error) {
+    recordFailure(error);
   } finally {
     monitorStop = true;
     stopMonitor?.();
