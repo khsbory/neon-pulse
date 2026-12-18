@@ -1,0 +1,25 @@
+{
+  "attempt": "74",
+  "exitCode": 0,
+  "taskName": "Repair Offline Audio Renderer Compatibility for M6-H",
+  "prompt": "One preapproved tool-compatibility repair, private M6-H candidate at 3dab22a. ONLY tools/sound-preview/render.cjs may change, no game/app source, WebStorm settings, published artifacts or gate thresholds. RED independently reproduced by controller: `node tools/sound-preview/render.cjs --out <fresh scratch>/render --current-label m5a` completes archived m3 then fails current `Production audio initialization did not use the offline facade` at injected render helper. Old renderer replaces AudioContext constructors with the OfflineAudioContext facade and calls `initAudioFromGesture()` without a trusted event; M6-H intentionally requires real gestures for that function and separate production `createAudioContext()` for constructor initialization. In the injected/offline-only test helper, use actual lexical production `createAudioContext()` when it exists and legacy `initAudioFromGesture()` for archived baselines. Keep identity assertion, native OfflineAudioContext, exact production graph/cue calls and cue-only scope; don't pass fake isTrusted to production and no audio playback/network beyond local server. Keep historical source evidence/absolute thresholds/fixtures/hash checks. Preserve or reset relevant test state as needed; no user preferences. Update the manifest production-audio path description accurately. Verify OLD archived m3 and CURRENT M6-H both render, including +6 dB noise gate; controller will rerun end-to-end. No git commit, no user-facing temp file. Provide exact command and result.",
+  "result": "Fixed the renderer’s compatibility path for current production audio initialization while preserving archived baseline behavior. The exact render command now succeeds for archived m3 and current M6-H source.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 29,
+      "cost": 0.0,
+      "inputTokens": 14195,
+      "outputTokens": 4912,
+      "cacheInputTokens": 186400,
+      "cacheCreateTokens": 30192
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 235699,
+      "costCredits": 0.0
+    }
+  ]
+}

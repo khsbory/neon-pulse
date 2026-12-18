@@ -70,6 +70,7 @@ function injectBridge(source) {
   window.__soundPreview = {
     async render(spec) {
       const supportsTick = ${/^\s*\{ target, time: target\.time - 600, judgement: 'tick' \},/m.test(source)};
+      const hasCreateAudioContext = ${/^\s*function createAudioContext\(\) \{/m.test(source)};
       const context = new OfflineAudioContext(2, spec.frames, spec.sampleRate);
       let virtualTime = 0;
       const facade = new Proxy(context, {
@@ -89,7 +90,8 @@ function injectBridge(source) {
       soundOn = true;
       try {
         const beatTelemetry = [];
-        initAudioFromGesture();
+        if (hasCreateAudioContext) createAudioContext();
+        else initAudioFromGesture();
         if (audioContext !== facade) throw new Error('Production audio initialization did not use the offline facade');
         const events = spec.events.filter(event => supportsTick || event.judgement !== 'tick').sort((a, b) => a.time - b.time);
         audioEvents = events.filter(event => event.type === 'cue').map(event => ({
@@ -368,7 +370,7 @@ async function main(args = process.argv.slice(2)) {
       versions,
       sourceSha256: { baseline: sources.baseline.sourceSha256, current: sources.current.sourceSha256 },
       mode: 'Loopback game page, instrumented in-memory source, production lexical cue functions, native OfflineAudioContext, muted headless Chrome; no audible playback or non-loopback requests.',
-      productionAudioPath: 'The production initAudioFromGesture function initializes the native offline facade; the facade only supplies a running state and virtual currentTime while binding all node methods to the native OfflineAudioContext. Production playCue/playResultSound and graph/master setup remain source-defined.',
+      productionAudioPath: 'When available, the production createAudioContext function initializes the native offline facade; archived builds without it use initAudioFromGesture. The facade only supplies a running state and virtual currentTime while binding all node methods to the native OfflineAudioContext. Production playCue/playResultSound and graph/master setup remain source-defined.',
       fixtureProtocol: 'Same scenario timings and deterministic engine seed; middle ticks are rendered only for the build whose production scheduler supports them. Seven 48 kHz stereo 16-bit WAVs per source.',
       noiseProtocol: options.withNoise ? 'Six isolated lane/decoy labels, preview and judgement cue per label, paired synthetic +12/+6/0 dB scenes, 64 replicates per label and cue type.' : 'Skipped by --skip-noise.',
       noiseClassificationLimit: 'When enabled, this is a digital template classification test on synthetic noise; not human listening or hardware playback.',
