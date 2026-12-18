@@ -1,0 +1,25 @@
+{
+  "attempt": "35",
+  "exitCode": 0,
+  "taskName": "Fix Responsive Spectator Verdict and Delta Text Sizing",
+  "prompt": "M4b final spectator fix (after M4d done), edit only leaderboard.css via Junie. Existing committed M4b visual screenshots show PERFECT overlaps From Best at 1280 and a signed five-digit delta overflows. New test node tools/feel/m4b-view.cjs fails actual Chrome text ranges: 1280 grade 273px in 173px cell and delta 265px in 173px cell; score 292px fits 311px and combo fits. Keep score >=84px and combo >=64px, mirror >=65% viewport and canvas >=50% with no scrolling for canvas at both 1280x720 and 1920x1080. CSS only: give verdict and signed delta an appropriate responsive size and/or allocate widths, use strong legible font and fit long labels/numeric values without overlap (avoid ellipsis or clipping). Other requirements unchanged: standings right with 10 rows, no operator controls there, no H lane/targets, recent five visible. Current floor widths suggest ~32–35px for verdict and delta effective text, can scale up responsively. Do not change app JS, engine, M5, evidence or Git. Run node tools/feel/m4b-view.cjs (without --capture); include output. No audible playback. Supervisor independently regenerates six screenshots after passing. Make focused changes early.",
+  "result": "Adjusted only `leaderboard.css` so the verdict and signed delta fit without clipping while retaining bold, responsive typography.\n\n### Changes\n- Set `#mirror-grade` and `#mirror-delta` to a bold responsive 35–48px font; left score, combo, layout, and other files unchanged.\n\n### Verification\n- `node tools/feel/m4b-view.cjs` (without `--capture`): passed, exit 0; Chrome audio was muted.\n- Output summary: 1280×720 — mirror 884.86px, canvas 403.19px, grade/delta 154.70/151.94px in 173.09px cells; 1920×1080 — mirror 1277.48px, canvas 604.80px, grade/delta 210.98/207.17px in 254.89px cells. Score/combo, contrast, standings/table, and five-item history checks passed.\n\n### Notes\n- Other existing worktree changes were left untouched.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 21,
+      "cost": 0.0,
+      "inputTokens": 10269,
+      "outputTokens": 4253,
+      "cacheInputTokens": 85198,
+      "cacheCreateTokens": 25471
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 125191,
+      "costCredits": 0.0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "attempt": "36",
+  "exitCode": 0,
+  "taskName": "Lower Mirror Grade Font Size for Mobile Layout",
+  "prompt": "M4b small responsive follow-up to task 35. Edit only leaderboard.css, adjust new #mirror-grade/#mirror-delta rule from clamp(35px, 2.5vw, 48px) to clamp(20px, 2.8vw, 48px) or equivalent. Reason: ID rule with 35px minimum overrides previous mobile 21px, can cause new overlap in narrow 2-column layout. 1280/1920 should still fit 4 stress values; must pass `node tools/feel/m4b-view.cjs` without --capture. No other file, Git, evidence, WebStorm changes. Execute quickly, browser muted by harness.",
+  "result": "Updated the mirror grade/delta font-size clamp to reduce its minimum size and prevent narrow two-column overlap.\n\n### Changes\n- Changed only `leaderboard.css` to `clamp(20px, 2.8vw, 48px)`.\n\n### Verification\n- `node tools/feel/m4b-view.cjs` passed with exit code 0.\n- All four stress metrics fit at both 1280px and 1920px.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 12,
+      "cost": 0.0,
+      "inputTokens": 5198,
+      "outputTokens": 913,
+      "cacheInputTokens": 39896,
+      "cacheCreateTokens": 17573
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 63580,
+      "costCredits": 0.0
+    }
+  ]
+}

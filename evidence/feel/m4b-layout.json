@@ -28,6 +28,32 @@
       "MISS",
       "PERFECT",
       "GOOD"
+    ],
+    "metricFit": [
+      {
+        "id": "mirror-score",
+        "textPx": 291.953125,
+        "boxPx": 311.5625,
+        "fits": true
+      },
+      {
+        "id": "mirror-combo",
+        "textPx": 83.25,
+        "boxPx": 173.09375,
+        "fits": true
+      },
+      {
+        "id": "mirror-grade",
+        "textPx": 158.296875,
+        "boxPx": 173.09375,
+        "fits": true
+      },
+      {
+        "id": "mirror-delta",
+        "textPx": 155.453125,
+        "boxPx": 173.109375,
+        "fits": true
+      }
     ]
   },
   {
@@ -59,6 +85,32 @@
       "MISS",
       "PERFECT",
       "GOOD"
+    ],
+    "metricFit": [
+      {
+        "id": "mirror-score",
+        "textPx": 291.953125,
+        "boxPx": 458.796875,
+        "fits": true
+      },
+      {
+        "id": "mirror-combo",
+        "textPx": 83.25,
+        "boxPx": 254.890625,
+        "fits": true
+      },
+      {
+        "id": "mirror-grade",
+        "textPx": 210.984375,
+        "boxPx": 254.890625,
+        "fits": true
+      },
+      {
+        "id": "mirror-delta",
+        "textPx": 207.171875,
+        "boxPx": 254.890625,
+        "fits": true
+      }
     ]
   }
 ]
