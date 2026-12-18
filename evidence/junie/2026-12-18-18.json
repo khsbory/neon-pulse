@@ -1,0 +1,25 @@
+{
+  "attempt": "18",
+  "exitCode": 0,
+  "taskName": "Add M4-pre Accessible Game Keyboard Support",
+  "prompt": "Implement M4-pre only, game.js/index.html. No mirror yet. Already focus existing tabindex=0 #arena-wrap at start; add role=application and exact canvas aria-label to wrapper DURING PLAY BEFORE focus, and remove the role/restore non-game label outside play, maintaining Next player focus and same M3d announcement. Add exact sentence to start .panel-help: NVDA users: if keys do not respond, press NVDA+Space. Keep one-line visible instruction. Listen for keydown on #arena-wrap and document without processing twice: wrapper handles events for its subtree, document listener skips that subtree; maintain global behavior with other targets and respect modifier keys. Preserve audio, game timing, engine and all rules. TDD red test tools/feel/m4-pre.cjs. No other files/test edits, network or git writes. No claim of real NVDA validation.",
+  "result": "Implemented M4-pre accessibility updates in `game.js` and `index.html` only.\n\n### Changes\n- Temporarily apply `role=\"application\"` and the canvas’s exact accessible name to the arena wrapper during play; restore its original label outside play.\n- Route keyboard events through the wrapper for its subtree and skip that subtree in the document listener, preserving modifier filtering and global input.\n- Add the exact NVDA hint to `.panel-help`; keep the existing one-line visible instruction unchanged.\n\n### Verification\n- M4-pre test passed; confirmed ready/results role states and focus behavior.\n- M3d accessibility regression passed; targeted input check confirmed single processing, modifier filtering, and global input.\n\n### Notes\n- No real NVDA validation was performed.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 30,
+      "cost": 0.0,
+      "inputTokens": 13622,
+      "outputTokens": 8200,
+      "cacheInputTokens": 185223,
+      "cacheCreateTokens": 36581
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 243626,
+      "costCredits": 0.0
+    }
+  ]
+}

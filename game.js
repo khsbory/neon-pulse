@@ -3,6 +3,9 @@
 
   const engineApi = window.GameEngine;
   const canvas = document.getElementById('arena');
+  const arenaWrap = document.getElementById('arena-wrap');
+  const arenaLabel = arenaWrap.getAttribute('aria-label');
+  const canvasLabel = canvas.getAttribute('aria-label');
   const context = canvas && canvas.getContext('2d');
   const main = document.querySelector('main');
   const panel = document.getElementById('screen-panel');
@@ -557,6 +560,13 @@
   }
 
   function showPanel(mode) {
+    if (mode === 'playing') {
+      arenaWrap.setAttribute('role', 'application');
+      arenaWrap.setAttribute('aria-label', canvasLabel);
+    } else {
+      arenaWrap.removeAttribute('role');
+      arenaWrap.setAttribute('aria-label', arenaLabel);
+    }
     main.classList.toggle('is-playing', mode === 'playing');
     panel.hidden = mode === 'playing';
     panel.classList.toggle('is-ready', mode === 'ready');
@@ -800,6 +810,11 @@
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
     }
+  }
+
+  function onDocumentKeyDown(event) {
+    if (arenaWrap.contains(event.target)) return;
+    onKeyDown(event);
   }
 
   function makeCanvasReady() {
@@ -1198,7 +1213,8 @@
     };
   }
 
-  document.addEventListener('keydown', onKeyDown, true);
+  arenaWrap.addEventListener('keydown', onKeyDown);
+  document.addEventListener('keydown', onDocumentKeyDown, true);
   window.addEventListener('storage', (event) => {
     if (event.key === null || event.key === PLAYER_NUMBER_KEY || event.key === STORAGE_KEY || (event.key && event.key.startsWith(RUN_KEY_PREFIX))) {
       refreshStoredRuns();
