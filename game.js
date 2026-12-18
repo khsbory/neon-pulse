@@ -94,8 +94,11 @@
   let audioEvents = [];
   let audioTransportStartTime = null;
   let activeBeatSources = new Set();
+  /** @type {Map<string, AudioBuffer>} */
   let boothVoiceBuffers = new Map();
+  /** @type {Map<string, { context: AudioContext, promise: Promise<AudioBuffer | null> }>} */
   let boothVoiceLoads = new Map();
+  /** @type {Promise<Record<string, AudioBuffer | null>> | null} */
   let boothVoicePreload = null;
   let countdownVoiceSources = new Set();
   let countdownPreviewSource = null;
@@ -534,6 +537,7 @@
     if (complete && callback) callback();
   }
 
+  /** @returns {Promise<AudioBuffer | null>} */
   function loadBoothVoiceBuffer(clip, context) {
     const cached = boothVoiceBuffers.get(clip);
     if (cached) return Promise.resolve(cached);
@@ -562,12 +566,13 @@
       } catch (error) {
         resolve(null);
       }
-    }).then((data) => new Promise((resolve) => {
+    }).then((data) => new Promise(/** @param {(value: AudioBuffer | null) => void} resolve */ (resolve) => {
       if (!data) {
         resolve(null);
         return;
       }
       let settled = false;
+      /** @param {AudioBuffer | null} buffer */
       const finish = (buffer) => {
         if (settled) return;
         settled = true;
@@ -588,6 +593,7 @@
     return promise;
   }
 
+  /** @returns {Promise<Record<string, AudioBuffer | null>>} */
   function loadBoothVoiceBuffers(context) {
     return Promise.all(BOOTH_VOICE_CLIPS.map((clip) => loadBoothVoiceBuffer(clip, context))).then(() => {
       return Object.fromEntries(BOOTH_VOICE_CLIPS.map((clip) => [clip, boothVoiceBuffers.get(clip) || null]));

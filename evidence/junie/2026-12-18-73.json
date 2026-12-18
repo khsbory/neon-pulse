@@ -1,0 +1,25 @@
+{
+  "attempt": "73",
+  "exitCode": 0,
+  "taskName": "Type AudioBuffer Preload Contracts in game.js",
+  "prompt": "One preapproved narrow, behavior-preserving Scope A cleanup in isolated M6-H candidate e228574. WebStorm report shows only game.js:634 `source.buffer = buffer`: `unknown` not assignable to `AudioBuffer`. Fix type inference with accurate JSDoc on the preload promise(s), cache(s), and/or decoder callback at the data source, using `AudioBuffer | null` as the actual contract. No suppressions, runtime cast checks, behavior change, API/transport change, timing/mix/focus change, other file edits, GUI, external requests, or commit. Controller verifies executable JS difference is comments only and runs a fresh inspection. Run node --check game.js and git diff --check, provide exact changes. This is typing cleanup only, not a new M6-H iteration.",
+  "result": "Updated only `game.js` with JSDoc typing for the booth voice buffer loading and preload flow. No runtime behavior or API changes were made.\n\n### Changes\n- Typed voice buffer and load caches, preload promises, and loader return values with the `AudioBuffer | null` contract.\n- Annotated the decoder completion callback and its promise resolver at the data source.\n\n### Verification\n- `node --check game.js` and `git diff --check` passed.\n- Fresh diff inspection confirmed the executable JavaScript is unchanged; differences are comments only.\n\n### Notes\n- Left the pre-existing untracked `tools/sound-preview/m6-countdown.cjs` untouched; no commit made.",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 32,
+      "cost": 0.0,
+      "inputTokens": 14984,
+      "outputTokens": 13195,
+      "cacheInputTokens": 201151,
+      "cacheCreateTokens": 41719
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 271049,
+      "costCredits": 0.0
+    }
+  ]
+}
