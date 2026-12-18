@@ -1,0 +1,514 @@
+{
+  "browser": "chrome",
+  "headless": true,
+  "muted": true,
+  "externalRequests": 0,
+  "preloadPaths": [
+    "/assets/announcer/go.mp3",
+    "/assets/announcer/one.mp3",
+    "/assets/announcer/record.mp3",
+    "/assets/announcer/three.mp3",
+    "/assets/announcer/time.mp3",
+    "/assets/announcer/two.mp3"
+  ],
+  "preloadStatuses": [
+    {
+      "path": "/assets/announcer/go.mp3",
+      "status": 200
+    },
+    {
+      "path": "/assets/announcer/one.mp3",
+      "status": 200
+    },
+    {
+      "path": "/assets/announcer/record.mp3",
+      "status": 200
+    },
+    {
+      "path": "/assets/announcer/three.mp3",
+      "status": 200
+    },
+    {
+      "path": "/assets/announcer/time.mp3",
+      "status": 200
+    },
+    {
+      "path": "/assets/announcer/two.mp3",
+      "status": 200
+    }
+  ],
+  "decodeProofs": [
+    {
+      "path": "/assets/announcer/go.mp3",
+      "ok": true,
+      "duration": 0.5073333333333333
+    },
+    {
+      "path": "/assets/announcer/one.mp3",
+      "ok": true,
+      "duration": 0.4874583333333333
+    },
+    {
+      "path": "/assets/announcer/record.mp3",
+      "ok": true,
+      "duration": 0.751625
+    },
+    {
+      "path": "/assets/announcer/three.mp3",
+      "ok": true,
+      "duration": 0.5604583333333333
+    },
+    {
+      "path": "/assets/announcer/time.mp3",
+      "ok": true,
+      "duration": 0.5022916666666667
+    },
+    {
+      "path": "/assets/announcer/two.mp3",
+      "ok": true,
+      "duration": 0.48970833333333336
+    }
+  ],
+  "postClickRequestCount": 0,
+  "noPostClickAudioRequests": true,
+  "noFetchOrMediaStream": true,
+  "trustedInput": {
+    "targetTime": 2531,
+    "lane": 1,
+    "score": 135,
+    "recording": 1
+  },
+  "playingArena": {
+    "role": "application",
+    "name": "Neon Pulse arena",
+    "describedBy": null,
+    "focused": true
+  },
+  "result": {
+    "phase": "results",
+    "score": 12940,
+    "elapsedMs": 90041.70000019073,
+    "roundDurationMs": 90000
+  },
+  "resultAudioOrder": [
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/time.mp3",
+      "at": 93375.39999961853,
+      "audioTime": 52.410666666666664
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/time.mp3",
+      "at": 94913.80000019073,
+      "audioTime": 52.912
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/record.mp3",
+      "at": 94914.39999961853,
+      "audioTime": 52.91466666666667
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/record.mp3",
+      "at": 97335.89999961853,
+      "audioTime": 53.669333333333334
+    },
+    {
+      "type": "next-focus",
+      "at": 97348.5
+    },
+    {
+      "type": "result-live",
+      "at": 97798,
+      "text": "Score 12940. Rank 1 of 1. Avg timing offset 33 ms. Decoys ignored 12 of 12. Best combo 58. Press any key for next player."
+    }
+  ],
+  "liveDelayMs": 449.5,
+  "liveInsertions": 1,
+  "physicalVoiceOverTimingClaim": false,
+  "trace": [
+    {
+      "type": "trusted-start",
+      "at": 319.5,
+      "wallMs": 1797593246021,
+      "trusted": true
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/three.mp3",
+      "at": 379.30000019073486,
+      "audioTime": 0.02666666666666667
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/two.mp3",
+      "at": 380.0999994277954,
+      "audioTime": 0.02666666666666667
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/one.mp3",
+      "at": 380.19999980926514,
+      "audioTime": 0.02666666666666667
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/go.mp3",
+      "at": 380.3999996185303,
+      "audioTime": 0.02666666666666667
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/three.mp3",
+      "at": 2255.699999809265,
+      "audioTime": 1.904
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/two.mp3",
+      "at": 2783.3999996185303,
+      "audioTime": 2.432
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/one.mp3",
+      "at": 3385.8999996185303,
+      "audioTime": 3.032
+    },
+    {
+      "type": "round-start",
+      "at": 3391.300000190735
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/go.mp3",
+      "at": 4005.0999994277954,
+      "audioTime": 3.6533333333333333
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 5933.099999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 7363.599999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 8935.199999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 10444
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 11950.099999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 13450.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 14940.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 16489.39999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 17867.300000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 19353.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 20811.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 23704.599999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 25182.39999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 26627.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 33619
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 35079.39999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 37695.099999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 39064.300000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 40396.599999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 43065
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 44447.800000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 45732.699999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 48367.099999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 49573.599999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 50863.300000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 52233.199999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 53417.300000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 54666
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 55910.599999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 57202.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 58460.199999809265
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 59619.300000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 60844
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 62061.099999427795
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 64506.800000190735
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 65682.5999994278
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 66851.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 67980.30000019073
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 69124.0999994278
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 70291.5
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 71490.30000019073
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 72617.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 73656.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 74792.39999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 75942.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 77074.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 78169.69999980927
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 79240.69999980927
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 81408.0999994278
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 82433.5
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 84521.5
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 85574.69999980927
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 86561.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 87631.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowLeft",
+      "at": 89716.69999980927
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowDown",
+      "at": 90694.30000019073
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 91610.89999961853
+    },
+    {
+      "type": "trusted-key",
+      "key": "ArrowRight",
+      "at": 92564.30000019073
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/time.mp3",
+      "at": 93375.39999961853,
+      "audioTime": 52.410666666666664
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/time.mp3",
+      "at": 94913.80000019073,
+      "audioTime": 52.912
+    },
+    {
+      "type": "buffer-start",
+      "path": "/assets/announcer/record.mp3",
+      "at": 94914.39999961853,
+      "audioTime": 52.91466666666667
+    },
+    {
+      "type": "buffer-end",
+      "path": "/assets/announcer/record.mp3",
+      "at": 97335.89999961853,
+      "audioTime": 53.669333333333334
+    },
+    {
+      "type": "next-focus",
+      "at": 97348.5
+    },
+    {
+      "type": "result-live",
+      "at": 97798,
+      "text": "Score 12940. Rank 1 of 1. Avg timing offset 33 ms. Decoys ignored 12 of 12. Best combo 58. Press any key for next player."
+    }
+  ]
+}

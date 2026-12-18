@@ -43,6 +43,7 @@
   const announcer = document.getElementById('game-announcer');
 
   const DURATION_MS = 90000;
+  const BOOTH_VOICE_CLIPS = Object.freeze(['three', 'two', 'one', 'go', 'time', 'record']);
   const RESULT_IDLE_MS = 20000;
   const RESULT_WARNING_MS = 5000;
   const VOICE_WAIT_MS = 2000;
@@ -93,13 +94,14 @@
   let audioEvents = [];
   let audioTransportStartTime = null;
   let activeBeatSources = new Set();
-  let countdownVoiceBuffers = new Map();
-  let countdownVoiceLoads = new Map();
+  let boothVoiceBuffers = new Map();
+  let boothVoiceLoads = new Map();
+  let boothVoicePreload = null;
   let countdownVoiceSources = new Set();
   let countdownPreviewSource = null;
   let countdownPreviewEvent = null;
   let countdownPlan = null;
-  let boothVoiceAudio = null;
+  let boothVoiceSource = null;
   let boothVoiceTimer = null;
   let boothVoiceToken = 0;
   let boothVoiceFinish = null;
@@ -494,15 +496,18 @@
     resultSummaryMessage = '';
   }
 
-  function silenceBoothVoice(audio) {
-    if (!audio) return;
-    audio.onended = null;
-    audio.onerror = null;
+  function silenceBoothVoice(source) {
+    if (!source) return;
+    source.onended = null;
     try {
-      audio.pause();
-      audio.currentTime = 0;
+      source.stop((audioContext && Number.isFinite(audioContext.currentTime) ? audioContext.currentTime : 0) + 0.005);
     } catch (error) {
-      // Unsupported local playback must never interrupt the game.
+      // A voice source may already have ended.
+    }
+    try {
+      source.disconnect();
+    } catch (error) {
+      // A disconnected voice source must never interrupt the game.
     }
   }
 
@@ -512,8 +517,8 @@
     boothVoiceToken += 1;
     if (boothVoiceTimer !== null) window.clearTimeout(boothVoiceTimer);
     boothVoiceTimer = null;
-    silenceBoothVoice(boothVoiceAudio);
-    boothVoiceAudio = null;
+    silenceBoothVoice(boothVoiceSource);
+    boothVoiceSource = null;
     boothVoiceFinish = null;
     if (callback) callback(succeeded);
   }
@@ -523,20 +528,20 @@
     boothVoiceToken += 1;
     if (boothVoiceTimer !== null) window.clearTimeout(boothVoiceTimer);
     boothVoiceTimer = null;
-    silenceBoothVoice(boothVoiceAudio);
-    boothVoiceAudio = null;
+    silenceBoothVoice(boothVoiceSource);
+    boothVoiceSource = null;
     boothVoiceFinish = null;
     if (complete && callback) callback();
   }
 
-  function loadCountdownVoiceBuffer(clip, context) {
-    const cached = countdownVoiceBuffers.get(clip);
-    if (cached && cached.context === context) return Promise.resolve(cached.buffer);
-    const pending = countdownVoiceLoads.get(clip);
-    if (pending && pending.context === context) return pending.promise;
-    const promise = new Promise((resolve, reject) => {
+  function loadBoothVoiceBuffer(clip, context) {
+    const cached = boothVoiceBuffers.get(clip);
+    if (cached) return Promise.resolve(cached);
+    const pending = boothVoiceLoads.get(clip);
+    if (pending) return pending.promise;
+    const promise = new Promise((resolve) => {
       if (typeof window.XMLHttpRequest !== 'function') {
-        reject(new Error('Local audio loading is unavailable'));
+        resolve(null);
         return;
       }
       let request;
@@ -548,69 +553,94 @@
           if ((request.status === 0 || (request.status >= 200 && request.status < 300)) && request.response) {
             resolve(request.response);
           } else {
-            reject(new Error(`Unable to load ${clip} voice`));
+            resolve(null);
           }
         };
-        request.onerror = () => reject(new Error(`Unable to load ${clip} voice`));
-        request.onabort = () => reject(new Error(`Loading ${clip} voice was aborted`));
+        request.onerror = () => resolve(null);
+        request.onabort = () => resolve(null);
         request.send();
       } catch (error) {
-        reject(error);
+        resolve(null);
       }
-    }).then((data) => new Promise((resolve, reject) => {
+    }).then((data) => new Promise((resolve) => {
+      if (!data) {
+        resolve(null);
+        return;
+      }
+      let settled = false;
+      const finish = (buffer) => {
+        if (settled) return;
+        settled = true;
+        resolve(buffer || null);
+      };
       try {
-        const decoding = context.decodeAudioData(data.slice(0), resolve, reject);
-        if (decoding && typeof decoding.then === 'function') decoding.then(resolve, reject);
+        const decoding = context.decodeAudioData(data.slice(0), finish, () => finish(null));
+        if (decoding && typeof decoding.then === 'function') decoding.then(finish, () => finish(null));
       } catch (error) {
-        reject(error);
+        finish(null);
       }
     })).then((buffer) => {
-      countdownVoiceBuffers.set(clip, { context, buffer });
-      return buffer;
+      if (buffer) boothVoiceBuffers.set(clip, buffer);
+      return buffer || null;
     });
     const entry = { context, promise };
-    countdownVoiceLoads.set(clip, entry);
-    promise.then(() => {
-      if (countdownVoiceLoads.get(clip) === entry) countdownVoiceLoads.delete(clip);
-    }, () => {
-      if (countdownVoiceLoads.get(clip) === entry) countdownVoiceLoads.delete(clip);
-    });
+    boothVoiceLoads.set(clip, entry);
     return promise;
   }
 
-  function loadCountdownVoiceBuffers(context) {
-    return Promise.all(['three', 'two', 'one', 'go'].map((clip) => loadCountdownVoiceBuffer(clip, context)));
+  function loadBoothVoiceBuffers(context) {
+    return Promise.all(BOOTH_VOICE_CLIPS.map((clip) => loadBoothVoiceBuffer(clip, context))).then(() => {
+      return Object.fromEntries(BOOTH_VOICE_CLIPS.map((clip) => [clip, boothVoiceBuffers.get(clip) || null]));
+    });
+  }
+
+  function initializeBoothVoicePreload() {
+    const context = createAudioContext();
+    if (!context) return;
+    boothVoicePreload = loadBoothVoiceBuffers(context);
+    boothVoicePreload.catch(() => {
+      // Initial preload failures must never block the game.
+    });
   }
 
   function playBoothVoice(clip, durationSeconds, onComplete, timeoutMs = undefined, timeoutIsSuccess = false) {
-    const AudioType = window.Audio;
-    if (typeof AudioType !== 'function') {
-      onComplete(false);
-      return;
-    }
-    let audio;
-    try {
-      audio = new AudioType(`assets/announcer/${clip}.mp3`);
-    } catch (error) {
-      onComplete(false);
-      return;
-    }
     const token = ++boothVoiceToken;
-    boothVoiceAudio = audio;
+    boothVoiceSource = null;
     boothVoiceFinish = onComplete;
-    audio.preload = 'auto';
-    audio.onended = () => finishBoothVoice(token);
-    audio.onerror = () => finishBoothVoice(token, false);
     boothVoiceTimer = window.setTimeout(
       () => finishBoothVoice(token, timeoutIsSuccess),
       Number.isFinite(timeoutMs) ? timeoutMs : Math.max(2200, durationSeconds * 1000 + 2200),
     );
-    try {
-      const playback = audio.play();
-      if (playback && typeof playback.catch === 'function') playback.catch(() => finishBoothVoice(token, false));
-    } catch (error) {
+    const pending = boothVoiceLoads.get(clip);
+    if (!pending) {
       finishBoothVoice(token, false);
+      return;
     }
+    pending.promise.then((buffer) => {
+      if (token !== boothVoiceToken) return;
+      const context = audioContext;
+      if (!buffer || !context || context.state !== 'running') {
+        finishBoothVoice(token, false);
+        return;
+      }
+      const master = ensureAudioMaster();
+      if (!master) {
+        finishBoothVoice(token, false);
+        return;
+      }
+      let source;
+      try {
+        source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(master);
+        boothVoiceSource = source;
+        source.onended = () => finishBoothVoice(token);
+        source.start();
+      } catch (error) {
+        if (source) boothVoiceSource = source;
+        finishBoothVoice(token, false);
+      }
+    }, () => finishBoothVoice(token, false));
   }
 
   function updateCountdownControls() {
@@ -682,7 +712,7 @@
     if (countdownPlan !== plan || token !== countdownToken || !countdownPending || !soundOn
       || !context || audioContext !== context || context.state !== 'running' || plan.roundStarted) return;
     const firstPreview = plan.firstPreview;
-    const goBuffer = buffers[3];
+    const goBuffer = buffers.go;
     if (!firstPreview || !goBuffer || !Number.isFinite(goBuffer.duration) || goBuffer.duration <= 0) return;
     if (!Number.isFinite(plan.audioRoundStartTime)) {
       plan.audioRoundStartTime = context.currentTime + Math.max(0, plan.roundStartWallTime - performance.now()) / 1000;
@@ -703,7 +733,7 @@
     try {
       clips.forEach((clip, index) => {
         const source = context.createBufferSource();
-        source.buffer = buffers[index];
+        source.buffer = buffers[clips[index]];
         source.connect(master);
         source.onended = () => {
           countdownVoiceSources.delete(source);
@@ -952,18 +982,24 @@
       : 'Browser storage is unavailable. Standings last for this session only.';
   }
 
-  function initAudioFromGesture() {
-    if (!soundOn || audioContext) return;
+  function createAudioContext() {
+    if (audioContext) return audioContext;
     const AudioContextType = window.AudioContext || window['webkitAudioContext'];
-    if (!AudioContextType) return;
+    if (!AudioContextType) return null;
     try {
       audioContext = new AudioContextType();
-      if (audioContext.state === 'suspended' && typeof audioContext.resume === 'function') {
-        const context = audioContext;
-        audioResumePromise = Promise.resolve(context.resume()).then(() => context, () => null);
-      }
+      return audioContext;
     } catch (error) {
       audioContext = null;
+      return null;
+    }
+  }
+
+  function initAudioFromGesture(event) {
+    if (!soundOn || !event || !event.isTrusted) return;
+    const context = createAudioContext();
+    if (context && context.state === 'suspended' && typeof context.resume === 'function') {
+      audioResumePromise = Promise.resolve(context.resume()).then(() => context, () => null);
     }
   }
 
@@ -1318,7 +1354,7 @@
           ? audioTransportStartTime + event.time / 1000
           : audioContext.currentTime + Math.max(0, event.time - elapsed) / 1000;
         if (event.judgement === false) {
-          if (boothVoiceAudio) stopBoothVoice();
+          if (boothVoiceSource) stopBoothVoice();
         }
         const previewAlreadyScheduled = event === countdownPreviewEvent && countdownPreviewSource;
         if (!previewAlreadyScheduled) playCue(event.target, scheduledAt, event.judgement);
@@ -1332,10 +1368,13 @@
   function showPanel(mode) {
     if (mode === 'playing') {
       arenaWrap.setAttribute('role', 'application');
-      arenaWrap.setAttribute('aria-label', canvasLabel);
+      arenaWrap.setAttribute('aria-label', 'Neon Pulse arena');
+      arenaWrap.removeAttribute('aria-describedby');
+      canvas.removeAttribute('aria-label');
     } else {
       arenaWrap.removeAttribute('role');
       arenaWrap.setAttribute('aria-label', arenaLabel);
+      canvas.setAttribute('aria-label', canvasLabel);
     }
     main.classList.toggle('is-playing', mode === 'playing');
     panel.hidden = mode === 'playing';
@@ -1388,10 +1427,10 @@
     if (announce) setAnnouncer(`Ready. ${screenStatus()}. Press start or any key to begin.`);
   }
 
-  function startRound() {
+  function startRound(event) {
     if (phase === 'playing' || instructionSpeaking || countdownPending || countdownRoundTimer !== null || resultVoicePending) return;
     clearResultSummary();
-    initAudioFromGesture();
+    initAudioFromGesture(event);
     if (voiceEnabled && soundOn && !hookClockMode) {
       countdownPending = true;
       const token = ++countdownToken;
@@ -1429,7 +1468,7 @@
       }, Math.max(0, roundStartWallTime - performance.now()));
       if (context) {
         const resume = audioResumePromise || Promise.resolve(context);
-        Promise.all([loadCountdownVoiceBuffers(context), resume]).then(([buffers, resumedContext]) => {
+        Promise.all([boothVoicePreload || Promise.resolve(null), resume]).then(([buffers, resumedContext]) => {
           if (resumedContext === context) scheduleCountdownAudio(plan, token, buffers);
         }).catch(() => {
           // Decode or audio failures must never delay the round.
@@ -1488,9 +1527,6 @@
     updateHud(initial, 0);
     drawArena(0, initial);
     publishMirrorState(initial, 0, true);
-    if (!countdownPending && !boothVoiceAudio) {
-      setAnnouncer('Run started. Score 0. Match solid arrows at the line and ignore crossed diamond decoys.');
-    }
     if (!hookClockMode) animationFrame = window.requestAnimationFrame(frame);
   }
 
@@ -1530,7 +1566,7 @@
     mirrorGameState = state;
     const sortedRuns = sortRuns(storedRuns.filter((run) => run.score > 0));
     const rank = state.score > 0 ? sortedRuns.findIndex((run) => run.runId === runId) + 1 : 0;
-    const rankSentence = rank > 0 ? `Rank ${rank} of ${sortedRuns.length}.` : 'Rank unranked.';
+    const rankSentence = rank > 0 ? `Rank ${rank} of ${sortedRuns.length}.` : 'Not ranked.';
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
     const delta = scoreDelta(state.score, DURATION_MS, true);
     const deltaSentence = delta === null ? '' : ` ${describeScoreDelta(delta)}`;
@@ -1693,7 +1729,7 @@
     if (phase === 'results' && event.target === nextButton && event.key !== ' '
       && (event.key.length === 1 || (lane !== undefined && !event.shiftKey)) && isOrdinaryKey(event)) {
       event.preventDefault();
-      startRound();
+      startRound(event);
       return;
     }
 
@@ -1702,7 +1738,7 @@
     if (phase === 'ready' || phase === 'results') {
       if (isOrdinaryKey(event)) {
         event.preventDefault();
-        startRound();
+        startRound(event);
       }
       return;
     }
@@ -2438,14 +2474,14 @@
   hearInstructionsButton.addEventListener('click', speakStartInstruction);
   nextButton.addEventListener('click', startRound);
   document.addEventListener('click', (event) => {
-    if (phase !== 'playing' && !isInteractiveTarget(event.target)) startRound();
+    if (phase !== 'playing' && !isInteractiveTarget(event.target)) startRound(event);
   });
-  soundButton.addEventListener('click', () => {
+  soundButton.addEventListener('click', (event) => {
     soundOn = !soundOn;
     soundButton.setAttribute('aria-pressed', String(soundOn));
     soundButton.setAttribute('aria-label', `Sound ${soundOn ? 'on' : 'off'}`);
     document.getElementById('sound-state').textContent = soundOn ? 'ON' : 'OFF';
-    if (soundOn && phase !== 'playing') initAudioFromGesture();
+    if (soundOn && phase !== 'playing') initAudioFromGesture(event);
     else if (!soundOn) {
       stopBoothBeat();
       stopCountdownVoice();
@@ -2469,6 +2505,7 @@
     },
   };
 
+  initializeBoothVoicePreload();
   updateHud({ score: 0, combo: 0, bestCombo: 0 }, 0);
   mirrorGameState = { targets: [], score: 0, combo: 0, bestCombo: 0, leadTimeMs: 0 };
   kicker.innerHTML = `SYSTEM READY <span aria-hidden="true">//</span> PLAYER ${formatPlayerNumber(nextPlayerNumber)}`;

@@ -1,0 +1,6 @@
+{"browser":"chrome","scoring":"zero","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":null}
+{"browser":"chrome","scoring":"positive","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":null}
+{"browser":"chrome","scoring":"best","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":986799}
+{"browser":"webkit","scoring":"zero","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":null}
+{"browser":"webkit","scoring":"positive","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":null}
+{"browser":"webkit","scoring":"best","description":"Start the next player's 90-second run.","liveAtMs":400,"automaticInsertions":1,"noStaleSummary":true,"bestDelta":986799}

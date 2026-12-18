@@ -62,13 +62,64 @@ async function installBrowserInstrumentation(page, { trackKeys = false, captureA
       window.__boothAudioEvents = [];
       window.__boothMutedContexts = [];
       window.__boothAudioContexts = [];
+      window.__boothAudioResumeEvents = [];
+      window.__boothTrustedAudioGestures = [];
+
+      document.addEventListener('click', (event) => {
+        if (!event.isTrusted || !(event.target instanceof Element)) return;
+        const button = event.target.closest('#start-button, #next-button');
+        if (button) window.__boothTrustedAudioGestures.push({
+          id: window.__boothTrustedAudioGestures.length + 1,
+          targetId: button.id,
+          at: performance.now(),
+        });
+      }, true);
+
+      if (baseAudioPrototype && typeof baseAudioPrototype.resume === 'function') {
+        const resumeContext = baseAudioPrototype.resume;
+        baseAudioPrototype.resume = function captureAudioResume(...args) {
+          const gesture = window.__boothTrustedAudioGestures.at(-1);
+          const event = {
+            contextIndex: window.__boothAudioContexts.findIndex((item) => item.context === this),
+            gestureId: gesture ? gesture.id : null,
+            contextStateBefore: this.state,
+            calledAt: performance.now(),
+            completed: false,
+          };
+          window.__boothAudioResumeEvents.push(event);
+          let result;
+          try {
+            result = resumeContext.apply(this, args);
+          } catch (error) {
+            event.error = error && error.message ? error.message : String(error);
+            event.completedAt = performance.now();
+            throw error;
+          }
+          if (result && typeof result.then === 'function') {
+            result.then(() => {
+              event.completed = true;
+              event.contextStateAfter = this.state;
+              event.completedAt = performance.now();
+            }, (error) => {
+              event.error = error && error.message ? error.message : String(error);
+              event.contextStateAfter = this.state;
+              event.completedAt = performance.now();
+            });
+          } else if (this.state === 'running') {
+            event.completed = true;
+            event.contextStateAfter = this.state;
+            event.completedAt = performance.now();
+          }
+          return result;
+        };
+      }
 
       const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
       if (NativeAudioContext) {
         const WrappedAudioContext = new Proxy(NativeAudioContext, {
           construct(target, args, newTarget) {
             const context = Reflect.construct(target, args, newTarget);
-            window.__boothAudioContexts.push({ context, origin: context.currentTime });
+            window.__boothAudioContexts.push({ context, origin: context.currentTime, initialState: context.state });
             void context.destination;
             return context;
           },
@@ -467,7 +518,7 @@ async function runBrowser({ browser, url, config = {} }) {
     }
 
     await page.evaluate((name) => window[name].advanceTo(90000), hookName);
-    await page.waitForFunction((s) => /^Score \d+\. Rank /.test(document.querySelector(s)?.textContent || ''), selector(selectors, 'announcer'), { timeout: 2000 });
+    await page.waitForFunction((s) => /^Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(document.querySelector(s)?.textContent || ''), selector(selectors, 'announcer'), { timeout: 2000 });
     await page.evaluate((name) => window[name].advanceTo(104999), hookName);
     const beforeWarning = await page.evaluate((name) => window[name].getState().phase, hookName);
     await page.evaluate((name) => window[name].advanceTo(105000), hookName);
@@ -504,9 +555,9 @@ async function runBrowser({ browser, url, config = {} }) {
       const ids = (button.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       return { ids, text: ids.map((id) => document.getElementById(id)?.textContent || '').join(' ').trim() };
     });
-    if (/Score \d+\. Rank /.test(oldDescription.text)) throw new Error('Full result is exposed through Next Player in addition to the live region.');
+    if (/Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(oldDescription.text)) throw new Error('Full result is exposed through Next Player in addition to the live region.');
     const beforeLive = await page.locator(announcer).textContent();
-    if (/Score \d+\. Rank /.test(beforeLive || '')) throw new Error('The result appeared before the stale-state check could test cancellation.');
+    if (/Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(beforeLive || '')) throw new Error('The result appeared before the stale-state check could test cancellation.');
     await page.locator(next).click({timeout:350});
     await page.waitForTimeout(475);
     const after = await page.evaluate(({ announcerSelector, ids, name }) => {
@@ -522,7 +573,7 @@ async function runBrowser({ browser, url, config = {} }) {
       };
     }, { announcerSelector: announcer, ids: oldDescription.ids, name: hookName });
     if (after.phase !== 'playing' || after.score !== 0 || after.combo !== 0 || after.bestCombo !== 0
-      || after.recording.length !== 0 || /Score \d+\. Rank /.test(after.live)
+      || after.recording.length !== 0 || /Score \d+\. (?:Rank \d+ of \d+\.|Not ranked\.)/.test(after.live)
       || after.descriptions.some((text) => text.includes('Score '))) {
       throw new Error(`Previous result text or gameplay state leaked into the next player's run: ${JSON.stringify(after)}.`);
     }
@@ -540,23 +591,33 @@ async function runBrowser({ browser, url, config = {} }) {
     await loadApp(capturePage, cueUrl, hookName);
     await capturePage.locator(selector(selectors, 'start')).click();
     await capturePage.waitForFunction((name) => window[name] && window[name].getState().phase === 'playing', hookName);
-    await capturePage.evaluate((name) => {
+    const productionContextReady = await capturePage.evaluate((name) => {
       const state = window[name].getState();
       const contexts = window.__boothAudioContexts || [];
-      const context = contexts.map((item) => item.context).find((item) => item.state === 'running')
-        || contexts.map((item) => item.context).find((item) => item.state !== 'closed')
-        || new (window.AudioContext || window.webkitAudioContext)();
+      const contextRecord = contexts.find((item) => item.context.state !== 'closed');
+      const context = contextRecord ? contextRecord.context : null;
+      if (!context) return false;
       const destination = context.destination;
       const destinationInstrumented = destination === context.__boothMutedDestination;
-      window.__boothCueClockProbe = { context, initialElapsedMs: state.elapsedMs, destinationInstrumented };
+      window.__boothCueClockProbe = {
+        context,
+        contextIndex: contexts.indexOf(contextRecord),
+        initialContextState: contextRecord.initialState,
+        initialElapsedMs: state.elapsedMs,
+        destinationInstrumented,
+      };
+      return true;
     }, hookName);
+    if (!productionContextReady) {
+      return { status: 'MANUAL CHECK', detail: 'No production AudioContext was available after the trusted Start click; no synthetic context was used for cue classification.', metrics: { phase: 'playing', confirmedMissingCue: false } };
+    }
     let clockFailure = null;
     try {
       await capturePage.waitForFunction((name) => {
         const state = window[name].getState();
         const probe = window.__boothCueClockProbe;
-        return state.phase !== 'playing' || probe.context.state !== 'running'
-          || state.elapsedMs >= probe.initialElapsedMs + 100;
+        return state.phase === 'playing' && probe.context.state === 'running'
+          && state.elapsedMs >= probe.initialElapsedMs + 100;
       }, hookName, { timeout: 2500, polling: 50 });
     } catch (error) {
       if (error?.name !== 'TimeoutError') throw error;
@@ -570,7 +631,10 @@ async function runBrowser({ browser, url, config = {} }) {
         elapsedMs: state.elapsedMs,
         initialElapsedMs: probe.initialElapsedMs,
         audioContextState: probe.context.state,
+        initialContextState: probe.initialContextState,
         destinationInstrumented: probe.destinationInstrumented,
+        resumeEvents: (window.__boothAudioResumeEvents || []).filter((event) => event.contextIndex === probe.contextIndex),
+        trustedAudioGestures: window.__boothTrustedAudioGestures || [],
       };
     }, hookName);
     const clockAdvanced = clock.elapsedMs >= clock.initialElapsedMs + 100;
@@ -586,6 +650,9 @@ async function runBrowser({ browser, url, config = {} }) {
           elapsedMsAfter: clock.elapsedMs,
           elapsedAdvanced: clockAdvanced,
           destinationInstrumented: clock.destinationInstrumented,
+          initialContextState: clock.initialContextState,
+          resumeEvents: clock.resumeEvents,
+          trustedAudioGestures: clock.trustedAudioGestures,
           capturedOscillators: (await capturePage.evaluate(() => (window.__boothAudioEvents || []).length)),
           confirmedMissingCue: false,
         },
@@ -650,7 +717,10 @@ async function runBrowser({ browser, url, config = {} }) {
         elapsedMs: window[name].getState().elapsedMs,
         initialElapsedMs: window.__boothCueClockProbe.initialElapsedMs,
         audioContextState: window.__boothCueClockProbe.context.state,
+        initialContextState: window.__boothCueClockProbe.initialContextState,
         destinationInstrumented: window.__boothCueClockProbe.destinationInstrumented,
+        resumeEvents: (window.__boothAudioResumeEvents || []).filter((event) => event.contextIndex === window.__boothCueClockProbe.contextIndex),
+        trustedAudioGestures: window.__boothTrustedAudioGestures || [],
         solidTriplets: tripletsFor('sine'),
         decoyTriplets: tripletsFor('sawtooth'),
         mutedDestinations,
@@ -685,6 +755,9 @@ async function runBrowser({ browser, url, config = {} }) {
         audioContextHookProof,
         confirmedMissingCue: audio.phase === 'playing' && audio.audioContextState === 'running'
           && elapsedAdvanced && audioContextHookProof.confirmed,
+        initialContextState: audio.initialContextState,
+        resumeEvents: audio.resumeEvents,
+        trustedAudioGestures: audio.trustedAudioGestures,
         reason,
       };
       if (metrics.confirmedMissingCue) {
@@ -713,6 +786,9 @@ async function runBrowser({ browser, url, config = {} }) {
         elapsedMsAfter: audio.elapsedMs,
         elapsedAdvanced,
         audioContextHookProof,
+        initialContextState: audio.initialContextState,
+        resumeEvents: audio.resumeEvents,
+        trustedAudioGestures: audio.trustedAudioGestures,
       },
     };
   }, { captureAudio: true });
@@ -774,7 +850,7 @@ async function runBrowser({ browser, url, config = {} }) {
     }
     if (!result.focused) throw new Error('Next player was not focused when results were shown.');
     if (!result.validReferences || !result.description) throw new Error(`Next player lacks a valid aria-describedby target: ${JSON.stringify(result)}.`);
-    const requiredFields = [/Score \d+\./, /Rank \d+ of \d+\./, /Avg timing offset [^.]+\./, /Decoys ignored \d+ of \d+\./, /Best combo \d+\./];
+    const requiredFields = [/Score \d+\./, /(?:Rank \d+ of \d+\.|Not ranked\.)/, /Avg timing offset [^.]+\./, /Decoys ignored \d+ of \d+\./, /Best combo \d+\./];
     if (requiredFields.some(pattern=>pattern.test(result.description))) throw new Error(`Next Player duplicates the full summary: ${result.description}`);
     const expectedPrefix = `Score ${result.score}. Rank 1 of 1.`;
     await page.waitForFunction(() => window.__boothResultAnnouncements.length > 0, null, { timeout: 2000 });

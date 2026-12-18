@@ -1,0 +1,25 @@
+{
+  "attempt": "71",
+  "exitCode": 0,
+  "taskName": "Refine game accessibility, ranking, audio, and tests",
+  "prompt": "M6-H, one authorized Junie implementation attempt on a private local clone of main 668ef79. Work only on the following small change and direct tests. Capture test failure FIRST (actual browser focus/name and no-rank wording at minimum), then implement and test. No commit, no external browsing/uploads, no machine permission/audio settings, no regression-threshold changes. Use a repo-local headless Chrome Playwright test with --mute-audio; inspect actual outputs.\n1. The actual focused element is #arena-wrap (game.js focusCurrentPhase). Its playing aria-label is overwritten with the long label cached from #arena. Give the playing application/focused element a genuinely short accessible name `Neon Pulse arena`, no aria-describedby; omit redundant long arena canvas narration during play (canvas is drawing, no need to duplicate speech) and preserve starting instructions and Hear instructions + keyboard behavior. Actual Mac VoiceOver timing and <=5 spoken words incl. role is the supervisor's human follow-up, not a browser PASS; DOM can verify name/role/focus, no extra live publication during play and first cue timing only.\n2. Zero rank string becomes exact `Not ranked.`; positive `Rank n of m.` unchanged. Update targeted booth assertions and result watchers for the two alternatives without weakening stale-state, five-field, once-only, or mutant detection checks. Add a zero-run assertion. `tools/feel/m4-mirror.cjs` has a prior-best delta check locally; controller will verify an independent/browser-targeted one when possible. Preserve plus/minus/tie result semantics.\n3. `playBoothVoice` really constructs HTML Audio each time. Use a single preload/cache lifecycle for the seven shipped MP3s (`countdown`, `three`, `two`, `one`, `go`, `time`, `record`) fetched and decoded on page initialization, playback from decoded AudioBuffer via createBufferSource only. Keep HTTP loopback offline-assets allowlisting explicit (only these seven and known app assets; update server test to accept countdown and still deny unknown). No retries, fetching, HTTP media streaming, or load requests triggered by gameplay/result playback; use already in-flight preload or bounded existing fallback if asset unavailable, do not block required game progression. Retain intent of offline/file opening where platform allows/old path works (file transport fallback only in initial preload, no network in gameplay). Do not resume AudioContext without a trusted interaction or change actual mix, clock/cues/650ms gap, mute/toggle/pending cancellation, timeout/visibility recovery, role/focus, speech sequence: time ends then optional record ends then Next Player focus then exactly one live summary. No new cues, hot-loop work, or background network. Deal with AudioBuffer cancellation and stale callbacks safely.\n4. Regression harness: verify 7 actual initial MP3 requests/successes, before first trusted Start click (not just after Count-in), then capture all Playwright `request` events through playing and result including record sequence, assert exactly zero; assert AudioBuffer clip starts/ends using measured instrumentation, app clock intact; prior best in local test storage (known matching positive run), assert `points from the best` in live summary and not in button description, plus 4/4 combinations Chrome/WebKit, positive/zero when available. Do not pretend browser directly measures VO speech. Existing untracked tools/feel/m6-result.cjs is copied in for adaptation and currently expects old Rank wording. The older sound-preview timing harness assumes HTML media and may need a pipeline-adapted test without lowering timing requirements. Preserve existing versioned replay data/engine; no changes to engine.js. Document exact diffs and actual test results; controller verifies Scope A, replay and integration. Do not claim BrokenPipe cause proven.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 85,
+      "cost": 0.0,
+      "inputTokens": 39896,
+      "outputTokens": 39547,
+      "cacheInputTokens": 1761218,
+      "cacheCreateTokens": 189875
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 2030536,
+      "costCredits": 0.0
+    }
+  ]
+}

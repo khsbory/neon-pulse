@@ -1,0 +1,25 @@
+{
+  "attempt": "72",
+  "exitCode": 0,
+  "taskName": "Complete M6-H Browser Audio and Result Verification",
+  "prompt": "M6-H completion, exactly one authorized follow-up Junie implementation attempt. Candidate local clone of 668ef79 with Junie 71 overlay and evidence. RED evidence from controller is copied in adjacent scratch folder: controller-preload.log and controller-browser.json. Keep short playing aria-name `Neon Pulse arena`, no describedby, exact `Not ranked.` for zero, existing single result live publication. This is not an engine change. No network other than local Playwright loopback, no machine sound/permissions, no commit, no new attempts. Requirements:\n- Confirm countdown.mp3 is archival only: CREDITS.md says M4f only; actual countdown four word clips play, Time/Record for result. Remove countdown from production preload AND remove assets/announcer/countdown.mp3 from current worktree (Git historical file/evidence intact); clarify CREDITS old checkout for M4f. Keep loopback denies removed and other unknown files. Expected six preloaded request paths (three,two,one,go,time,record), six HTTP 200 and decode proofs, no late lazy retries/streams. No external traffic; test with local server.\n- Update actual tools/booth-check/browser.cjs reset matcher and related stale/summary detection so either valid `Rank n of m.` or `Not ranked.` is recognized, preserve delayed-live checks and all required fields and result-field-missing fixture. Positive/zero both must still get single summary. Keep diagnostics exact; don't add generic timeouts or weaken assertions.\n- Fix sound-cues real regression from 71. Booth already uses an actual trusted locator click; observe whether context resume is called/completes on that gesture. Probe predicate currently returns immediately if context is not running, racing asynchronous resume; wait for running production context AND advancing real clock within original bounded window, never use a synthesized second context to qualify production. Check application lifecycle/cancel before attributing cause. Muted probe only; no test-only app flag or forced autoplay hack; clean browser sound-cues must PASS and cue-missing fixture must detect loss with running clock (don't credit generic errors). Run actual targeted headless browser checks.\n- Create durable Playwright test (or extend copied tools/feel/m6-result.cjs and durable dedicated script) proving no request from trusted click through countdown, full real 90s round and result audio completion + delayed live summary. Include accepted seeded positive input via trusted keys to trigger record when practical (simulated game clock alone is not sufficient for network test); collect starts/ends of buffer audio for Time/Record before Next focus/live. Use known existing positive best in a separate fast-clock deterministic run to validate points from the best in live summary and absent in Next description. Use fixture-specific BrowserContext to isolate storage. Keep browser engine distinctions and no physical VO timing claim. Do not relax thresholds or read unrelated paths. If remaining issue, leave exact reproducible evidence and don't patch unrelated code.\n- Preserve game clock, beep/mix, 650ms scheduled Go gap, focus/live timings and fallback. Versioned engine and replay data identical. Run targeted RED/GREEN and test commands, output paths. Overall controller will run Scope A once then all 10 fixtures BEFORE main, no autonomous merge.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 87,
+      "cost": 0.0,
+      "inputTokens": 44472,
+      "outputTokens": 55126,
+      "cacheInputTokens": 1152908,
+      "cacheCreateTokens": 192517
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1445023,
+      "costCredits": 0.0
+    }
+  ]
+}
