@@ -1,0 +1,135 @@
+{
+  "model": "hexgrad/Kokoro-82M",
+  "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+  "license": "Apache-2.0 per upstream model card",
+  "runtime": "kokoro-onnx 0.6.1, model-files-v1.1, fp32",
+  "assets": {
+    "kokoro-v1.0.onnx": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+  },
+  "candidates": [
+    {
+      "file": "bella.wav",
+      "voice": "af_bella",
+      "speed": 1.07,
+      "frames": 123097,
+      "sampleRate": 24000,
+      "peakDbFS": -12.041199826559248,
+      "sha256": "13b1b3983421dce29ef3ed37f2138b6e2650143bd109e7f867e7bb094a9b47e2",
+      "clips": [
+        {
+          "clip": "three",
+          "offsetSeconds": 0,
+          "durationSeconds": 0.43425
+        },
+        {
+          "clip": "two",
+          "offsetSeconds": 0.6,
+          "durationSeconds": 0.38329166666666664
+        },
+        {
+          "clip": "one",
+          "offsetSeconds": 1.2,
+          "durationSeconds": 0.364
+        },
+        {
+          "clip": "go",
+          "offsetSeconds": 1.8,
+          "durationSeconds": 0.37283333333333335
+        },
+        {
+          "clip": "time",
+          "offsetSeconds": 3.25,
+          "durationSeconds": 0.44333333333333336
+        },
+        {
+          "clip": "record",
+          "offsetSeconds": 4.3,
+          "durationSeconds": 0.6290416666666667
+        }
+      ]
+    },
+    {
+      "file": "sarah.wav",
+      "voice": "af_sarah",
+      "speed": 1.04,
+      "frames": 126221,
+      "sampleRate": 24000,
+      "peakDbFS": -12.041199826559248,
+      "sha256": "b94beea2f39ad777cdbe0f9e5fd3c781c484aa0792805c1393246f8a7d2562ef",
+      "clips": [
+        {
+          "clip": "three",
+          "offsetSeconds": 0,
+          "durationSeconds": 0.52
+        },
+        {
+          "clip": "two",
+          "offsetSeconds": 0.6,
+          "durationSeconds": 0.5079166666666667
+        },
+        {
+          "clip": "one",
+          "offsetSeconds": 1.2,
+          "durationSeconds": 0.4874583333333333
+        },
+        {
+          "clip": "go",
+          "offsetSeconds": 1.8,
+          "durationSeconds": 0.516875
+        },
+        {
+          "clip": "time",
+          "offsetSeconds": 3.25,
+          "durationSeconds": 0.503875
+        },
+        {
+          "clip": "record",
+          "offsetSeconds": 4.3,
+          "durationSeconds": 0.7592083333333334
+        }
+      ]
+    },
+    {
+      "file": "michael.wav",
+      "voice": "am_michael",
+      "speed": 1.05,
+      "frames": 127163,
+      "sampleRate": 24000,
+      "peakDbFS": -12.041199826559248,
+      "sha256": "3eb77f11ce85cb2055192d4f94a7367ab60e18c481adb141573ae2090cf7f89f",
+      "clips": [
+        {
+          "clip": "three",
+          "offsetSeconds": 0,
+          "durationSeconds": 0.52
+        },
+        {
+          "clip": "two",
+          "offsetSeconds": 0.6,
+          "durationSeconds": 0.47
+        },
+        {
+          "clip": "one",
+          "offsetSeconds": 1.2,
+          "durationSeconds": 0.470625
+        },
+        {
+          "clip": "go",
+          "offsetSeconds": 1.8,
+          "durationSeconds": 0.5184166666666666
+        },
+        {
+          "clip": "time",
+          "offsetSeconds": 3.25,
+          "durationSeconds": 0.5265416666666667
+        },
+        {
+          "clip": "record",
+          "offsetSeconds": 4.3,
+          "durationSeconds": 0.7984583333333334
+        }
+      ]
+    }
+  ]
+}
