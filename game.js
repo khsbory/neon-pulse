@@ -168,9 +168,9 @@
     if (canvas) canvas.classList.remove('feel-shake');
   }
 
-  function recordMirrorJudgment(label) {
+  function recordMirrorJudgment(label, resolvedLane) {
     judgmentCount += 1;
-    judgmentHistory.push({ count: judgmentCount, label });
+    judgmentHistory.push({ count: judgmentCount, label, resolvedLane: Number.isInteger(resolvedLane) && resolvedLane >= 0 && resolvedLane < 3 ? resolvedLane : null });
     if (judgmentHistory.length > 5) judgmentHistory.shift();
   }
 
@@ -306,7 +306,7 @@
       grade: feelGrade,
       delta: scoreDelta(score, elapsed, phase === 'results'),
       mode: screenOff ? 'screen-off' : 'normal',
-      judgments: judgmentHistory.map((judgment) => ({ ...judgment })),
+      judgments: judgmentHistory.map(({ count, label, resolvedLane }) => ({ count, label, resolvedLane })),
     };
     if (replyTo) packet.replyTo = replyTo;
     if (screenOff) {
@@ -624,7 +624,7 @@
     const delta = scoreDelta(score, elapsed, atResults);
     const value = formatSignedScore(delta);
     bestDeltaResult.textContent = value;
-    document.getElementById('best-delta-panel').hidden = !previousBestRun;
+    document.getElementById('best-delta-panel').hidden = delta === null;
   }
 
   function updateLeaderboardView() {
@@ -957,7 +957,8 @@
     const rank = state.score > 0 ? sortedRuns.findIndex((run) => run.runId === runId) + 1 : 0;
     const rankSentence = rank > 0 ? `Rank ${rank} of ${sortedRuns.length}.` : 'Rank unranked.';
     const timingOffset = metrics.timingMaeMs === null ? 'unavailable' : `${Math.round(metrics.timingMaeMs)} ms`;
-    const deltaSentence = previousBestRun ? ` ${describeScoreDelta(scoreDelta(state.score, DURATION_MS, true))}` : '';
+    const delta = scoreDelta(state.score, DURATION_MS, true);
+    const deltaSentence = delta === null ? '' : ` ${describeScoreDelta(delta)}`;
     resultSummary.textContent = `Score ${state.score}. ${rankSentence} Avg timing offset ${timingOffset}. Decoys ignored ${metrics.decoysSuppressed} of ${metrics.decoyCount}. Best combo ${state.bestCombo}. Press any key for next player.${deltaSentence}`;
     setAnnouncer('');
     showPanel('results');
@@ -975,7 +976,7 @@
       if (target.decoy || !expired || resolvedTargetIds.has(target.id)) continue;
       resolvedTargetIds.add(target.id);
       setFeelResult('fail', target.id, target.lane, roundElapsed, null, false);
-      recordMirrorJudgment('MISS');
+      recordMirrorJudgment('MISS', target.lane);
       if (state.time - target.time - 180 <= 50) playResultSound('fail', target.lane, null, target.id, null);
     }
     mirrorGameState = state;
@@ -1032,8 +1033,8 @@
     const grade = feedback && feedback.type === 'hit'
       ? feedback.timingErrorMs <= 35 ? 'perfect' : 'hit'
       : 'fail';
-    if (feedback && feedback.type === 'hit') recordMirrorJudgment(grade === 'perfect' ? 'PERFECT' : 'GOOD');
-    else if (feedback && ['miss', 'wrong-lane', 'decoy'].includes(feedback.type)) recordMirrorJudgment('MISS');
+    if (feedback && feedback.type === 'hit') recordMirrorJudgment(grade === 'perfect' ? 'PERFECT' : 'GOOD', lane);
+    else if (feedback && ['miss', 'wrong-lane', 'decoy'].includes(feedback.type)) recordMirrorJudgment('MISS', lane);
     const comboTier = feedback && feedback.type === 'hit' && [5, 10, 20].includes(state.combo) ? state.combo : null;
     const id = feedback && feedback.targetId != null ? feedback.targetId : null;
     const tInput = event.timeStamp;
@@ -1198,8 +1199,9 @@
       ctx.font = `900 ${Math.max(10, Math.min(17, badgeWidth / 7.5))}px ui-sans-serif, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.strokeText(effect.grade.toUpperCase(), x, badgeY + badgeHeight / 2);
-      ctx.fillText(effect.grade.toUpperCase(), x, badgeY + badgeHeight / 2);
+      const label = effect.grade === 'perfect' ? 'PERFECT' : effect.grade === 'hit' ? 'GOOD' : 'MISS';
+      ctx.strokeText(label, x, badgeY + badgeHeight / 2);
+      ctx.fillText(label, x, badgeY + badgeHeight / 2);
       if (effect.comboTier) {
         ctx.fillStyle = '#ffd879';
         ctx.font = `900 ${Math.max(10, 12 * feelScale)}px ui-sans-serif, system-ui, sans-serif`;

@@ -18,29 +18,28 @@
         <p class="eyebrow">BOOTH STANDINGS <span>·</span> OFFLINE</p>
         <h1 id="page-title">Leaderboard</h1>
         <p class="board-copy"></p>
-        <p class="run-count" id="run-count">Saved runs: 0</p>
+        <p class="run-count" id="run-count" hidden>Saved runs: 0</p>
         <p class="board-status" id="board-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <section class="spectator-mirror" id="spectator-mirror" aria-labelledby="mirror-title" hidden
           data-run="" data-phase="ready" data-score="0" data-combo="0" data-grade="" data-mode="normal" data-delta="">
           <div class="mirror-header">
-            <div><p class="eyebrow">LIVE BOOTH MIRROR</p><h2 id="mirror-title">Live run</h2></div>
-            <p class="mirror-mode" id="mirror-mode" role="status" aria-live="polite" aria-atomic="true">Waiting for a run</p>
+            <div><p class="eyebrow">LIVE BOOTH MIRROR</p><h2 id="mirror-title">NOW PLAYING</h2></div>
+            <p class="mirror-mode" id="mirror-mode" role="status" aria-live="polite" aria-atomic="true"></p>
           </div>
           <div class="mirror-metrics">
             <div class="mirror-score"><span>SCORE</span><strong id="mirror-score">0</strong></div>
             <div><span>COMBO</span><strong id="mirror-combo">0</strong></div>
             <div><span>VERDICT</span><strong id="mirror-grade">—</strong></div>
-            <div><span>FROM BEST</span><strong id="mirror-delta">—</strong></div>
+            <div id="mirror-delta-card"><span>FROM BEST</span><strong id="mirror-delta">—</strong></div>
           </div>
           <div class="mirror-arena" id="mirror-arena" role="img" aria-label="Three-lane live arena with moving targets; target motion is illustrative and score authority remains with the game." hidden>
             <canvas id="mirror-canvas" width="1200" height="600" aria-hidden="true"></canvas>
           </div>
-          <div class="mirror-off-stage" id="mirror-off-stage" aria-label="Abstract screen-off judgment display" hidden>
-            <div class="mirror-judgment-line" aria-hidden="true"></div>
+          <div class="mirror-off-stage" id="mirror-off-stage" aria-label="Recent screen-off run verdicts" hidden>
             <p class="mirror-recent-flash" id="mirror-recent-flash" aria-live="polite" aria-atomic="true"></p>
             <ol class="mirror-recent" id="mirror-recent" aria-label="Most recent verdicts"></ol>
           </div>
-          <p class="mirror-delta-note" id="mirror-delta-note"></p>
+          <p class="mirror-delta-note" id="mirror-delta-note" hidden></p>
         </section>
         <div class="table-scroll">
           <table>

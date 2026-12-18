@@ -1,0 +1,25 @@
+{
+  "attempt": "37",
+  "exitCode": 0,
+  "taskName": "Improve Standings and Screen-Off Spectator Display",
+  "prompt": "M4e supervisor, write production game.js, leaderboard.{html,js,css} ONLY, no Git, engine, audio, timing, docs/tests changes; do not use physical playback. (1) Public IDLE standings should fill most of 1920x1080 height (last row near bottom, all 10 visible); at 1080 use min 32px rank/name/score and also combo for rows 4–10, min 52px all these in top three (>=1.6x). Use viewport-aware row sizing to avoid cropping in 1280x720; do not alter active right table/operator layout unnecessarily. (2) Active screen-off spectator keeps three static lanes and judge line in same large canvas as normal, no targets drawn nor transmitted; recent five verdicts below canvas, color-coded both text and label, contrast >=4.5, lines >=3. Top plain Screen-off run >=28px, retain aria status. For lane highlight only on completed verdict: game records root-free `resolvedLane` (0..2) inside individual history entries {count,label,resolvedLane}; use actual lane already used for the result effect (pressed lane on inputs including wrong lane, expired target lane for timeout). Do not include targetId, future lane, target objects, decoy, seed, elapsed, progress, leadTime or timestamps in H payload. Remotes sanitize resolvedLane allowlist and draw flash only when higher count just arrived on same active run and already H; no flash at kickoff, reconnect, H transition or duplicate packets. Hint: canvas redraw per rAF while short highlight is active; if rendered CSS overlay, set only three static segments and use valid lane selection, supports reduced motion. Players' own H behavior still unchanged. (3) Canonical public terms PERFECT / GOOD / MISS everywhere: game canvas currently effect.grade.toUpperCase() gives HIT/FAIL; keep internal keys perfect/hit/fail for probes/audio/regression, but map both game canvas and mirror display and spectator aria-live to canonical labels. Do not add gameplay speech that would mask cue audio or modify five-result-field announcements; existing per-verdict accessible announcement should use same labels (don't remove). (4) With delta null hide entire FROM BEST card and extra comparison line, reflow metrics; restore both for numeric delta including zero. Public technical caption Top ten scores on this device, BOOTH STANDINGS · OFFLINE and Saved runs only operator. Keep accessible table name (could use general Leaderboard). (5) NOW PLAYING one title line, no duplicate Live run status text (Screen-off run retained, final result has meaningful label). Don't add new packages or imported prod file. Current code names #mirror-mode/#mirror-canvas/#mirror-delta/#mirror-recent/#mirror-recent-flash and engine internals are dependencies to retain. Existing tools/feel/m4b-view.cjs and m4-mirror.cjs assert old H canvas hidden and are expected to fail just on that old assertion; supervisor will update tests. Existing play layout width >=65%, arena height >=50%, score/combo desktop 84/64px preserved. Static red current wrong heading confirmed. Edit early, run node --check both JS and engine unit, muted if browser. Do not touch M5. Report implementation and any issues.",
+  "result": "",
+  "llmUsage": [
+    {
+      "model": "junie-lite/gpt-6-luna",
+      "calls": 73,
+      "cost": 0.0,
+      "inputTokens": 28566,
+      "outputTokens": 49165,
+      "cacheInputTokens": 1362541,
+      "cacheCreateTokens": 174661
+    }
+  ],
+  "promptLog": [
+    {
+      "promptNumber": 1,
+      "tokens": 1614933,
+      "costCredits": 0.0
+    }
+  ]
+}

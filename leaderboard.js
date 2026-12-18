@@ -21,13 +21,16 @@
   const mirrorScore = document.getElementById('mirror-score');
   const mirrorCombo = document.getElementById('mirror-combo');
   const mirrorGrade = document.getElementById('mirror-grade');
+  const mirrorDeltaCard = document.getElementById('mirror-delta-card');
   const mirrorDelta = document.getElementById('mirror-delta');
   const mirrorDeltaNote = document.getElementById('mirror-delta-note');
   const mirrorOffStage = document.getElementById('mirror-off-stage');
   const mirrorRecentFlash = document.getElementById('mirror-recent-flash');
   const mirrorRecent = document.getElementById('mirror-recent');
   const mirrorArenaLabel = mirrorArena.getAttribute('aria-label');
+  document.body.classList.toggle('operator-view', operatorMode);
   if (operatorMode) {
+    countElement.hidden = false;
     const header = document.createElement('th');
     header.scope = 'col';
     header.textContent = 'Optional initials';
@@ -236,8 +239,19 @@
     return 'Tied with the previous best at this point.';
   }
 
+  function gradeLabel(grade) {
+    if (grade === 'perfect') return 'PERFECT';
+    if (grade === 'hit') return 'GOOD';
+    if (grade === 'fail') return 'MISS';
+    return '—';
+  }
+
+  function judgmentClass(label) {
+    return `judgment-${label.toLowerCase()}`;
+  }
+
   function drawMirrorArena(now) {
-    if (!mirrorContext || !mirrorState || mirrorState.screenOff) return;
+    if (!mirrorContext || !mirrorState) return;
     const ctx = mirrorContext;
     const width = mirrorCanvas.width;
     const height = mirrorCanvas.height;
@@ -274,48 +288,68 @@
     ctx.moveTo(pad, judgeY);
     ctx.lineTo(width - pad, judgeY);
     ctx.stroke();
-    for (const target of mirrorState.targets) {
-      const progress = Math.min(1, target.progress + Math.max(0, now - mirrorReceivedAt) / 1200);
-      const x = pad + laneWidth * (target.lane + 0.5);
-      const startY = height * 0.12;
-      const y = startY + (judgeY - startY) * progress;
-      const color = target.decoy ? '#ffd879' : '#4df4e1';
+    if (Number.isInteger(mirrorState.flashLane) && mirrorState.flashLane >= 0 && mirrorState.flashLane < 3
+      && mirrorState.flashUntil > now) {
+      const lane = mirrorState.flashLane;
+      const color = mirrorState.flashGrade === 'PERFECT' ? '#008f83' : mirrorState.flashGrade === 'GOOD' ? '#9c6400' : '#bd3654';
       ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = target.decoy ? '#392f17' : '#0b2b31';
       ctx.strokeStyle = color;
-      ctx.lineWidth = 5;
-      if (target.decoy) {
-        ctx.rotate(Math.PI / 4);
-        ctx.fillRect(-24, -24, 48, 48);
-        ctx.strokeRect(-24, -24, 48, 48);
-        ctx.rotate(-Math.PI / 4);
-        ctx.fillStyle = '#fff4d4';
-        ctx.font = '900 38px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('×', 0, -2);
-      } else {
-        ctx.beginPath();
-        ctx.roundRect(-28, -28, 56, 56, 11);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f4ffff';
-        ctx.font = '900 46px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(['←', '↓', '→'][target.lane], 0, -2);
-      }
+      ctx.lineWidth = 9;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(pad + lane * laneWidth + 3, judgeY);
+      ctx.lineTo(pad + (lane + 1) * laneWidth - 3, judgeY);
+      ctx.stroke();
       ctx.restore();
+    }
+    if (!mirrorState.screenOff) {
+      for (const target of mirrorState.targets) {
+        const progress = Math.min(1, target.progress + Math.max(0, now - mirrorReceivedAt) / 1200);
+        const x = pad + laneWidth * (target.lane + 0.5);
+        const startY = height * 0.12;
+        const y = startY + (judgeY - startY) * progress;
+        const color = target.decoy ? '#ffd879' : '#4df4e1';
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = target.decoy ? '#392f17' : '#0b2b31';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5;
+        if (target.decoy) {
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-24, -24, 48, 48);
+          ctx.strokeRect(-24, -24, 48, 48);
+          ctx.rotate(-Math.PI / 4);
+          ctx.fillStyle = '#fff4d4';
+          ctx.font = '900 38px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('×', 0, -2);
+        } else {
+          ctx.beginPath();
+          ctx.roundRect(-28, -28, 56, 56, 11);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f4ffff';
+          ctx.font = '900 46px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(['←', '↓', '→'][target.lane], 0, -2);
+        }
+        ctx.restore();
+      }
     }
     ctx.textBaseline = 'alphabetic';
   }
 
   function animateMirror() {
     mirrorFrame = 0;
-    if (!mirrorState || mirrorState.phase !== 'playing' || mirrorState.screenOff) return;
-    drawMirrorArena(performance.now());
-    mirrorFrame = window.requestAnimationFrame(animateMirror);
+    if (!mirrorState) return;
+    const now = performance.now();
+    if (mirrorState.phase !== 'playing' && mirrorState.flashUntil <= now) return;
+    drawMirrorArena(now);
+    if (mirrorState.phase === 'playing' || mirrorState.flashUntil > now) {
+      mirrorFrame = window.requestAnimationFrame(animateMirror);
+    }
   }
 
   function acceptMirrorState(message) {
@@ -337,7 +371,11 @@
       for (const judgment of message.judgments) {
         if (!judgment || !Number.isSafeInteger(judgment.count) || judgment.count <= previousCount
           || !['PERFECT', 'GOOD', 'MISS'].includes(judgment.label)) return;
-        judgments.push({ count: judgment.count, label: judgment.label });
+        judgments.push({
+          count: judgment.count,
+          label: judgment.label,
+          resolvedLane: [0, 1, 2].includes(judgment.resolvedLane) ? judgment.resolvedLane : null,
+        });
         previousCount = judgment.count;
       }
     }
@@ -357,6 +395,13 @@
     const latestJudgment = judgments[judgments.length - 1] || null;
     const judgmentCount = latestJudgment ? latestJudgment.count : 0;
     const enteredScreenOff = screenOff && (!previousState || !previousState.screenOff);
+    const sameActiveRun = Boolean(previousState && !isNewRun && previousState.phase !== 'ready' && message.phase !== 'ready');
+    const newJudgment = Boolean(sameActiveRun && latestJudgment && latestJudgment.count > previousJudgmentCount);
+    const newScreenOffJudgment = Boolean(newJudgment && screenOff && previousState.screenOff
+      && [0, 1, 2].includes(latestJudgment.resolvedLane));
+    const now = performance.now();
+    const keepLaneFlash = Boolean(previousState && !isNewRun && previousState.screenOff && screenOff
+      && previousState.flashUntil > now && Number.isInteger(previousState.flashLane));
     mirrorState = {
       run: message.run,
       phase: message.phase,
@@ -368,8 +413,18 @@
       targets,
       judgments,
       judgmentCount,
+      flashLane: newScreenOffJudgment && [0, 1, 2].includes(latestJudgment.resolvedLane)
+        ? latestJudgment.resolvedLane
+        : keepLaneFlash ? previousState.flashLane : null,
+      flashUntil: newScreenOffJudgment && [0, 1, 2].includes(latestJudgment.resolvedLane)
+        ? now + 420
+        : keepLaneFlash ? previousState.flashUntil : 0,
+      flashGrade: newScreenOffJudgment && [0, 1, 2].includes(latestJudgment.resolvedLane)
+        ? latestJudgment.label
+        : keepLaneFlash ? previousState.flashGrade : '',
     };
     mirrorReceivedAt = performance.now();
+    if (screenOff) drawMirrorArena(mirrorReceivedAt);
 
     const isActive = message.phase !== 'ready' && message.run !== '';
     mirrorElement.hidden = !isActive;
@@ -380,44 +435,53 @@
     setMirrorData('grade', message.grade || '');
     setMirrorData('mode', screenOff ? 'screen-off' : 'normal');
     setMirrorData('delta', message.delta === null ? '' : message.delta);
-    setMirrorText(mirrorMode, screenOff ? 'Screen-off run' : message.phase === 'results' ? 'Run complete' : isActive ? 'Live run' : 'Waiting for a run');
-    setMirrorText(document.getElementById('mirror-title'), message.phase === 'results' ? 'Run results' : 'Booth mirror');
+    setMirrorText(mirrorMode, screenOff && isActive ? 'Screen-off run' : message.phase === 'results' ? 'Run complete' : '');
+    setMirrorText(document.getElementById('mirror-title'), message.phase === 'results' ? 'Run results' : 'NOW PLAYING');
     setMirrorText(mirrorScore, message.score.toLocaleString());
     setMirrorText(mirrorCombo, String(message.combo));
-    setMirrorText(mirrorGrade, message.grade ? message.grade.toUpperCase() : '—');
+    setMirrorText(mirrorGrade, gradeLabel(message.grade));
     setMirrorText(mirrorDelta, deltaText(message.delta));
-    setMirrorText(mirrorDeltaNote, deltaDescription(message.delta));
+    mirrorDeltaCard.hidden = message.delta === null;
+    mirrorDeltaNote.hidden = message.delta === null;
+    setMirrorText(mirrorDeltaNote, message.delta === null ? '' : deltaDescription(message.delta));
     if (isNewRun || judgmentCount !== previousJudgmentCount || enteredScreenOff) {
       mirrorRecent.replaceChildren(...judgments.map((judgment) => {
         const item = document.createElement('li');
+        item.className = judgmentClass(judgment.label);
         item.textContent = judgment.label;
         return item;
       }));
     }
-    setMirrorText(mirrorRecentFlash, latestJudgment ? latestJudgment.label : '');
-    if (latestJudgment && (isNewRun || latestJudgment.count > previousJudgmentCount)) {
+    if (isNewRun || judgments.length === 0) setMirrorText(mirrorRecentFlash, '');
+    if (newJudgment) setMirrorText(mirrorRecentFlash, latestJudgment.label);
+    if (newScreenOffJudgment) {
       mirrorRecentFlash.classList.remove('is-flashing');
       void mirrorRecentFlash.offsetWidth;
       mirrorRecentFlash.classList.add('is-flashing');
+      mirrorRecentFlash.className = `mirror-recent-flash ${judgmentClass(latestJudgment.label)} is-flashing`;
+    } else {
+      mirrorRecentFlash.classList.remove('is-flashing');
+      mirrorRecentFlash.className = 'mirror-recent-flash';
     }
 
-    if (screenOff || !isActive) {
+    if (!isActive) {
       mirrorArena.hidden = true;
-      mirrorOffStage.hidden = !screenOff || !isActive;
-      mirrorArena.setAttribute('aria-label', 'Arena suppressed during screen-off mode.');
+      mirrorOffStage.hidden = true;
       if (mirrorFrame) window.cancelAnimationFrame(mirrorFrame);
       mirrorFrame = 0;
-      if (mirrorContext) mirrorContext.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height);
     } else {
-      mirrorOffStage.hidden = true;
+      mirrorOffStage.hidden = !screenOff;
       mirrorArena.hidden = false;
-      mirrorArena.setAttribute('aria-label', mirrorArenaLabel);
+      mirrorArena.setAttribute('aria-label', screenOff
+        ? 'Three static lanes and a judgment line; no targets are shown during screen-off runs.'
+        : mirrorArenaLabel);
       if (message.phase === 'playing') {
         if (!mirrorFrame) mirrorFrame = window.requestAnimationFrame(animateMirror);
       } else {
         if (mirrorFrame) window.cancelAnimationFrame(mirrorFrame);
         mirrorFrame = 0;
         drawMirrorArena(mirrorReceivedAt);
+        if (mirrorState.flashUntil > performance.now()) mirrorFrame = window.requestAnimationFrame(animateMirror);
       }
     }
     setMirrorData('renderedAt', performance.timeOrigin + performance.now());
