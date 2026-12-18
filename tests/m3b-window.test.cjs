@@ -1,0 +1,2 @@
+const {test}=require('node:test'); const a=require('node:assert/strict'); const {createEngine}=require('../engine.js');
+test('a 210ms timing error is accepted only for a first-ten-second target',()=>{const seed=24681357;const g=createEngine(seed), ts=g.state().targets;const open=ts.find(t=>!t.decoy&&t.time<10000), late=ts.find(t=>!t.decoy&&t.time>10000);a.ok(open&&late);const x=createEngine(seed).input(open.lane,open.time+210);const y=createEngine(seed).input(late.lane,late.time+210);a.equal(x.hits,1);a.equal(y.hits,0);});
