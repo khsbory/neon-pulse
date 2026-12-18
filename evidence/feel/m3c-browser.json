@@ -1,0 +1,86 @@
+{
+  "engine": "Chrome",
+  "version": "159.0.8154.112",
+  "checks": [
+    {
+      "name": "J/K/L share every lane, judgement and deterministic replay",
+      "pass": true,
+      "detail": {
+        "liveScore": 441,
+        "score": 0,
+        "combo": 3,
+        "log": [
+          {
+            "lane": 1,
+            "time": 2262
+          },
+          {
+            "lane": 0,
+            "time": 3845
+          },
+          {
+            "lane": 2,
+            "time": 5420
+          }
+        ],
+        "replay": {
+          "score": 0,
+          "combo": 0,
+          "bestCombo": 3,
+          "hits": 3,
+          "misses": 53,
+          "wrongLanes": 0,
+          "decoys": 0
+        }
+      }
+    },
+    {
+      "name": "Results speak five values in order and preserve immediate advance",
+      "pass": true,
+      "detail": "Score 2794. Rank 1 of 1. Avg timing offset 30 ms. Decoys ignored 10 of 11. Best combo 14. Press any key for next player. Screen on."
+    },
+    {
+      "name": "Rank covers all saved runs, not just the displayed top ten",
+      "pass": true,
+      "detail": "Score 0. Rank 12 of 12. Avg timing offset unavailable. Decoys ignored 11 of 11. Best combo 0. Press any key for next player. Screen on."
+    },
+    {
+      "name": "Warn once at 15 seconds; reset at 20; no repeat on elapsed tick",
+      "pass": true,
+      "detail": {
+        "warnedAtElapsedMs": 105000,
+        "resetAtElapsedMs": 110000
+      }
+    },
+    {
+      "name": "First click speech: restored",
+      "pass": true,
+      "detail": {
+        "speechCalls": 1
+      }
+    },
+    {
+      "name": "First click speech: timeout",
+      "pass": true,
+      "detail": {
+        "liveFallback": true,
+        "speechCalls": 0
+      }
+    },
+    {
+      "name": "First click speech: error",
+      "pass": true,
+      "detail": {
+        "liveFallback": true,
+        "speechCalls": 1
+      }
+    },
+    {
+      "name": "Delayed Ready and key diagrams",
+      "pass": true,
+      "detail": {
+        "oneLine": true
+      }
+    }
+  ]
+}

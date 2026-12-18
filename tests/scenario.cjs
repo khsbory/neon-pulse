@@ -9,6 +9,7 @@ async function milestoneScenario() {
  const state=()=>game.getState();
  const live=()=>[...document.querySelectorAll('[aria-live]')].map(x=>x.textContent.trim()).join(' ');
  ok(!!document.querySelector('canvas'),'canvas missing');
+ for(let i=0;i<20&&state().phase==='ready'&&!/start|begin/i.test(live());i++)await new Promise(resolve=>setTimeout(resolve,75));
  ok(state().phase==='ready'&&/start|begin/i.test(live()),'start is not announced in live region');
  game.setSeed(24681357); key(' ');
  ok(state().phase==='playing','keyboard start failed');
@@ -35,8 +36,8 @@ async function milestoneScenario() {
  key('Enter',document.body); // Synthetic generic key; a real focused button uses browser activation.
  ok(state().phase==='playing'&&state().score===0&&state().combo===0&&state().bestCombo===0,'previous player state survived key reset');
  ok(state().leaderboard.length===saved,'reset lost local standings');
- game.advanceTo(90000); game.advanceTo(100000);
- ok(state().phase==='ready'&&state().score===0&&state().combo===0,'10-second idle reset failed');
+ game.advanceTo(90000); game.advanceTo(110000);
+ ok(state().phase==='ready'&&state().score===0&&state().combo===0,'20-second idle reset failed');
  return {durationMs:90000,scheduled:done.targets.length,inputs:log.length,score:done.score,replay:replay.score,spam:spam.score,checks};
 }
 module.exports=milestoneScenario;
