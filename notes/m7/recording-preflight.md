@@ -8,7 +8,15 @@ M7-f authorized local automated footage only. This does not alter the frozen vid
 - 02: `~/project/games/releases/neon-pulse-m7l-local/02-results-and-next-player.mp4` — SHA-256 `74d4f884ef2c700dc83be7669c0195c2c8a1e080a742efb47cb5e23845703200`
 - 03: `~/project/games/releases/neon-pulse-m7f-local/03-clipped-line-self-test.mp4` — SHA-256 `81eb1d400b2305c73edac0d5df6e770756060d205d4c4685e59b7a615c42e15b`
 
-These are source clips, not a finished demo. Assembly, narration and the VoiceOver comparison are on hold pending the entrant's response about a human playtest and a separate editing instruction. No publication is authorized.
+These are source clips, not the finished demo. The adopted edit is listed below.
+
+## 데모 영상 채택본 v5
+
+- Local file: `~/project/games/releases/neon-pulse-m7q-final-local/neon-pulse-v5.mp4`
+- Duration: **2:00.188** (120.187667 s)
+- SHA-256: `4ad62958972606996eab58e67cd14cefc41a40a423f3ec2f61777e0e728ca527`
+
+The supervisor's copy matched the local SHA-256. The video stays outside Git. Video upload and repository publication require the entrant's approval immediately before submission.
 
 ## Recorded footage — historical M7-f takes
 
