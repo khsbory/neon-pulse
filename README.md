@@ -4,7 +4,7 @@ A 90-second, three-lane booth game you can play by sight or by sound under the s
 
 ## Quick start for judges
 
-From the repository root, start the local static server. Python 3 and a browser are sufficient; the game needs no npm install, account, build step or internet access.
+From the repository root, start the local static server (on Windows, use `python` if `python3` is not available). Python 3 and a browser are sufficient; the game needs no npm install, account, build step or internet access.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -18,7 +18,7 @@ The standalone player page can also be opened directly from disk, but use the lo
 
 ## Submission materials
 
-[Playable demo]({{DEMO_URL}}) · [Demo video]({{VIDEO_URL}}) · [AI showcase](AI_SHOWCASE.md) · [Methodology](METHODOLOGY.md) · [Credits](CREDITS.md).
+[Playable demo](<https://khsbory.github.io/neon-pulse/>) · [Demo video](<https://youtu.be/TqY59xH_xTQ>) · [AI showcase](AI_SHOWCASE.md) · [Methodology](METHODOLOGY.md) · [Credits](CREDITS.md).
 
 Original project material is covered by the [MIT license](LICENSE); see [CREDITS](CREDITS.md) for third-party attribution and the announcer audio release note.
 

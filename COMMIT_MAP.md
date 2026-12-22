@@ -1,6 +1,6 @@
 # Commit ID mapping
 
-Before the first public push, author emails were changed to a GitHub noreply address and a local home-directory path and private chat links were replaced with placeholders in 4 file versions; code, messages and order are unchanged.
+Before the first public push, author emails were changed to a GitHub noreply address and a local home-directory path and private chat links were replaced with placeholders in 4 file versions; game code, commit messages and order are unchanged, and commit trees differ only where those file versions are present.
 
 Committer email addresses were also normalized. Archived evidence and the adopted demo retain their original commit references; use this table to resolve them. The mapping covers the original repository through its public-document preparation commit. The candidate’s final documentation commit is not included in its own mapping.
 
