@@ -10,7 +10,7 @@ The end panel emphasizes final score and uses “Avg timing offset”. The spect
 
 ## One tuning candidate; reverted
 
-Junie changed the first-ten-seconds target window only, 180 → 220 ms. A focused test accepted a 210 ms error only for the early target. The test was removed with that candidate; its commit is `1c126a4`, the rollback is `0d68643`. Genuine bot comparisons use the same model on fixed M2 numeric seeds and a fresh `cloud9/M3b/heldout/v1` seed namespace, 10,000 human-model rounds per configuration/suite. Existing: 70.92% → 74.10%; fresh: 70.88% → 74.07%. Both miss the 80–85% gate; all other six gates and 13,000/13,000 exact replays passed in both variants and suites. No second window value was tried. See `evidence/feel/m3b-bots-*.json`.
+Junie changed the first-ten-seconds target window only, 180 → 220 ms. A focused test accepted a 210 ms error only for the early target. The test was removed with that candidate; its commit is `03822dd`, the rollback is `6092657`. Genuine bot comparisons use the same model on fixed M2 numeric seeds and a fresh `cloud9/M3b/heldout/v1` seed namespace, 10,000 human-model rounds per configuration/suite. Existing: 70.92% → 74.10%; fresh: 70.88% → 74.07%. Both miss the 80–85% gate; all other six gates and 13,000/13,000 exact replays passed in both variants and suites. No second window value was tried. See `evidence/feel/m3b-bots-*.json`.
 
 ## 60 Hz — no new measurement
 

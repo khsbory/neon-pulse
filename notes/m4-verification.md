@@ -2,7 +2,7 @@
 
 ## M4-pre — weekend test build
 
-Use `31ae57c` to assess the original game plus the NVDA preparation, without the M4 audience feature. `tools/feel/m4-pre.cjs` confirmed that ready uses normal browsing, the canvas wrapper is the named, focused `application` only during play, and Next player is focused at results. The exact NVDA+Space hint is present in the visually hidden instructions. This is browser focus/role verification, not native NVDA testing or evidence of actual speech.
+Use `382d411` to assess the original game plus the NVDA preparation, without the M4 audience feature. `tools/feel/m4-pre.cjs` confirmed that ready uses normal browsing, the canvas wrapper is the named, focused `application` only during play, and Next player is focused at results. The exact NVDA+Space hint is present in the visually hidden instructions. This is browser focus/role verification, not native NVDA testing or evidence of actual speech.
 
 ## Audience and the previous best
 

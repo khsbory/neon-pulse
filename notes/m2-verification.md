@@ -1,6 +1,6 @@
 # M2 verification — 2026-12-18 KST
 
-**Original headless result: visual timing gate not met. Foreground Chrome games later passed; see the retest below.** No limits, scoring, target spacing, or timing windows were retuned. Junie Lite implemented the game changes in `23c4d86` (1 task, 0 task failures, reported cost 0.0, receipt `evidence/junie/2026-12-18-04.json`). The Chrome, bot and replay measurements are under `evidence/feel/`; `node tools/feel/verify-evidence.cjs` reads them back and checks source hashes. See `tools/feel/chrome-method.md` and `tools/feel/bot-model.md` for reproducibility and modeling assumptions.
+**Original headless result: visual timing gate not met. Foreground Chrome games later passed; see the retest below.** No limits, scoring, target spacing, or timing windows were retuned. Junie Lite implemented the game changes in `004c2b9` (1 task, 0 task failures, reported cost 0.0, receipt `evidence/junie/2026-12-18-04.json`). The Chrome, bot and replay measurements are under `evidence/feel/`; `node tools/feel/verify-evidence.cjs` reads them back and checks source hashes. See `tools/feel/chrome-method.md` and `tools/feel/bot-model.md` for reproducibility and modeling assumptions.
 
 ## Chrome 159.0.8154.60, muted headless, three actual rounds
 
